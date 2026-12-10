@@ -73,6 +73,10 @@ describe("jauge d'XP", () => {
     const t = xpTotals({ xpLog: [{ delta: 5, note: "", at: 0 }, { delta: 3, note: "", at: 1 }, { delta: -6, note: "", at: 2 }] });
     expect(t).toEqual({ earned: 8, spent: 6, available: 2 });
   });
+  it("déduit les remboursements de la dépense", () => {
+    const t = xpTotals({ xpLog: [{ delta: 10, note: "", at: 0 }, { delta: -8, note: "", at: 1 }, { delta: 8, note: "", at: 2, category: "Remboursement" }] });
+    expect(t).toEqual({ earned: 10, spent: 0, available: 10 });
+  });
   it("garde l'ancien champ xp quand le journal est incomplet", () => {
     expect(xpTotals({ xp: 4, xpLog: [] })).toEqual({ earned: 4, spent: 0, available: 4 });
   });

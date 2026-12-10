@@ -1,0 +1,99 @@
+import { useCallback } from "react";
+import { useBackend, useDoc } from "../data/BackendProvider";
+import {
+  REFUND,
+  affinitiesOf,
+  isDoubleBackground,
+  raiseBlock,
+  xpCost,
+  xpTotals,
+  type AbilityField,
+  type Character,
+  type TraitKind,
+  type XpEntry,
+} from "../rules/m20";
+
+/** Un trait que l'on peut monter ou baisser d'un point. */
+export interface Trait {
+  kind: TraitKind;
+  name: string;
+  /** Champ des capacités (talents, skills, knowledges). */
+  field?: AbilityField;
+  /** Position dans la liste des historiques. */
+  index?: number;
+  current: number;
+  /** Plancher : 1 pour les attributs, l'Arété et la Volonté, 0 ailleurs. */
+  base: number;
+  max: number;
+}
+
+export const characterPath = (uid: string) => `characters/${uid}`;
+
+export function useCharacter(uid: string) {
+  const backend = useBackend();
+  const path = characterPath(uid);
+  const data = useDoc<Character>(path);
+  /** Écriture fusionnée : on passe toujours les objets imbriqués en entier (le faux Firebase fusionne à plat). */
+  const save = useCallback((patch: Partial<Character>) => backend.setDoc<Partial<Character>>(path, patch, { merge: true }), [backend, path]);
+  return { data, save };
+}
+
+/** Valeur à écrire pour fixer un trait à `value`. */
+export function traitPatch(c: Character, t: Trait, value: number): Partial<Character> {
+  switch (t.kind) {
+    case "attribute":
+      return { attributes: { ...c.attributes, [t.name]: value } };
+    case "ability":
+      return { [t.field!]: { ...c[t.field!], [t.name]: value } };
+    case "sphere":
+      return { spheres: { ...c.spheres, [t.name]: value } };
+    case "arete":
+      return { arete: value };
+    case "willpower":
+      return { willpower: value };
+    case "background": {
+      const list = [...(c.backgrounds ?? [])];
+      list[t.index!] = { ...list[t.index!], rating: value };
+      return { backgrounds: list };
+    }
+  }
+}
+
+export function costOf(c: Character, t: Trait, from: number) {
+  return xpCost(t.kind, from, {
+    affinity: t.kind === "sphere" && c.identity?.affinitySphere === t.name,
+    double: t.kind === "background" && isDoubleBackground(t.name),
+  });
+}
+
+export function blockOf(c: Character, t: Trait): string | null {
+  if (t.current >= t.max) return `Maximum atteint (${t.max}).`;
+  return raiseBlock(c, t.kind, t.name, t.current);
+}
+
+/** Achat d'un point en campagne : journal, solde, trait. `free` = ajustement du MJ sans XP. */
+export function purchasePatch(c: Character, t: Trait, justification: string, free: boolean): Partial<Character> {
+  const cost = costOf(c, t, t.current);
+  const next = t.current + 1;
+  const { available } = xpTotals(c);
+  const entry: XpEntry = {
+    delta: free ? 0 : -cost,
+    note: justification.trim() || "Sans justification",
+    at: Date.now(),
+    trait: `${t.name} ${t.current} → ${next}`,
+    category: free ? "Ajustement MJ" : undefined,
+  };
+  return { ...traitPatch(c, t, next), xpLog: [...(c.xpLog ?? []), entry], xp: free ? available : available - cost };
+}
+
+/** Le MJ baisse un trait en campagne : le point est remboursé. */
+export function refundPatch(c: Character, t: Trait): Partial<Character> {
+  const prev = t.current - 1;
+  const refund = costOf(c, t, prev);
+  const { available } = xpTotals(c);
+  const entry: XpEntry = { delta: refund, note: "Point retiré par le MJ", at: Date.now(), trait: `${t.name} ${t.current} → ${prev}`, category: REFUND };
+  return { ...traitPatch(c, t, prev), xpLog: [...(c.xpLog ?? []), entry], xp: available + refund };
+}
+
+/** Sphères d'affinité possibles pour la secte du personnage. */
+export const affinityChoices = (c: Character) => affinitiesOf(c.identity?.affiliation, c.identity?.faction);

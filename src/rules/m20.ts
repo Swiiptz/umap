@@ -227,14 +227,17 @@ export function xpCost(kind: TraitKind, current: number, opts: { affinity?: bool
   }
 }
 
+export const REFUND = "Remboursement";
 export const XP_SESSION = ["Automatique", "Courbe d'apprentissage", "Focus", "Héroïsme"];
 export const XP_STORY = ["Réussite", "Danger", "Sagesse", "Drame"];
 
 /** Gagné, dépensé, disponible, d'après le journal (l'ancien champ `xp` sert si le journal est vide). */
 export function xpTotals(c: Character) {
   const log = c.xpLog ?? [];
-  const earned = log.filter((e) => e.delta > 0).reduce((s, e) => s + e.delta, 0);
-  const spent = log.filter((e) => e.delta < 0).reduce((s, e) => s - e.delta, 0);
+  // un remboursement (trait baissé par le MJ) réduit la dépense au lieu de compter comme un gain
+  const refunds = log.filter((e) => e.category === REFUND).reduce((s, e) => s + e.delta, 0);
+  const earned = log.filter((e) => e.delta > 0 && e.category !== REFUND).reduce((s, e) => s + e.delta, 0);
+  const spent = log.filter((e) => e.delta < 0).reduce((s, e) => s - e.delta, 0) - refunds;
   const available = c.xp ?? earned - spent;
   return { earned: Math.max(earned, available + spent), spent, available };
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
+import { CharacterSheet } from "../sheet/CharacterSheet";
 import { useSession } from "../auth/SessionProvider";
 import type { DocSnapshot } from "../data/backend";
 import { useBackend, useDoc } from "../data/BackendProvider";
@@ -48,11 +49,18 @@ function AllCharacters() {
   return <CharacterList role="mj" visible={characters} />;
 }
 
+/** Un joueur arrive directement sur sa fiche. */
 function OwnCharacter() {
   const { user } = useSession();
-  const own = useDoc<CharacterSummary>(`characters/${user.uid}`);
-  const visible = own === undefined ? undefined : own ? [{ id: user.uid, data: own }] : [];
-  return <CharacterList role="joueur" visible={visible} />;
+  return <CharacterSheet uid={user.uid} />;
+}
+
+/** Fiche d'un personnage précis (le MJ y arrive depuis la liste). */
+export function CharacterPage() {
+  const { uid } = useParams();
+  const { user, role } = useSession();
+  if (!uid || (role !== "mj" && uid !== user.uid)) return <Navigate to="/personnages" replace />;
+  return <CharacterSheet uid={uid} />;
 }
 
 function CharacterList({ role, visible }: { role: "mj" | "joueur"; visible: DocSnapshot<CharacterSummary>[] | undefined }) {
@@ -72,7 +80,9 @@ function CharacterList({ role, visible }: { role: "mj" | "joueur"; visible: DocS
           {visible.map((c) => (
             <li key={c.id}>
               <span>
-                <span className="list-title">{c.data.identity?.name || "Sans nom"}</span>
+                <Link className="list-title" to={`/personnages/${c.id}`}>
+                  {c.data.identity?.name || "Sans nom"}
+                </Link>
                 <span className="list-meta">
                   {[c.data.identity?.concept, c.data.identity?.faction].filter(Boolean).join(" · ")}
                 </span>
@@ -82,11 +92,6 @@ function CharacterList({ role, visible }: { role: "mj" | "joueur"; visible: DocS
           ))}
         </ul>
       )}
-      <ComingNext step="À venir, étape 5">
-        <>
-          La nouvelle fiche M20 arrive bientôt : assistant de création, jauge d'XP, roue des Sphères et wiki des règles.
-        </>
-      </ComingNext>
     </PageFrame>
   );
 }
