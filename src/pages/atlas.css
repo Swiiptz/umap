@@ -1,28 +1,104 @@
-.atlas {
-  position: relative;
-  height: 100%;
+/* L'Atlas vit dans la zone principale du bandeau, pas en plein écran fixe comme les essais. */
+.proto.atlas {
+  position: absolute;
+  inset: 0;
   min-height: 320px;
+  background: var(--ink-0);
 }
 
-.atlas-hud {
+.atlas-count {
   position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
+  top: 18px;
+  left: 24px;
+  margin: 0;
+  max-width: min(420px, calc(100% - 48px));
+  font-family: var(--font-label);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
   pointer-events: none;
 }
 
-.atlas-title {
-  font-size: var(--text-l);
+.proto.atlas .atlas-hint {
+  top: auto;
+  bottom: 18px;
+  left: 24px;
+  transform: none;
 }
 
-.atlas-sub {
-  margin: var(--space-1) 0 0;
-  color: var(--text-muted);
-  font-size: var(--text-s);
+.proto.atlas .strata-nav {
+  right: 24px;
+  bottom: 24px;
 }
 
-@media (max-width: 767px) {
-  .atlas-hud {
-    top: 56px;
+/* Les noms gravés de la scène restent sous les plaques de l'interface */
+.proto.atlas .proto-overlay {
+  z-index: 1;
+}
+.proto.atlas .sheet,
+.proto.atlas .strata-nav,
+.atlas-count,
+.proto.atlas .atlas-hint {
+  z-index: 2;
+}
+
+/* Plaques de l'Atlas : encre translucide et double filet doré, comme le reste du site */
+.proto.atlas .sheet {
+  border: 1px solid var(--line-strong);
+  background: var(--plate);
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 3px var(--ink-1), inset 0 0 0 4px var(--line);
+}
+.proto.atlas .strata-nav ol {
+  border-color: var(--line-strong);
+  background: var(--plate);
+  box-shadow: inset 0 0 0 3px var(--ink-1), inset 0 0 0 4px var(--line);
+}
+.proto.atlas .strata-nav button[aria-current="true"] {
+  background: none;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--gold), inset 0 0 0 3px var(--ink-1), inset 0 0 0 4px var(--line-strong);
+}
+
+/* Tablette paysage : la fiche se range à gauche pour ne pas couvrir le menu des strates */
+@media (min-width: 900px) and (max-width: 1240px) {
+  .proto.atlas .sheet {
+    left: 24px;
+    transform: none;
+    width: calc(100% - 48px - 220px);
+    animation-name: atlas-sheet-in;
+  }
+}
+@keyframes atlas-sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@media (pointer: coarse) {
+  .proto.atlas .strata-nav button {
+    min-height: 44px;
+  }
+  .proto.atlas .sheet-close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 899px) {
+  .proto.atlas .strata-nav {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+  .proto.atlas .sheet {
+    bottom: 72px;
+  }
+  .atlas-count {
+    top: 12px;
+    left: 14px;
+    font-size: 0.85rem;
   }
 }

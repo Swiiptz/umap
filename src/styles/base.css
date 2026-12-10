@@ -1,3 +1,10 @@
+@import "@fontsource/alegreya-sans/400.css";
+@import "@fontsource/alegreya-sans/500.css";
+@import "@fontsource/alegreya-sans/700.css";
+@import "@fontsource/alegreya-sans/400-italic.css";
+@import "@fontsource/im-fell-english-sc/400.css";
+@import "@fontsource/im-fell-english/400.css";
+@import "@fontsource/im-fell-english/400-italic.css";
 @import "./tokens.css";
 
 *,
@@ -14,57 +21,108 @@ body,
 
 body {
   margin: 0;
-  background: var(--ink-0);
+  /* ciel de la planche : nuit marine et étoiles fines, jamais de halo */
+  background-color: var(--ink-0);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Ccircle cx='116.6' cy='54.3' r='0.5' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='295.7' cy='33.9' r='1.1' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='327.5' cy='77.3' r='0.5' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='150.5' cy='86.6' r='1.1' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='21.3' cy='203.6' r='0.6' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='207.8' cy='142.8' r='0.6' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='200.4' cy='47.9' r='0.9' fill='%23efe6cf' fill-opacity='0.35'/%3E%3Ccircle cx='194.6' cy='205.5' r='1.1' fill='%23efe6cf' fill-opacity='0.35'/%3E%3Ccircle cx='37.1' cy='205.6' r='0.6' fill='%23efe6cf' fill-opacity='0.5'/%3E%3Ccircle cx='35.1' cy='256.4' r='1.1' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='222.8' cy='178.7' r='1.1' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='279.8' cy='167.6' r='0.9' fill='%23efe6cf' fill-opacity='0.5'/%3E%3Ccircle cx='107.9' cy='286.0' r='0.6' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='206.8' cy='189.1' r='0.7' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='103.7' cy='352.9' r='0.5' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='59.4' cy='123.1' r='0.9' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='14.1' cy='240.6' r='1.1' fill='%23efe6cf' fill-opacity='0.5'/%3E%3Ccircle cx='122.4' cy='126.1' r='0.9' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='24.8' cy='33.7' r='0.7' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='250.9' cy='23.4' r='0.7' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='102.5' cy='138.9' r='0.7' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='338.6' cy='128.0' r='1.1' fill='%23efe6cf' fill-opacity='0.25'/%3E%3C/svg%3E");
   color: var(--text);
   font-family: var(--font-ui);
   font-size: var(--text-m);
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: lining-nums proportional-nums;
+  caret-color: var(--gold);
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--gold-ink);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
   margin: 0;
+  text-wrap: balance;
+}
+
+a {
+  color: var(--gold-bright);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.875em;
+  color: var(--text-muted);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
+/* Données chiffrées : chiffres alignés */
+.num,
+table {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Boutons : plaques gravées, filet d'or doublé à l'intérieur */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   min-height: 44px;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-5);
   border-radius: var(--radius-s);
   border: 1px solid var(--line-strong);
-  background: var(--ink-2);
+  box-shadow: inset 0 0 0 2px var(--ink-1), inset 0 0 0 3px var(--line);
+  background: var(--ink-1);
   color: var(--text);
   font: inherit;
+  font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
+  transition:
+    border-color var(--dur-s) var(--ease-out),
+    background-color var(--dur-s) var(--ease-out),
+    color var(--dur-s) var(--ease-out);
 }
 .btn:hover {
-  border-color: var(--accent);
+  border-color: var(--gold);
+  background: var(--ink-2);
 }
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.65;
   cursor: progress;
 }
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
+  background: var(--gold);
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 0 3px rgba(23, 20, 12, 0.45);
+  color: var(--gold-ink);
+  font-weight: 700;
+}
+.btn-primary:hover {
+  background: var(--gold-bright);
+  border-color: var(--gold-bright);
 }
 .btn-quiet {
+  justify-content: flex-start;
+  box-shadow: none;
   background: transparent;
+  border-color: var(--line);
 }
 
 .field {
@@ -76,13 +134,22 @@ h3 {
   color: var(--text-muted);
 }
 .field input {
-  min-height: 44px;
+  min-height: 46px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-s);
   border: 1px solid var(--line-strong);
-  background: var(--ink-1);
+  background: var(--ink-0);
   color: var(--text);
   font: inherit;
+  transition: border-color var(--dur-s) var(--ease-out);
+  caret-color: var(--gold);
+}
+.field input:hover {
+  border-color: var(--text-faint);
+}
+.field input:focus-visible {
+  outline-offset: 0;
+  border-color: var(--gold);
 }
 
 .visually-hidden {
@@ -99,6 +166,24 @@ h3 {
   place-items: center;
   height: 100%;
   color: var(--text-muted);
+  font-family: var(--font-label);
+  font-style: italic;
+  font-size: var(--text-l);
+}
+
+/* Filet gravé : deux traits d'or, une rune au centre (sous les titres) */
+.rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--gold);
+}
+.rule::before,
+.rule::after {
+  content: "";
+  flex: 1;
+  height: 3px;
+  border-block: 1px solid var(--line-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {

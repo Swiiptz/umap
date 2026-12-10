@@ -1,28 +1,81 @@
 /*
- * Tokens PROVISOIRES de l'étape 1 : une base neutre et lisible.
- * La direction « Cosmos des Sphères + runes » les remplacera à l'étape 2 (DESIGN.md).
+ * Atlas de l'Umbra : tokens de la « Gravure céleste ».
+ * Une planche gravée du ciel de l'Umbra : nuit marine semée d'étoiles, filets d'or pâle,
+ * texte ivoire. Les neuf Sphères restent des accents de section, en trois tons :
+ * --s-<sphère> (trait et texte), -field (champ), -deep (encre profonde).
  */
 :root {
   color-scheme: dark;
 
-  /* encre nuit */
-  --ink-0: #0b0a16;
-  --ink-1: #12111f;
-  --ink-2: #1a1830;
-  --ink-3: #26233f;
-  --line: #34305a;
-  --line-strong: #4b4680;
+  /* Nuit marine, du plus profond au plus clair */
+  --ink-0: #080a1c;
+  --ink-1: #0d1026;
+  --ink-2: #141938;
+  --ink-3: #1d2349;
 
-  --text: #ece8f6;
-  --text-muted: #aaa4c4;
-  --text-faint: #7d779c;
+  /* Or gravé : les filets, les accents, l'action principale */
+  --gold: #d8c79c;
+  --gold-bright: #ecdcb0;
+  --gold-ink: #17140c;
+  --line: rgba(216, 199, 156, 0.24);
+  --line-strong: rgba(216, 199, 156, 0.55);
 
-  --accent: #c9b2ff;
-  --accent-ink: #14102a;
-  --danger: #ff8a7a;
+  /* Ivoire */
+  --text: #efe6cf;
+  --text-muted: #c4baa0;
+  --text-faint: #978e77;
 
-  --radius-s: 6px;
-  --radius-m: 10px;
+  /* Plaques posées sur la carte : nuit translucide */
+  --plate: rgba(13, 16, 38, 0.86);
+
+  /* Les neuf Sphères : clarté 0.78 pour le trait, champ 0.30, encre profonde 0.22 */
+  --s-correspondance: oklch(0.78 0.11 238);
+  --s-correspondance-field: oklch(0.3 0.07 245);
+  --s-correspondance-deep: oklch(0.22 0.05 250);
+
+  --s-entropie: oklch(0.74 0.12 355);
+  --s-entropie-field: oklch(0.3 0.075 355);
+  --s-entropie-deep: oklch(0.22 0.05 355);
+
+  --s-esprit: oklch(0.8 0.1 188);
+  --s-esprit-field: oklch(0.3 0.06 192);
+  --s-esprit-deep: oklch(0.22 0.04 195);
+
+  --s-forces: oklch(0.76 0.15 38);
+  --s-forces-field: oklch(0.31 0.09 35);
+  --s-forces-deep: oklch(0.22 0.06 35);
+
+  --s-matiere: oklch(0.78 0.1 72);
+  --s-matiere-field: oklch(0.31 0.06 65);
+  --s-matiere-deep: oklch(0.22 0.04 62);
+
+  --s-prime: oklch(0.85 0.13 95);
+  --s-prime-field: oklch(0.31 0.06 92);
+  --s-prime-deep: oklch(0.22 0.04 90);
+
+  --s-psyche: oklch(0.78 0.12 318);
+  --s-psyche-field: oklch(0.3 0.08 315);
+  --s-psyche-deep: oklch(0.22 0.055 312);
+
+  --s-temps: oklch(0.78 0.1 280);
+  --s-temps-field: oklch(0.3 0.08 280);
+  --s-temps-deep: oklch(0.22 0.06 280);
+
+  --s-vie: oklch(0.8 0.13 145);
+  --s-vie-field: oklch(0.3 0.07 148);
+  --s-vie-deep: oklch(0.22 0.045 150);
+
+  /* Sphère courante : redéfinie par section via [data-sphere] */
+  --sphere: var(--s-correspondance);
+  --sphere-field: var(--s-correspondance-field);
+  --sphere-deep: var(--s-correspondance-deep);
+
+  /* Origine des contenus : le MJ écrit à l'encre de Prime */
+  --ink-mj: var(--s-prime);
+  --danger: #f0a08a;
+
+  --radius-s: 2px;
+  --radius-m: 4px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -31,15 +84,34 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
+  --space-8: 72px;
 
-  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
+  --font-ui: "Alegreya Sans", "Segoe UI", sans-serif;
+  --font-display: "IM Fell English SC", "IM Fell English", Georgia, serif;
+  --font-label: "IM Fell English", Georgia, serif;
+  --font-display-lower: "IM Fell English", Georgia, serif;
 
-  --text-s: 0.875rem;
-  --text-m: 1rem;
-  --text-l: 1.25rem;
-  --text-xl: 1.75rem;
+  --text-s: 0.9375rem;
+  --text-m: 1.0625rem;
+  --text-l: 1.375rem;
+  --text-xl: 2.125rem;
+  --text-xxl: 3rem;
 
-  --rail-width: 88px;
+  --head-height: 60px;
+  --frieze-height: 20px;
   --bar-height: 64px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-s: 160ms;
+  --dur-m: 320ms;
 }
+
+[data-sphere="correspondance"] { --sphere: var(--s-correspondance); --sphere-field: var(--s-correspondance-field); --sphere-deep: var(--s-correspondance-deep); }
+[data-sphere="entropie"] { --sphere: var(--s-entropie); --sphere-field: var(--s-entropie-field); --sphere-deep: var(--s-entropie-deep); }
+[data-sphere="esprit"] { --sphere: var(--s-esprit); --sphere-field: var(--s-esprit-field); --sphere-deep: var(--s-esprit-deep); }
+[data-sphere="forces"] { --sphere: var(--s-forces); --sphere-field: var(--s-forces-field); --sphere-deep: var(--s-forces-deep); }
+[data-sphere="matiere"] { --sphere: var(--s-matiere); --sphere-field: var(--s-matiere-field); --sphere-deep: var(--s-matiere-deep); }
+[data-sphere="prime"] { --sphere: var(--s-prime); --sphere-field: var(--s-prime-field); --sphere-deep: var(--s-prime-deep); }
+[data-sphere="psyche"] { --sphere: var(--s-psyche); --sphere-field: var(--s-psyche-field); --sphere-deep: var(--s-psyche-deep); }
+[data-sphere="temps"] { --sphere: var(--s-temps); --sphere-field: var(--s-temps-field); --sphere-deep: var(--s-temps-deep); }
+[data-sphere="vie"] { --sphere: var(--s-vie); --sphere-field: var(--s-vie-field); --sphere-deep: var(--s-vie-deep); }

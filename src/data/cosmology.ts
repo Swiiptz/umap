@@ -234,3 +234,8 @@ export const UNLOCK_CODES: Record<string, string> = {
   FLUXUS: "flux", BELLONA: "battleground", VORAGO: "abyss", FUROR: "atrocity", AETHER: "aetherial",
   CICATRIX: "scar", SILICA: "cyberrealm", AUTOMATA: "autochthonia",
 };
+
+/** Un royaume est visible quand il est révélé, et son royaume parent aussi. */
+export function isVisible(r: Realm, unlocked: Set<string>) {
+  return unlocked.has(r.id) && (!r.parent || unlocked.has(r.parent));
+}

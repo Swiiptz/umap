@@ -1,15 +1,32 @@
 import type { ReactNode } from "react";
+import { Rune, type SphereId } from "../ui/runes";
 import "./pages.css";
 
-/** Cadre commun des pages de contenu : titre, description, contenu centré et limité en largeur. */
-export function PageFrame({ title, intro, children }: { title: string; intro?: string; children?: ReactNode }) {
+/**
+ * Cadre commun des pages de contenu : titre gravé à l'ivoire, intro en italique,
+ * puis un double filet doré qui porte la rune de la section. Le contenu suit, centré.
+ */
+export function PageFrame({
+  title,
+  intro,
+  sphere,
+  children,
+}: {
+  title: string;
+  intro?: string;
+  sphere: SphereId;
+  children?: ReactNode;
+}) {
   return (
-    <div className="page">
+    <div className="page" data-sphere={sphere}>
       <header className="page-head">
         <h1 className="page-title">{title}</h1>
         {intro && <p className="page-intro">{intro}</p>}
+        <div className="rule page-rule" aria-hidden="true">
+          <Rune name={sphere} size={26} className="page-rune" />
+        </div>
       </header>
-      {children}
+      <div className="page-body">{children}</div>
     </div>
   );
 }
@@ -18,8 +35,10 @@ export function PageFrame({ title, intro, children }: { title: string; intro?: s
 export function ComingNext({ step, children }: { step: string; children: ReactNode }) {
   return (
     <section className="coming">
-      <p className="coming-step">{step}</p>
-      <div className="coming-body">{children}</div>
+      <Rune name="sceau" size={22} className="coming-rune" />
+      <div className="coming-body">
+        <strong className="coming-step">{step}.</strong> {children}
+      </div>
     </section>
   );
 }

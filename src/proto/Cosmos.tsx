@@ -4,7 +4,8 @@ import { Html, Line, OrbitControls, Sparkles, Stars } from "@react-three/drei";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { REALMS, STRATES, realmById, type Realm, type Strate } from "../data/cosmology";
+import { REALMS, STRATES, isVisible, realmById, type Realm, type Strate } from "../data/cosmology";
+export { isVisible };
 import { Halo, RealmModel, isLineSkin, seeded, type Skin } from "./realmModels";
 import { HorizonAurora } from "./livingModels";
 
@@ -81,10 +82,6 @@ const BACKGROUND: Record<Skin, string> = {
 };
 
 /** Un royaume est visible s'il est révélé et que son parent l'est aussi. */
-export function isVisible(r: Realm, unlocked: Set<string>) {
-  return unlocked.has(r.id) && (!r.parent || unlocked.has(r.parent));
-}
-
 export default function Cosmos(props: CosmosProps) {
   const { skin, onSelect } = props;
   return (
@@ -108,6 +105,7 @@ export default function Cosmos(props: CosmosProps) {
       )}
       {skin === "gravure" && <HorizonAurora radius={15.5} dim={props.focus !== null && props.focus !== "horizon" && props.focus !== "lointaine"} />}
       <Strata skin={skin} overlay={props.overlay} focus={props.focus} />
+      {skin === "gravure" && <SeeThroughFloor />}
       {props.unlocked.has("horizon") && props.focus === "lointaine" && (
         <group position={[0, 14, -40]} scale={1.4}>
           <Shenti skin={skin} />
@@ -168,7 +166,7 @@ function FloorGeometry() {
   return (
     <group position={[0, -0.22, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <group ref={ref} scale={1.62}>
-        <SacredGeometry ink="#c8b47a" opacity={0.3} paper="#0d1026" />
+        <SacredGeometry ink="#c8b47a" opacity={0.8} paper="#0d1026" />
       </group>
     </group>
   );
@@ -786,6 +784,68 @@ function CameraRig({ selected, focus }: { selected: string | null; focus: Strate
 }
 
 /** Les strates : des bandes au sol (proche, moyenne, lointaine), l'Horizon en anneau d'or, l'axe du monde. */
+/**
+ * Masque radial en niveaux de gris (alphaMap) pour un anneau [r0, r1] dont les bords se fondent sur `feather`.
+ * Le maillage va de r0 - feather à r1 + feather ; ses UV couvrent le carré du rayon extérieur.
+ */
+const FADE_CACHE = new Map<string, THREE.CanvasTexture>();
+function fadeRing(r0: number, r1: number, feather: number) {
+  const key = `${r0}:${r1}:${feather}`;
+  const hit = FADE_CACHE.get(key);
+  if (hit) return hit;
+  const size = 512;
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d")!;
+  const outer = r1 + feather;
+  const at = (r: number) => Math.min(1, Math.max(0, r / outer));
+  const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  // rampe douce (smoothstep approché en 4 paliers) de chaque côté
+  const ramp = (from: number, to: number, rising: boolean) => {
+    for (const [t, v] of [[0, 0], [0.25, 0.16], [0.5, 0.5], [0.75, 0.84], [1, 1]] as const) {
+      const a = rising ? v : 1 - v;
+      grad.addColorStop(at(from + (to - from) * t), `rgb(${Math.round(a * 255)},${Math.round(a * 255)},${Math.round(a * 255)})`);
+    }
+  };
+  if (r0 <= 0) grad.addColorStop(0, "#fff");
+  else ramp(r0 - feather, r0 + feather, true);
+  ramp(r1 - feather, r1 + feather, false);
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, size, size);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(c);
+  FADE_CACHE.set(key, tex);
+  return tex;
+}
+
+/**
+ * Le sol translucide est tracé à l'ordre FLOOR_ORDER. Tout ce qui est transparent et entièrement
+ * sous le disque (traits, halos, étincelles de l'Underworld) passe avant lui : vu d'en haut,
+ * ces marques transparaissent en filigrane à travers le sol au lieu d'être masquées par sa profondeur.
+ */
+const FLOOR_ORDER = -1;
+const UNDER_ORDER = -3;
+function SeeThroughFloor() {
+  const scene = useThree((s) => s.scene);
+  const box = useMemo(() => new THREE.Box3(), []);
+  const last = useRef(-1);
+  useFrame(({ clock }) => {
+    // les royaumes apparaissent au fil des révélations : on reclasse deux fois par seconde
+    if (clock.elapsedTime - last.current < 0.5) return;
+    last.current = clock.elapsedTime;
+    scene.traverse((o) => {
+      const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      if (!mat || o.renderOrder === FLOOR_ORDER) return;
+      const transparent = Array.isArray(mat) ? mat.some((m) => m.transparent) : mat.transparent;
+      if (!transparent) return;
+      box.setFromObject(o);
+      if (!box.isEmpty()) o.renderOrder = box.max.y < -0.35 ? UNDER_ORDER : o.renderOrder === UNDER_ORDER ? 0 : o.renderOrder;
+    });
+  });
+  return null;
+}
+
 function Strata({ skin, overlay, focus }: { skin: Skin; overlay: RefObject<HTMLDivElement | null>; focus: Strate | null }) {
   const ink = skin === "diagramme" ? "#f4f1ea" : skin === "planetarium" ? "#9fb8ff" : "#d8c79c";
   const ring = (r: number, y: number, n = 220) =>
@@ -799,23 +859,49 @@ function Strata({ skin, overlay, focus }: { skin: Skin; overlay: RefObject<HTMLD
     ["moyenne", 9.5, 15.2],
     ["lointaine", 15.8, 22],
   ];
+  // gravure : chaque strate a sa teinte, plus chaude près de la Terre, plus froide vers le lointain
+  const tint: Partial<Record<Strate, string>> = { proche: "#3d4a8a", moyenne: "#2c3670", lointaine: "#1f2656" };
   const lit = (s: Strate) => focus === null || focus === s;
   const floor = skin === "diagramme" ? "#000000" : "#0a0c1f";
   const band = skin === "gravure" ? "#7f95ff" : ink;
+  const soft = skin === "gravure";
+  const FEATHER = 1.8;
   return (
     <group>
       {/* sol du disque : sépare le monde des vivants (dessus) de l'Underworld (dessous) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]} renderOrder={-2}>
-        <circleGeometry args={[22.2, 160]} />
-        <meshBasicMaterial color={floor} transparent={focus === "sombre"} opacity={focus === "sombre" ? 0.35 : 1} side={THREE.FrontSide} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]} renderOrder={soft ? FLOOR_ORDER : -2}>
+        <circleGeometry args={[soft ? 23.5 : 22.2, 160]} />
+        <meshBasicMaterial
+          color={floor}
+          transparent={soft || focus === "sombre"}
+          opacity={focus === "sombre" ? 0.35 : soft ? 0.86 : 1}
+          alphaMap={soft ? fadeRing(0, 21.4, 2.1) : null}
+          side={THREE.FrontSide}
+        />
       </mesh>
       {bands.map(([id, r0, r1]) => (
         <group key={id}>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.25, 0]}>
-            <ringGeometry args={[r0, r1, 128, 1]} />
-            <meshBasicMaterial color={band} transparent opacity={focus === id ? 0.06 : lit(id) ? 0.025 : 0.008} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
+            {soft ? (
+              <ringGeometry args={[id === "proche" ? 0 : r0 - FEATHER, r1 + FEATHER, 128, 1]} />
+            ) : (
+              <ringGeometry args={[r0, r1, 128, 1]} />
+            )}
+            {soft ? (
+              <meshBasicMaterial
+                color={tint[id]}
+                alphaMap={fadeRing(id === "proche" ? 0 : r0, r1, FEATHER)}
+                transparent
+                opacity={focus === id ? 0.45 : lit(id) ? 0.2 : 0.07}
+                depthWrite={false}
+                side={THREE.FrontSide}
+                toneMapped={false}
+              />
+            ) : (
+              <meshBasicMaterial color={band} transparent opacity={focus === id ? 0.06 : lit(id) ? 0.025 : 0.008} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
+            )}
           </mesh>
-          <Line points={ring(r1, -0.24)} color={ink} lineWidth={0.8} transparent opacity={lit(id) ? 0.35 : 0.12} />
+          <Line points={ring(r1, -0.24)} color={ink} lineWidth={0.8} transparent opacity={soft ? (focus === id ? 0.3 : 0.1) : lit(id) ? 0.35 : 0.12} />
           <Html portal={overlay as RefObject<HTMLElement>} position={[0, -0.25, (r0 + r1) / 2]} center zIndexRange={[5, 0]}>
             <span
               ref={(el) => {
@@ -831,10 +917,10 @@ function Strata({ skin, overlay, focus }: { skin: Skin; overlay: RefObject<HTMLD
         </group>
       ))}
       {/* Horizon : la frontière, anneau d'or double */}
-      <Line points={ring(15.5, -0.2)} color="#f0d98a" lineWidth={2.2} transparent opacity={lit("horizon") ? 0.9 : 0.35} />
-      <Line points={ring(15.85, -0.2)} color="#f0d98a" lineWidth={0.8} transparent opacity={lit("horizon") ? 0.5 : 0.2} />
+      <Line points={ring(15.5, -0.2)} color="#f0d98a" lineWidth={soft ? 1.4 : 2.2} transparent opacity={lit("horizon") ? (soft ? 0.55 : 0.9) : soft ? 0.2 : 0.35} />
+      <Line points={ring(15.85, -0.2)} color="#f0d98a" lineWidth={0.8} transparent opacity={lit("horizon") ? (soft ? 0.3 : 0.5) : 0.2} />
       {/* lotus de la Penumbra autour de la Terre */}
-      <Line points={ring(3, -0.24)} color={ink} lineWidth={1} transparent opacity={0.45} />
+      <Line points={ring(3, -0.24)} color={ink} lineWidth={1} transparent opacity={soft ? 0.25 : 0.45} />
       {/* axe du monde : du Haut-Umbra à la Sombre Contrée */}
       <Line points={[[0, -10.5, 0], [0, 10.5, 0]]} color={ink} lineWidth={1} dashed dashSize={0.3} gapSize={0.3} transparent opacity={0.35} />
       <Line points={ring(3.6, 8.5, 120)} color={ink} lineWidth={0.8} transparent opacity={lit("haut") ? 0.5 : 0.15} />

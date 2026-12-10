@@ -1,9 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { REALMS, realmColor, type Realm, type Strate } from "../data/cosmology";
+import { REALMS, isVisible, realmColor, type Realm, type Strate } from "../data/cosmology";
 import { Rune, RUNES, SPHERE_LABEL, type RuneName } from "../ui/runes";
 import type { Skin } from "./realmModels";
-import { isVisible } from "./Cosmos";
 import "@fontsource/almendra/400.css";
 import "@fontsource/almendra/700.css";
 // polices de la Gravure céleste, chargées ici pour que l'essai ne dépende pas du thème du site
@@ -120,7 +119,25 @@ export function ProtoPage({ variant }: { variant: Skin }) {
           setFocus(f);
         }}
       />
-      {realm && <RealmSheet realm={realm} onClose={() => setSelected(null)} />}
+      {realm && (
+        <RealmSheet
+          realm={realm}
+          onClose={() => setSelected(null)}
+          actions={
+            <>
+              <button type="button" className="proto-btn proto-btn-primary">
+                Lire la fiche du royaume
+              </button>
+              <button type="button" className="proto-btn">
+                Voir les cartes
+              </button>
+              <button type="button" className="proto-btn">
+                Plonger dedans
+              </button>
+            </>
+          }
+        />
+      )}
     </div>
   );
 }
@@ -153,7 +170,7 @@ const NAV: { id: Strate | null; label: string }[] = [
 ];
 
 /** Les strates de l'Umbra, de haut en bas : la légende sert aussi à naviguer. */
-function StrataNav({ focus, unlocked, onFocus }: { focus: Strate | null; unlocked: Set<string>; onFocus(f: Strate | null): void }) {
+export function StrataNav({ focus, unlocked, onFocus }: { focus: Strate | null; unlocked: Set<string>; onFocus(f: Strate | null): void }) {
   const count = (s: Strate) => {
     const all = REALMS.filter((r) => r.strate === s);
     return { seen: all.filter((r) => isVisible(r, unlocked)).length, total: all.length };
@@ -182,7 +199,7 @@ function StrataNav({ focus, unlocked, onFocus }: { focus: Strate | null; unlocke
 }
 
 /** Fiche du royaume : monte du bas de l'écran, centrée, jamais en panneau latéral. */
-function RealmSheet({ realm, onClose }: { realm: Realm; onClose(): void }) {
+export function RealmSheet({ realm, onClose, actions }: { realm: Realm; onClose(): void; actions?: ReactNode }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeRef.current?.focus();
@@ -197,23 +214,15 @@ function RealmSheet({ realm, onClose }: { realm: Realm; onClose(): void }) {
         <Rune name={realm.rune} size={52} />
       </div>
       <div className="sheet-main">
-        <p className="sheet-group">{realm.group}</p>
         <h2 id="sheet-title" className="sheet-title">
           {realm.name}
         </h2>
         <p className="sheet-sub">{realm.subtitle}</p>
-        {realm.sphere && <p className="sheet-meta">Sphère : {SPHERE_LABEL[realm.sphere]}</p>}
-        <div className="sheet-actions">
-          <button type="button" className="proto-btn proto-btn-primary">
-            Lire la fiche du royaume
-          </button>
-          <button type="button" className="proto-btn">
-            Voir les cartes
-          </button>
-          <button type="button" className="proto-btn">
-            Plonger dedans
-          </button>
-        </div>
+        <p className="sheet-meta">
+          {realm.group}
+          {realm.sphere && ` · Sphère : ${SPHERE_LABEL[realm.sphere]}`}
+        </p>
+        {actions && <div className="sheet-actions">{actions}</div>}
       </div>
       <button ref={closeRef} type="button" className="sheet-close" onClick={onClose} aria-label="Fermer la fiche">
         <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" fill="none" aria-hidden="true">

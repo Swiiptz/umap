@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { AuthError } from "../data/backend";
 import { useBackend } from "../data/BackendProvider";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../data/seed";
+import { AtlasSeal } from "../ui/runes";
 import "./login.css";
 
 /** Pattern 3 · Formulaire (auth) : carte centrée, sans navigation. */
@@ -33,8 +34,9 @@ export function LoginPage() {
   }
 
   return (
-    <main className="login">
+    <main className="login" data-sphere="correspondance">
       <form className="login-card" onSubmit={onSubmit} noValidate>
+        <AtlasSeal size={84} />
         <h1 className="login-title">Atlas de l'Umbra</h1>
         <p className="login-sub">Connecte-toi pour rejoindre la chronique.</p>
 
@@ -64,7 +66,7 @@ export function LoginPage() {
 
         {backend.kind === "mock" && (
           <div className="login-demo">
-            <p className="login-demo-title">Mode démo local : aucune donnée réelle</p>
+            <p className="login-demo-title">Démo locale, sans données réelles. Entrer en tant que :</p>
             <div className="login-demo-list">
               {DEMO_ACCOUNTS.map((a) => (
                 <button key={a.uid} type="button" className="btn btn-quiet" onClick={() => void signIn(a.email, DEMO_PASSWORD)}>

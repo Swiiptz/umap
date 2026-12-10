@@ -1,44 +1,74 @@
-import { Canvas } from "@react-three/fiber";
-import { OrbitControls, Stars } from "@react-three/drei";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useDoc } from "../data/BackendProvider";
+import { REALMS, isVisible, type Strate } from "../data/cosmology";
+import { RealmSheet, StrataNav } from "../proto/ProtoPage";
 import "./atlas.css";
+
+const Cosmos = lazy(() => import("../proto/Cosmos"));
 
 interface Unlocked {
   list: string[];
 }
 
 /**
- * Atlas 3D, version squelette de l'étape 1 : prouve que React Three Fiber,
- * la caméra en orbite et l'abonnement aux déblocages partagés fonctionnent.
- * La scène définitive (brouillard, révélations, plongée) arrive à l'étape 3.
+ * L'Atlas : la carte de l'Umbra en strates (« Gravure céleste »).
+ * Les royaumes apparaissent quand le MJ les révèle (document partagé `shared/unlocked`) ;
+ * un royaume révélé pendant qu'on regarde la carte surgit avec son éclat.
  */
 export function AtlasPage() {
-  const unlocked = useDoc<Unlocked>("shared/unlocked");
-  const count = unlocked?.list.length ?? 0;
+  const doc = useDoc<Unlocked>("shared/unlocked");
+  const unlocked = useMemo(() => new Set(doc?.list ?? []), [doc]);
+  const [reveal, setReveal] = useState<{ id: string; at: number } | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [focus, setFocus] = useState<Strate | null>(null);
+  const overlay = useRef<HTMLDivElement>(null);
+
+  // un déblocage reçu en direct : on joue la révélation du dernier royaume apparu
+  const seen = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (doc === undefined) return;
+    const before = seen.current;
+    seen.current = unlocked;
+    if (!before) return;
+    const fresh = [...unlocked].filter((id) => !before.has(id));
+    if (fresh.length) setReveal({ id: fresh[fresh.length - 1], at: performance.now() });
+  }, [doc, unlocked]);
+
+  const realm = useMemo(() => REALMS.find((r) => r.id === selected) ?? null, [selected]);
+  const visibleCount = REALMS.filter((r) => isVisible(r, unlocked)).length;
 
   return (
-    <div className="atlas">
-      <Canvas camera={{ position: [0, 2.5, 7], fov: 45 }} dpr={[1, 2]}>
-        <color attach="background" args={["#0b0a16"]} />
-        <ambientLight intensity={0.25} />
-        <pointLight position={[6, 4, 6]} intensity={60} color="#c9b2ff" />
-        <Stars radius={80} depth={40} count={1500} factor={3} fade speed={0.4} />
-        <mesh>
-          <sphereGeometry args={[1, 64, 64]} />
-          <meshStandardMaterial color="#2f6b5a" roughness={0.7} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2.3, 0, 0]}>
-          <torusGeometry args={[1.7, 0.012, 8, 128]} />
-          <meshBasicMaterial color="#c9b2ff" />
-        </mesh>
-        <OrbitControls enablePan={false} minDistance={3} maxDistance={20} />
-      </Canvas>
-      <div className="atlas-hud">
-        <h1 className="atlas-title">Terre · Penumbra</h1>
-        <p className="atlas-sub">
-          {unlocked === undefined ? "Synchronisation…" : `${count} royaume${count > 1 ? "s" : ""} découvert${count > 1 ? "s" : ""}`}
-        </p>
-      </div>
+    <div className="proto proto-gravure atlas">
+      <h1 className="visually-hidden">Atlas de l'Umbra</h1>
+      <Suspense fallback={<div className="proto-loading">Ouverture de l'Umbra…</div>}>
+        <Cosmos skin="gravure" unlocked={unlocked} reveal={reveal} selected={selected} onSelect={setSelected} overlay={overlay} focus={focus} />
+      </Suspense>
+      <div ref={overlay} className="proto-overlay" />
+
+      <p className="atlas-count" role="status">
+        {doc === undefined
+          ? "Synchronisation des découvertes…"
+          : visibleCount <= 1
+            ? "Seule la Penumbra est connue. Les royaumes apparaîtront quand le MJ les révélera."
+            : `${visibleCount} royaumes révélés sur ${REALMS.length}`}
+      </p>
+
+      <p className="fly-hint atlas-hint">
+        <kbd>Z</kbd>
+        <kbd>Q</kbd>
+        <kbd>S</kbd>
+        <kbd>D</kbd> ou flèches pour se balader · <kbd>R</kbd>/<kbd>F</kbd> monter, descendre · molette pour zoomer
+      </p>
+
+      <StrataNav
+        focus={focus}
+        unlocked={unlocked}
+        onFocus={(f) => {
+          setSelected(null);
+          setFocus(f);
+        }}
+      />
+      {realm && <RealmSheet realm={realm} onClose={() => setSelected(null)} />}
     </div>
   );
 }
