@@ -175,9 +175,18 @@ export function StrataNav({ focus, unlocked, onFocus }: { focus: Strate | null; 
     const all = REALMS.filter((r) => r.strate === s);
     return { seen: all.filter((r) => isVisible(r, unlocked)).length, total: all.length };
   };
+  // en rangée défilante (petit écran), la strate choisie revient au centre
+  const listRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const ol = listRef.current;
+    const btn = ol?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!ol || !btn || ol.scrollWidth <= ol.clientWidth) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ol.scrollTo({ left: btn.offsetLeft - (ol.clientWidth - btn.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
+  }, [focus]);
   return (
     <nav className="strata-nav" aria-label="Strates de l'Umbra">
-      <ol>
+      <ol ref={listRef}>
         {NAV.map((n) => {
           const c = n.id ? count(n.id) : null;
           return (

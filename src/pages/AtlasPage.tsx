@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useDoc } from "../data/BackendProvider";
-import { REALMS, isVisible, type Strate } from "../data/cosmology";
+import { REALMS, type Strate } from "../data/cosmology";
 import { RealmSheet, StrataNav } from "../proto/ProtoPage";
 import "./atlas.css";
 
@@ -35,7 +35,6 @@ export function AtlasPage() {
   }, [doc, unlocked]);
 
   const realm = useMemo(() => REALMS.find((r) => r.id === selected) ?? null, [selected]);
-  const visibleCount = REALMS.filter((r) => isVisible(r, unlocked)).length;
 
   return (
     <div className="proto proto-gravure atlas">
@@ -45,13 +44,6 @@ export function AtlasPage() {
       </Suspense>
       <div ref={overlay} className="proto-overlay" />
 
-      <p className="atlas-count" role="status">
-        {doc === undefined
-          ? "Synchronisation des découvertes…"
-          : visibleCount <= 1
-            ? "Seule la Penumbra est connue. Les royaumes apparaîtront quand le MJ les révélera."
-            : `${visibleCount} royaumes révélés sur ${REALMS.length}`}
-      </p>
 
       <p className="fly-hint atlas-hint">
         <kbd>Z</kbd>

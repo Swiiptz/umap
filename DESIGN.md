@@ -184,7 +184,7 @@ Une nuit marine en trois tons, une seule encre d'or, un texte ivoire ; les Sphè
 - **Headline** (400, 2,125rem) : titre de la carte de connexion ; le titre de la fiche de royaume suit à 1,75rem.
 - **Title** (400, 1,375rem) : intertitres de page en or vif, nom de l'Atlas dans le bandeau (1,125rem sur téléphone).
 - **Nav** (400, 1,0625rem, interlettrage 0,04em) : noms de section du bandeau ; 1rem sous 1100px ; 0,75rem sans interlettrage dans la barre du bas.
-- **Accent** (IM Fell English, 1,125rem) : intro de page et sous-titre de connexion en italique, 60ch au plus ; titres de ligne de liste en romain ; message d'attente (« Ouverture de l'Umbra… ») et compteur de l'Atlas en italique.
+- **Accent** (IM Fell English, 1,125rem) : intro de page et sous-titre de connexion en italique, 60ch au plus ; titres de ligne de liste en romain ; message d'attente (« Ouverture de l'Umbra… ») en italique.
 - **Body** (400, 1,0625rem, 1,55) : texte courant ; encarts limités à 68ch. Graisse 500 pour les boutons, 700 pour le bouton principal.
 - **Label** (400, 0,9375rem) : libellés de champ, métadonnées de liste, compte.
 
@@ -199,7 +199,7 @@ Chiffres alignés partout ; `.num` et les tableaux passent en chiffres tabulaire
 
 **Pages de section.** Colonne centrée de 880px au plus. Tête : 72px au-dessus, titre, intro, puis le filet gravé (deux doubles traits d'or) portant la rune de la section en 26px. Corps : 32px au-dessus, 72px en bas, 24px entre blocs.
 
-**Atlas.** La carte remplit toute la zone principale sans défilement. Plaques de l'interface aux angles, à 24px des bords : compteur en haut à gauche, aide clavier en bas à gauche, navigation des strates en bas à droite, fiche du royaume centrée en bas.
+**Atlas.** La carte remplit toute la zone principale sans défilement. Plaques de l'interface aux angles, à 24px des bords : aide clavier en bas à gauche, navigation des strates en bas à droite, fiche du royaume centrée en bas.
 
 **Rythme.** Échelle de 4 / 8 / 12 / 16 / 24 / 32 / 48 / 72px. Cibles tactiles de 44px au moins (boutons, déconnexion, strates et fermeture de fiche sur écran tactile).
 
@@ -220,7 +220,7 @@ Pas d'ombre portée pour hiérarchiser. La profondeur vient de trois tons de nui
 - **Double filet de bouton** (`box-shadow: inset 0 0 0 2px var(--ink-1), inset 0 0 0 3px var(--line)`) : sous une bordure `line-strong` de 1px.
 - **Double filet de plaque** (`box-shadow: inset 0 0 0 3px var(--ink-0|--ink-1), inset 0 0 0 4px var(--line)`) : panneaux, fiche du royaume, navigation des strates.
 - **Carte de connexion** (`inset 0 0 0 4px var(--ink-1), inset 0 0 0 5px var(--line), 0 24px 60px -20px rgba(0,0,0,0.7)`) : seule ombre portée du site, parce que la carte flotte seule au milieu du ciel.
-- **Ombre de lisibilité** (`text-shadow: 0 0 8px rgba(0,0,0,0.9)`) : texte posé directement sur la scène 3D (compteur, noms de strate).
+- **Ombre de lisibilité** (`text-shadow: 0 0 8px rgba(0,0,0,0.9)`) : texte posé directement sur la scène 3D (noms de strate).
 
 ### Named Rules
 **La règle de la plaque sans flou.** Une plaque est de la nuit à 86 % d'opacité. Pas de `backdrop-filter`, pas de verre dépoli.

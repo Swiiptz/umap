@@ -1,0 +1,287 @@
+/**
+ * Règles de la fiche Mage 20e anniversaire (VF), résumées dans docs/regles-fiche-m20.md.
+ * Ce module ne contient que des faits de jeu (listes, chiffres, barèmes) et des fonctions pures :
+ * la fiche, l'assistant de création et la jauge d'XP s'appuient tous dessus.
+ */
+
+export const ATTRIBUTES = {
+  Physique: ["Force", "Dextérité", "Vigueur"],
+  Social: ["Charisme", "Manipulation", "Apparence"],
+  Mental: ["Perception", "Intelligence", "Astuce"],
+} as const;
+export type AttributeGroup = keyof typeof ATTRIBUTES;
+export const ATTRIBUTE_GROUPS = Object.keys(ATTRIBUTES) as AttributeGroup[];
+
+export const TALENTS = ["Art", "Athlétisme", "Bagarre", "Commandement", "Empathie", "Expérience de la rue", "Expression", "Intimidation", "Intuition", "Subterfuge", "Vigilance"];
+export const SKILLS = ["Armes à feu", "Artisanats", "Arts martiaux", "Conduite", "Étiquette", "Furtivité", "Méditation", "Mêlée", "Recherche", "Survie", "Technologie"];
+export const KNOWLEDGES = ["Cosmologie", "Droit", "Énigmes", "Érudition", "Ésotérisme", "Informatique", "Investigation", "Médecine", "Occultisme", "Politique", "Sciences"];
+
+export const SECONDARY_TALENTS = ["Animaux", "Aplomb", "Do", "Fouilles", "Haut rituel", "Picoler", "Rêve éveillé", "Séduction", "Vol"];
+export const SECONDARY_SKILLS = ["Acrobaties", "Armes à énergie", "Biotechnologie", "Équitation", "Hypertechnologie", "Réacteur dorsal", "Tir à l'arc", "Torture"];
+export const SECONDARY_KNOWLEDGES = ["Connaissance locale", "Cryptographie", "Cultures étrangères", "Démolition", "Finance", "Folklore/Données DR", "Médias", "Pharmacopée/Poisons", "Systèmes de pensée"];
+
+/** Les trois familles de capacités, avec leur champ dans le document Firestore. */
+export const ABILITY_GROUPS = [
+  { id: "talents", label: "Talents", primary: TALENTS, secondary: SECONDARY_TALENTS },
+  { id: "skills", label: "Compétences", primary: SKILLS, secondary: SECONDARY_SKILLS },
+  { id: "knowledges", label: "Connaissances", primary: KNOWLEDGES, secondary: SECONDARY_KNOWLEDGES },
+] as const;
+export type AbilityField = (typeof ABILITY_GROUPS)[number]["id"];
+
+export const SPHERES = ["Correspondance", "Entropie", "Esprit", "Forces", "Matière", "Prime", "Psyché", "Temps", "Vie"] as const;
+export type Sphere = (typeof SPHERES)[number];
+
+export const ESSENCES = ["Dynamique", "Motivale", "Primordiale", "Questive"];
+export const ARCHETYPES = [
+  "Activiste", "Bienfaiteur", "Bouffon", "Gamin", "Hacker", "Hédoniste", "Idéaliste", "Innovateur", "Machine", "Martyr",
+  "Monstre", "Pernicieux", "Prophète", "Redresseur de torts", "Savant fou", "Solitaire", "Survivant", "Traditionaliste", "Visionnaire", "Voyou",
+];
+
+/** Historiques ; `double` = coûte deux fois plus (marqués `$` dans le livre). */
+export const BACKGROUNDS: { name: string; double?: boolean; only?: "Union Technocratique" | "chamanes" }[] = [
+  { name: "Accréditations" }, { name: "Alliés" }, { name: "Amélioration", double: true }, { name: "Arcane/Voile" },
+  { name: "Armes secrètes", only: "Union Technocratique" }, { name: "Avatar/Génie" }, { name: "Bénédiction" }, { name: "Bibliothèque" },
+  { name: "Contacts" }, { name: "Culte" }, { name: "Destinée" }, { name: "Espions" }, { name: "Familier/Compagnon" },
+  { name: "Fausse identité" }, { name: "Fondation/Canevas" }, { name: "Forteresse mentale" }, { name: "Influence" },
+  { name: "Légende" }, { name: "Mentor" }, { name: "Merveille" }, { name: "Node" }, { name: "Parrain" }, { name: "Rang" },
+  { name: "Renforts" }, { name: "Renommée" }, { name: "Réquisitions", only: "Union Technocratique" }, { name: "Ressources" },
+  { name: "Rêve/Hyperassimilation" }, { name: "Sanctum/Laboratoire", double: true }, { name: "Servants" }, { name: "Statut" },
+  { name: "Totem", double: true, only: "chamanes" }, { name: "Vies antérieures" },
+];
+/** L'ancienne fiche écrivait « Avatar » tout court : les deux noms désignent le même historique. */
+export const isAvatar = (name: string) => name === "Avatar" || name.startsWith("Avatar/");
+export const isDoubleBackground = (name: string) => BACKGROUNDS.some((b) => b.name === name && b.double);
+
+export const AFFILIATIONS = ["Traditions", "Union Technocratique", "Disparates"] as const;
+export type Affiliation = (typeof AFFILIATIONS)[number];
+
+const ALL: Sphere[] = [...SPHERES];
+/** Sphères d'affinité par secte (p. 251-252). Les Sphères propres à la Technocratie sont ramenées à leur équivalent. */
+export const SECTS: Record<Affiliation, Record<string, Sphere[]>> = {
+  Traditions: {
+    "Adeptes du Virtuel": ["Correspondance", "Forces"],
+    "Fraternité Akashite": ["Psyché", "Vie"],
+    "Chœur Céleste": ["Prime", "Forces", "Esprit"],
+    "Culte de l'Extase": ["Temps", "Vie", "Psyché"],
+    Euthanatos: ["Entropie", "Vie", "Esprit"],
+    "Ordre d'Hermès": ["Forces"],
+    Parlesonges: ["Esprit", "Forces", "Vie", "Matière"],
+    "Fils de l'Éther": ["Matière", "Forces", "Prime"],
+    Verbenae: ["Vie", "Forces"],
+  },
+  "Union Technocratique": {
+    "Ingénieurs du Vide": ["Esprit", "Correspondance", "Forces"],
+    "Itération X": ["Forces", "Matière", "Temps"],
+    "Nouvel Ordre Mondial": ["Psyché", "Correspondance"],
+    Progéniteurs: ["Vie", "Prime"],
+    Syndicat: ["Entropie", "Psyché", "Prime"],
+  },
+  Disparates: {
+    "Ahl-i-Batin": ["Correspondance", "Psyché"],
+    "Bata'a": ["Vie", "Esprit"],
+    "Enfants du Savoir": ["Forces", "Matière", "Prime", "Entropie"],
+    Excavés: ALL,
+    "Kopa Loei": ALL,
+    Ngoma: ["Vie", "Psyché", "Prime", "Esprit"],
+    Orphelins: ALL,
+    "Sœurs d'Hippolyte": ["Vie", "Psyché"],
+    Taftâni: ["Forces", "Matière", "Prime", "Esprit"],
+    Templiers: ["Forces", "Vie", "Psyché", "Prime"],
+    "Wu Lung": ["Esprit", "Forces", "Matière", "Vie"],
+  },
+};
+
+export function affinitiesOf(affiliation?: string, sect?: string): Sphere[] {
+  const table = SECTS[affiliation as Affiliation];
+  return (table && sect && table[sect]) || [];
+}
+
+/** Niveaux de santé et malus de dés (p. 406). */
+export const HEALTH_LEVELS = [
+  { label: "Contusion", penalty: 0 },
+  { label: "Blessure légère", penalty: -1 },
+  { label: "Blessure moyenne", penalty: -1 },
+  { label: "Blessure grave", penalty: -2 },
+  { label: "Handicap", penalty: -2 },
+  { label: "Infirmité", penalty: -5 },
+  { label: "Invalidité", penalty: null },
+] as const;
+/** Une case de santé : vide, ou un type de dégâts. */
+export type Damage = "" | "contondant" | "letal" | "aggrave";
+export const DAMAGE_MARK: Record<Exclude<Damage, "">, string> = { contondant: "/", letal: "X", aggrave: "*" };
+
+/** Malus de dés courant : celui de la case la plus basse cochée ; null = hors de combat. */
+export function woundPenalty(health: Damage[]): number | null {
+  let worst = -1;
+  health.forEach((d, i) => d && (worst = i));
+  if (worst < 0) return 0;
+  return HEALTH_LEVELS[worst].penalty;
+}
+
+/** Les cases suivent toujours l'ordre aggravé > létal > contondant, du haut vers le bas. */
+export function addDamage(health: Damage[], type: Exclude<Damage, "">): Damage[] {
+  const rank = { aggrave: 3, letal: 2, contondant: 1, "": 0 } as const;
+  const marks = health.filter(Boolean) as Exclude<Damage, "">[];
+  if (marks.length >= HEALTH_LEVELS.length) return health;
+  marks.push(type);
+  marks.sort((a, b) => rank[b] - rank[a]);
+  return HEALTH_LEVELS.map((_, i) => marks[i] ?? "");
+}
+export function healDamage(health: Damage[]): Damage[] {
+  const marks = health.filter(Boolean);
+  marks.pop();
+  return HEALTH_LEVELS.map((_, i) => (marks[i] as Damage) ?? "");
+}
+
+export const WHEEL_SIZE = 20;
+export const MAX_QUINTESSENCE_PER_ROLL = 3;
+
+// ---------------------------------------------------------------- fiche
+
+export interface Identity {
+  name?: string;
+  player?: string;
+  chronicle?: string;
+  concept?: string;
+  affiliation?: string;
+  /** La secte (le champ garde le nom de l'ancienne fiche). */
+  faction?: string;
+  nature?: string;
+  demeanor?: string;
+  essence?: string;
+  affinitySphere?: string;
+  motivation?: string;
+}
+
+export interface XpEntry {
+  delta: number;
+  note: string;
+  at: number;
+  /** gain : catégorie (« Automatique », « Réussite »…) ; dépense : trait acheté. */
+  category?: string;
+  trait?: string;
+}
+
+export interface Focus {
+  paradigm?: string;
+  practice?: string;
+  instruments?: string[];
+}
+
+export interface Character {
+  ownerEmail?: string;
+  identity?: Identity;
+  attributes?: Record<string, number>;
+  talents?: Record<string, number>;
+  skills?: Record<string, number>;
+  knowledges?: Record<string, number>;
+  spheres?: Record<string, number>;
+  arete?: number;
+  willpower?: number;
+  willpowerSpent?: number;
+  quintessence?: number;
+  paradox?: number;
+  /** Paradoxe permanent : cases gravées sur la roue (p. 332). */
+  paradoxPermanent?: number;
+  backgrounds?: { name: string; rating: number }[];
+  /** Ancienne fiche : booléens ; nouvelle : types de dégâts. */
+  health?: (Damage | boolean)[];
+  focus?: Focus;
+  /** Ancienne fiche : focus en texte libre. */
+  foci?: string;
+  notes?: string;
+  xp?: number;
+  xpLog?: XpEntry[];
+  creationMode?: boolean;
+}
+
+/** Lit la santé de l'ancienne fiche (cases cochées) comme des dégâts contondants. */
+export function readHealth(h: Character["health"]): Damage[] {
+  return HEALTH_LEVELS.map((_, i) => {
+    const v = h?.[i];
+    return v === true ? "contondant" : typeof v === "string" ? v : "";
+  });
+}
+
+export const rating = (map: Record<string, number> | undefined, name: string, base = 0) => map?.[name] ?? base;
+
+// ---------------------------------------------------------------- XP
+
+export type TraitKind = "attribute" | "ability" | "sphere" | "arete" | "willpower" | "background";
+
+/** Coût en XP pour passer du niveau `current` au suivant (p. 253, 336). */
+export function xpCost(kind: TraitKind, current: number, opts: { affinity?: boolean; double?: boolean } = {}): number {
+  switch (kind) {
+    case "attribute":
+      return current * 4;
+    case "ability":
+      return current === 0 ? 3 : current * 2;
+    case "sphere":
+      return current === 0 ? 10 : current * (opts.affinity ? 7 : 8);
+    case "arete":
+      return current * 8;
+    case "willpower":
+      return current;
+    case "background":
+      return current * (opts.double ? 6 : 3);
+  }
+}
+
+export const XP_SESSION = ["Automatique", "Courbe d'apprentissage", "Focus", "Héroïsme"];
+export const XP_STORY = ["Réussite", "Danger", "Sagesse", "Drame"];
+
+/** Gagné, dépensé, disponible, d'après le journal (l'ancien champ `xp` sert si le journal est vide). */
+export function xpTotals(c: Character) {
+  const log = c.xpLog ?? [];
+  const earned = log.filter((e) => e.delta > 0).reduce((s, e) => s + e.delta, 0);
+  const spent = log.filter((e) => e.delta < 0).reduce((s, e) => s - e.delta, 0);
+  const available = c.xp ?? earned - spent;
+  return { earned: Math.max(earned, available + spent), spent, available };
+}
+
+/** Plafonds absolus des traits (hors création). */
+export const MAX = { attribute: 5, ability: 5, sphere: 5, arete: 10, willpower: 10, background: 5 };
+
+/** Raison qui empêche de monter un trait, ou null. */
+export function raiseBlock(c: Character, kind: TraitKind, name: string, current: number): string | null {
+  if (kind === "sphere" && current + 1 > (c.arete ?? 1)) return `Aucune Sphère ne peut dépasser l'Arété (${c.arete ?? 1}).`;
+  const max = MAX[kind];
+  if (current >= max) return `Maximum atteint (${max}).`;
+  void name;
+  return null;
+}
+
+// ---------------------------------------------------------------- création (p. 249-257)
+
+export const CREATION = {
+  attributes: [7, 5, 3],
+  abilities: [13, 9, 5],
+  abilityCap: 3,
+  backgrounds: 7,
+  spheres: 6,
+  areteMax: 3,
+  willpower: 5,
+  bonus: 15,
+  flawsMax: 7,
+};
+export const BONUS_COST = { attribute: 5, ability: 2, background: 1, sphere: 7, arete: 4, willpower: 1, quintessencePer4: 1 };
+
+const sum = (m: Record<string, number> | undefined, names?: readonly string[]) =>
+  Object.entries(m ?? {}).reduce((s, [k, v]) => (names && !names.includes(k) ? s : s + (v || 0)), 0);
+
+/** Points dépensés par groupe d'attributs, au-dessus du 1 gratuit. */
+export function attributeSpend(c: Character): Record<AttributeGroup, number> {
+  return Object.fromEntries(
+    ATTRIBUTE_GROUPS.map((g) => [g, ATTRIBUTES[g].reduce((s, a) => s + Math.max(0, rating(c.attributes, a, 1) - 1), 0)]),
+  ) as Record<AttributeGroup, number>;
+}
+
+export function abilitySpend(c: Character): Record<AbilityField, number> {
+  return { talents: sum(c.talents), skills: sum(c.skills), knowledges: sum(c.knowledges) };
+}
+
+export function backgroundSpend(c: Character): number {
+  return (c.backgrounds ?? []).reduce((s, b) => s + (b.rating || 0) * (isDoubleBackground(b.name) ? 2 : 1), 0);
+}
+
+export const sphereSpend = (c: Character) => sum(c.spheres);

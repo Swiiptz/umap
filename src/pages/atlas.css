@@ -6,19 +6,6 @@
   background: var(--ink-0);
 }
 
-.atlas-count {
-  position: absolute;
-  top: 18px;
-  left: 24px;
-  margin: 0;
-  max-width: min(420px, calc(100% - 48px));
-  font-family: var(--font-label);
-  font-style: italic;
-  font-size: 0.95rem;
-  color: var(--text-muted);
-  text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
-  pointer-events: none;
-}
 
 .proto.atlas .atlas-hint {
   top: auto;
@@ -38,7 +25,6 @@
 }
 .proto.atlas .sheet,
 .proto.atlas .strata-nav,
-.atlas-count,
 .proto.atlas .atlas-hint {
   z-index: 2;
 }
@@ -92,13 +78,88 @@
     left: 12px;
     right: 12px;
     bottom: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-m);
+    background: var(--plate);
+    box-shadow: inset 0 0 0 3px var(--ink-1), inset 0 0 0 4px var(--line);
   }
-  .proto.atlas .sheet {
-    bottom: 72px;
+  /* rangée défilante : pas de barre visible, bords fondus pour dire qu'elle continue, arrêt sur chaque nom */
+  .proto.atlas .strata-nav ol {
+    display: flex;
+    gap: 2px;
+    padding: 4px 32px;
+    overflow-x: auto;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 32px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 4px, #000 32px, #000 calc(100% - 32px), transparent calc(100% - 4px));
+    mask-image: linear-gradient(90deg, transparent 4px, #000 32px, #000 calc(100% - 32px), transparent calc(100% - 4px));
   }
-  .atlas-count {
-    top: 12px;
+  .proto.atlas .strata-nav ol::-webkit-scrollbar {
+    display: none;
+  }
+  .proto.atlas .strata-nav li {
+    flex: none;
+    scroll-snap-align: center;
+  }
+  .proto.atlas .strata-nav button {
+    position: relative;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 14px;
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+    white-space: nowrap;
+  }
+  /* la strate choisie : texte clair et double trait doré, comme l'onglet actif du bandeau */
+  .proto.atlas .strata-nav button[aria-current="true"] {
+    background: none;
+    box-shadow: none;
+    color: var(--gold-bright);
+  }
+  .proto.atlas .strata-nav button[aria-current="true"]::after {
+    content: "";
+    position: absolute;
     left: 14px;
-    font-size: 0.85rem;
+    right: 14px;
+    bottom: 6px;
+    height: 3px;
+    border-block: 1px solid var(--gold);
+  }
+  .proto.atlas .strata-nav button:focus-visible {
+    outline: 1px solid var(--gold);
+    outline-offset: -4px;
+  }
+  /* fiche de royaume compacte : la carte garde la place */
+  .proto.atlas .sheet {
+    bottom: 76px;
+    gap: 12px;
+    padding: 12px 10px 12px 14px;
+  }
+  .proto.atlas .sheet-rune svg {
+    width: 32px;
+    height: 32px;
+  }
+  .proto.atlas .sheet-rune {
+    padding-top: 2px;
+  }
+  .proto.atlas .sheet-title {
+    margin: 0 0 2px;
+    font-size: 1.25rem;
+  }
+  .proto.atlas .sheet-sub {
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .proto.atlas .sheet-meta {
+    margin-top: 2px;
+    font-size: 0.875rem;
+  }
+  .proto.atlas .sheet .sheet-close {
+    width: 40px;
+    height: 40px;
   }
 }
