@@ -1,0 +1,28 @@
+.atlas {
+  position: relative;
+  height: 100%;
+  min-height: 320px;
+}
+
+.atlas-hud {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  pointer-events: none;
+}
+
+.atlas-title {
+  font-size: var(--text-l);
+}
+
+.atlas-sub {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-s);
+}
+
+@media (max-width: 767px) {
+  .atlas-hud {
+    top: 56px;
+  }
+}

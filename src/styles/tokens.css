@@ -1,0 +1,45 @@
+/*
+ * Tokens PROVISOIRES de l'étape 1 : une base neutre et lisible.
+ * La direction « Cosmos des Sphères + runes » les remplacera à l'étape 2 (DESIGN.md).
+ */
+:root {
+  color-scheme: dark;
+
+  /* encre nuit */
+  --ink-0: #0b0a16;
+  --ink-1: #12111f;
+  --ink-2: #1a1830;
+  --ink-3: #26233f;
+  --line: #34305a;
+  --line-strong: #4b4680;
+
+  --text: #ece8f6;
+  --text-muted: #aaa4c4;
+  --text-faint: #7d779c;
+
+  --accent: #c9b2ff;
+  --accent-ink: #14102a;
+  --danger: #ff8a7a;
+
+  --radius-s: 6px;
+  --radius-m: 10px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+
+  --text-s: 0.875rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.75rem;
+
+  --rail-width: 88px;
+  --bar-height: 64px;
+}

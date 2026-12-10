@@ -1,0 +1,80 @@
+.page {
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-7);
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.page-head {
+  display: grid;
+  gap: var(--space-2);
+}
+.page-title {
+  font-size: var(--text-xl);
+}
+.page-intro {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--text-muted);
+}
+
+.coming {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-m);
+  color: var(--text-muted);
+}
+.coming-step {
+  margin: 0;
+  font-size: var(--text-s);
+  color: var(--accent);
+}
+.coming-body p,
+.coming-body ul {
+  margin: 0;
+}
+
+.panel {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--ink-1);
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--ink-1);
+}
+.list > li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+.list > li + li {
+  border-top: 1px solid var(--line);
+}
+.list-meta {
+  color: var(--text-muted);
+  font-size: var(--text-s);
+}
+.empty {
+  padding: var(--space-4);
+  color: var(--text-muted);
+}
+
+/* Téléphone : laisser la place au badge de compte fixé en haut à droite. */
+@media (max-width: 767px) {
+  .page {
+    padding-top: 64px;
+  }
+}

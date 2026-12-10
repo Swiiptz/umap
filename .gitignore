@@ -37,3 +37,10 @@ coverage/
 
 # Livres de règles (copyright, ne jamais publier)
 docs/*.pdf
+
+# Env locaux
+.env.local
+.env.*.local
+!.env.development
+!.env.production
+!.env.firebase

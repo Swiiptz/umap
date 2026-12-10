@@ -1,0 +1,142 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail-width) 1fr;
+  height: 100%;
+}
+
+.shell-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-2);
+  border-right: 1px solid var(--line);
+  background: var(--ink-1);
+}
+
+.shell-brand {
+  font-size: 1.5rem;
+  color: var(--accent);
+}
+
+.shell-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+}
+
+.shell-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 72px;
+  padding: var(--space-2) 0;
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.8125rem;
+}
+.shell-link:hover {
+  color: var(--text);
+  background: var(--ink-2);
+}
+.shell-link.active {
+  color: var(--text);
+  background: var(--ink-3);
+}
+.shell-glyph {
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.shell-account {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+.shell-demo {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--accent);
+}
+.shell-user {
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shell-signout {
+  padding: var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--text-faint);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.shell-main {
+  min-width: 0;
+  overflow: auto;
+}
+
+/* Téléphone : barre de navigation en bas, compte dans la page MJ/profil plus tard. */
+@media (max-width: 767px) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr var(--bar-height);
+  }
+  .shell-main {
+    grid-row: 1;
+  }
+  .shell-nav {
+    grid-row: 2;
+    flex-direction: row;
+    padding: 0;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+  }
+  .shell-brand,
+  .shell-account {
+    display: none;
+  }
+  .shell-links {
+    flex-direction: row;
+    justify-content: space-around;
+    width: 100%;
+    gap: 0;
+  }
+  .shell-link {
+    width: auto;
+    min-width: 64px;
+    padding: var(--space-2) var(--space-1);
+  }
+}
+
+@media (max-width: 767px) {
+  .shell-account {
+    display: flex;
+    position: fixed;
+    top: var(--space-2);
+    right: var(--space-2);
+    z-index: 10;
+    flex-direction: row;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+  }
+  .shell-user {
+    display: none;
+  }
+}
