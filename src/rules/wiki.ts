@@ -239,6 +239,73 @@ export const RULES: Record<string, RuleEntry> = {
   "Vies antérieures": bg(328, "Les souvenirs des incarnations précédentes de l'Avatar."),
 };
 
+const ess = (text: string): RuleEntry => ({ kind: "Essence", page: 250, text });
+const arch = (page: number, text: string): RuleEntry => ({ kind: "Archétype", page, text });
+const trad = (page: number, text: string): RuleEntry => ({ kind: "Tradition", page, text });
+const conv = (page: number, text: string): RuleEntry => ({ kind: "Convention", page, text });
+const disp = (page: number, text: string): RuleEntry => ({ kind: "Disparates", page, text });
+
+/** Identité : Essences, archétypes, affiliations et sectes. */
+Object.assign(RULES, {
+  Dynamique: ess("Un Avatar tourné vers le changement et l'énergie : il pousse le mage à agir, à bousculer, à ne jamais rester immobile."),
+  Motivale: ess("Un Avatar porté par un but supérieur : il guide le mage vers un destin qu'il sent sans toujours le comprendre."),
+  Primordiale: ess("Un Avatar ancien et insaisissable, lié aux forces premières de l'existence et aux mystères d'avant la civilisation."),
+  Questive: ess("Un Avatar en quête perpétuelle : il pousse le mage vers l'inconnu, la découverte et les horizons nouveaux."),
+
+  Activiste: arch(268, "Vit pour une cause et cherche à changer le monde. Regagne de la Volonté quand son action fait avancer cette cause."),
+  Bienfaiteur: arch(268, "Prend soin des autres et se sent responsable de leur bien-être. Regagne de la Volonté en protégeant ou en aidant quelqu'un."),
+  Bouffon: arch(268, "Rit de tout, même du pire, pour mettre les choses à distance. Regagne de la Volonté quand son humour change une situation."),
+  Gamin: arch(268, "N'a jamais vraiment grandi et compte sur les autres. Regagne de la Volonté quand quelqu'un s'occupe de lui sans contrepartie."),
+  Hacker: arch(269, "Démonte les systèmes pour voir comment ils marchent, et les contourne. Regagne de la Volonté en déjouant un système."),
+  Hédoniste: arch(269, "Profite de chaque plaisir que la vie offre. Regagne de la Volonté quand il fait passer un vrai bon moment, à lui ou aux autres."),
+  Idéaliste: arch(270, "Croit en un idéal plus grand que lui et s'y tient. Regagne de la Volonté quand il agit en accord avec cet idéal malgré le prix."),
+  Innovateur: arch(270, "Invente, améliore, essaie ce qui n'a jamais été tenté. Regagne de la Volonté quand une nouveauté de son cru fonctionne."),
+  Machine: arch(270, "Fait passer l'efficacité avant les sentiments. Regagne de la Volonté quand il accomplit sa tâche sans faillir."),
+  Martyr: arch(270, "Se sacrifie pour les autres ou pour sa cause. Regagne de la Volonté quand sa souffrance sert réellement à quelque chose."),
+  Monstre: arch(271, "Assume sa part sombre et en fait sa force. Regagne de la Volonté quand sa noirceur sert ses buts."),
+  Pernicieux: arch(271, "Prend plaisir à nuire, saboter ou tourmenter. Regagne de la Volonté quand il cause du tort et s'en tire."),
+  Prophète: arch(272, "Annonce une vérité que d'autres refusent d'entendre. Regagne de la Volonté quand son message est entendu."),
+  "Redresseur de torts": arch(272, "Ne supporte pas l'injustice et s'en prend à ceux qui la commettent. Regagne de la Volonté quand il répare un tort."),
+  "Savant fou": arch(272, "Poursuit son obsession scientifique sans se soucier des conséquences. Regagne de la Volonté quand une expérience donne un résultat."),
+  Solitaire: arch(272, "Se tient à l'écart et ne compte que sur lui-même. Regagne de la Volonté quand il réussit seul là où d'autres auraient eu besoin d'aide."),
+  Survivant: arch(272, "Endure tout et refuse d'abandonner. Regagne de la Volonté quand il se sort d'une situation désespérée."),
+  Traditionaliste: arch(272, "Respecte l'ordre établi et les méthodes éprouvées. Regagne de la Volonté quand la tradition l'emporte sur le changement."),
+  Visionnaire: arch(273, "Voit au-delà de l'évidence et rêve d'un monde autre. Regagne de la Volonté quand sa vision inspire quelqu'un."),
+  Voyou: arch(273, "Ne suit que ses propres règles et vit à la marge. Regagne de la Volonté quand il impose sa loi ou s'en sort par la débrouille."),
+
+  Traditions: { kind: "Affiliation", page: 136, text: "Le Conseil des Neuf Traditions mystiques : des mages qui défendent la diversité des croyances et la liberté de la réalité face à la Technocratie." },
+  "Union Technocratique": { kind: "Affiliation", page: 166, text: "La Technocratie : des mages qui imposent une réalité rationnelle et sûre au nom du progrès et de la protection de l'humanité." },
+  Disparates: { kind: "Affiliation", page: 196, text: "Les mages indépendants qui n'ont rejoint ni les Traditions ni l'Union : sectes anciennes, cultures à part et orphelins éveillés seuls." },
+
+  "Adeptes du Virtuel": trad(148, "Hackers de la réalité, pour qui le monde est un code que l'on peut lire et réécrire. Ils militent pour la liberté de l'information."),
+  "Chœur Céleste": trad(150, "Mages de la foi qui chantent l'unité du divin à travers toutes les religions."),
+  "Culte de l'Extase": trad(152, "Chercheurs d'illumination par l'excès des sens : musique, transe, plaisir et rupture des limites, avec un lien intime au temps."),
+  Euthanatos: trad(154, "Gardiens du cycle de la mort et de la renaissance, qui donnent la mort quand elle est juste et soignent la roue du destin."),
+  "Fils de l'Éther": trad(156, "Savants de la science étrange et de l'hypertechnologie, héritiers des inventeurs excentriques que la Technocratie a reniés."),
+  "Fraternité Akashite": trad(158, "Moines-guerriers de la discipline du corps et de l'esprit, qui cherchent l'harmonie par les arts martiaux et la méditation."),
+  "Ordre d'Hermès": trad(160, "Mages savants de la haute magie rituelle, organisés en maisons et en chapitres, fiers de leur rigueur et de leur histoire."),
+  Parlesonges: trad(162, "Chamanes et médiateurs du monde des esprits, porte-voix des peuples et des savoirs que l'histoire a voulu faire taire."),
+  Verbenae: trad(164, "Mages du sang, de la nature et des vieilles fois, pour qui la vie et ses cycles sont la source de toute magie."),
+
+  "Ingénieurs du Vide": conv(186, "Explorateurs des frontières de la réalité : l'espace, l'Umbra profonde et les autres dimensions, d'où viennent les menaces."),
+  "Itération X": conv(188, "Ingénieurs de la machine parfaite, qui améliorent l'humain par la cybernétique et l'automatisation."),
+  "Nouvel Ordre Mondial": conv(190, "Maîtres de l'information et de l'opinion, qui façonnent ce que l'humanité croit être réel."),
+  Progéniteurs: conv(192, "Biologistes de l'Union : génétique, médecine et clonage au service d'une humanité améliorée."),
+  Syndicat: conv(194, "Maîtres de l'argent et de l'économie, qui tiennent le monde par les flux financiers et les réseaux d'influence."),
+
+  "Ahl-i-Batin": disp(202, "Mystiques discrets de l'Unité, qui tissent des liens invisibles entre les êtres et les lieux."),
+  "Bata'a": disp(204, "Héritiers des traditions vaudoues, en relation étroite avec les esprits et les loas."),
+  "Enfants du Savoir": disp(206, "Alchimistes qui cherchent la perfection par la transformation de la matière et de soi."),
+  Excavés: disp(208, "Mages issus de traditions oubliées ou perdues, revenus d'un passé que l'histoire avait enterré."),
+  "Kopa Loei": disp(210, "Gardiens des traditions et des esprits de la Polynésie, protecteurs de leurs îles et de leurs dieux."),
+  Ngoma: disp(212, "Héritiers des grandes traditions magiques d'Afrique, fiers et exigeants envers eux-mêmes."),
+  Orphelins: disp(214, "Mages éveillés seuls, sans maître ni secte, qui inventent leur propre pratique."),
+  "Sœurs d'Hippolyte": disp(216, "Une sororité ancienne qui honore la force féminine et les mystères de la vie."),
+  Taftâni: disp(218, "Mages des traditions persanes et arabes, maîtres des djinns et de la magie spectaculaire."),
+  Templiers: disp(220, "Chevaliers mystiques de la foi chrétienne, héritiers de l'ordre du Temple."),
+  "Wu Lung": disp(222, "Mages de la tradition impériale chinoise, gardiens de l'ordre céleste et des dragons."),
+} satisfies Record<string, RuleEntry>);
+
 export function ruleFor(name: string): RuleEntry | undefined {
   return RULES[name] ?? RULES[name.split("/")[0]];
 }

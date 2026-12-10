@@ -102,10 +102,20 @@ function SheetBody({ uid }: { uid: string }) {
         <h1>{id.name || "Sans nom"}</h1>
         {id.concept && <p className="cs-concept">{id.concept}</p>}
         <ul className="cs-meta">
-          {[id.faction || id.affiliation, id.essence && `Essence ${id.essence}`, id.nature && `Nature ${id.nature}`, id.demeanor && `Attitude ${id.demeanor}`]
-            .filter(Boolean)
-            .map((m) => (
-              <li key={m as string}>{m}</li>
+          {(
+            [
+              [id.faction ? "Secte" : "Affiliation", id.faction || id.affiliation],
+              ["Essence", id.essence],
+              ["Nature", id.nature],
+              ["Attitude", id.demeanor],
+            ] as const
+          )
+            .filter(([, v]) => v)
+            .map(([k, v]) => (
+              <li key={k}>
+                <span className="cs-meta-key">{k}</span>
+                <RuleName target={{ name: v! }} />
+              </li>
             ))}
         </ul>
         <XpGauge totals={totals} creation={creation} />

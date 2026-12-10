@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ABILITY_GROUPS, ATTRIBUTES, BACKGROUNDS, SPHERES } from "./m20";
+import { ABILITY_GROUPS, AFFILIATIONS, ARCHETYPES, ATTRIBUTES, BACKGROUNDS, ESSENCES, SECTS, SPHERES } from "./m20";
 import { ruleFor } from "./wiki";
 
 describe("wiki des règles", () => {
@@ -14,6 +14,10 @@ describe("wiki des règles", () => {
       "Quintessence",
       "Paradoxe",
       "Santé",
+      ...ESSENCES,
+      ...ARCHETYPES,
+      ...AFFILIATIONS,
+      ...Object.values(SECTS).flatMap((s) => Object.keys(s)),
     ];
     expect(names.filter((n) => !ruleFor(n))).toEqual([]);
   });

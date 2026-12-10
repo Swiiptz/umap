@@ -66,13 +66,26 @@
   gap: var(--space-1) 0;
   color: var(--text-muted);
 }
+.cs-meta li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+}
+.cs-meta-key {
+  font-family: var(--font-label);
+  font-style: italic;
+  color: var(--text-faint);
+}
+.cs-meta .rule-name {
+  color: var(--text);
+}
 .cs-meta li:not(:last-child)::after {
   content: "";
   display: inline-block;
   width: 4px;
   height: 4px;
   margin: 0 var(--space-3);
-  vertical-align: middle;
+  align-self: center;
   transform: rotate(45deg);
   background: var(--gold);
   opacity: 0.7;
