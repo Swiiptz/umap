@@ -34,3 +34,6 @@ coverage/
 *.temp
 *.bak
 *.swp
+
+# Livres de règles (copyright, ne jamais publier)
+docs/*.pdf
