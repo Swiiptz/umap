@@ -879,10 +879,32 @@ button.dot:focus-visible {
   background: var(--gold);
 }
 .xp-mode {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
   font-family: var(--font-display);
   font-size: 0.875rem;
   letter-spacing: 0.08em;
   color: var(--text-faint);
+}
+.xp-mode-switch {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--gold);
+  font-family: var(--font-ui);
+  font-size: var(--text-s);
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: border-color var(--dur-s) var(--ease-out), color var(--dur-s) var(--ease-out);
+}
+.xp-mode-switch:hover {
+  border-color: var(--gold);
+  color: var(--gold-bright);
 }
 
 .xp {

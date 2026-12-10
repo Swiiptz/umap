@@ -118,7 +118,7 @@ function SheetBody({ uid }: { uid: string }) {
               </li>
             ))}
         </ul>
-        <XpGauge totals={totals} creation={creation} />
+        <XpGauge totals={totals} creation={creation} onToggle={isMj ? () => void save({ creationMode: !creation }) : undefined} />
       </header>
 
       {editable ? (
@@ -453,7 +453,14 @@ function Wheel({ c, editable, isMj, save }: { c: Character; editable: boolean; i
     <div className="cs-wheel-controls">
       <Stepper label="Quintessence" value={q} min={0} max={q + Math.max(0, room)} editable={editable} onChange={(v) => void save({ quintessence: v })} />
       <Stepper label="Paradoxe" value={p} min={pp} max={p + Math.max(0, room)} editable={editable} onChange={(v) => void save({ paradox: v })} hint={p >= WHEEL_SIZE ? "Contrecoup imminent" : undefined} />
-      <Stepper label="Paradoxe permanent" value={pp} min={0} max={p} editable={isMj} onChange={(v) => void save({ paradoxPermanent: v })} />
+      <Stepper
+        label="Paradoxe permanent"
+        value={pp}
+        min={0}
+        max={p + Math.max(0, room)}
+        editable={isMj}
+        onChange={(v) => void save({ paradoxPermanent: v, paradox: Math.max(p, v) })}
+      />
     </div>
   );
 }
@@ -610,7 +617,7 @@ function FocusFields({ c, editable, save }: { c: Character; editable: boolean; s
 
 // ---------------------------------------------------------------- expérience
 
-function XpGauge({ totals, creation }: { totals: ReturnType<typeof xpTotals>; creation: boolean }) {
+function XpGauge({ totals, creation, onToggle }: { totals: ReturnType<typeof xpTotals>; creation: boolean; onToggle?: () => void }) {
   const { earned, spent, available } = totals;
   const pct = earned > 0 ? (available / earned) * 100 : 0;
   return (
@@ -632,7 +639,14 @@ function XpGauge({ totals, creation }: { totals: ReturnType<typeof xpTotals>; cr
       <div className="xp-bar" role="img" aria-label={`${available} XP sur ${earned} restent à dépenser`}>
         <span style={{ width: `${pct}%` }} />
       </div>
-      <span className="xp-mode">{creation ? "En création" : "En campagne"}</span>
+      <span className="xp-mode">
+        {creation ? "En création" : "En campagne"}
+        {onToggle && (
+          <button type="button" className="xp-mode-switch" onClick={onToggle}>
+            {creation ? "Passer en campagne" : "Rouvrir la création"}
+          </button>
+        )}
+      </span>
     </div>
   );
 }

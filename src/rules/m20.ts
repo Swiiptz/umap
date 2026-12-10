@@ -33,24 +33,32 @@ export type Sphere = (typeof SPHERES)[number];
 
 export const ESSENCES = ["Dynamique", "Motivale", "Primordiale", "Questive"];
 export const ARCHETYPES = [
-  "Activiste", "Bienfaiteur", "Bouffon", "Gamin", "Hacker", "Hédoniste", "Idéaliste", "Innovateur", "Machine", "Martyr",
-  "Monstre", "Pernicieux", "Prophète", "Redresseur de torts", "Savant fou", "Solitaire", "Survivant", "Traditionaliste", "Visionnaire", "Voyou",
+  "Activiste", "Bienfaiteur", "Bouffon", "Gamin", "Hacker", "Hédoniste", "Idéaliste", "Individualiste", "Innovateur", "Machine", "Martyr",
+  "Monstre", "Pernicieux", "Prophète", "Redresseur de torts", "Savant fou", "Solitaire", "Survivant", "Traditionaliste", "Visionnaire",
 ];
 
 /** Historiques ; `double` = coûte deux fois plus (marqués `$` dans le livre). */
 export const BACKGROUNDS: { name: string; double?: boolean; only?: "Union Technocratique" | "chamanes" }[] = [
-  { name: "Accréditations" }, { name: "Alliés" }, { name: "Amélioration", double: true }, { name: "Arcane/Voile" },
+  { name: "Accréditations" }, { name: "Alliés" }, { name: "Améliorations", double: true }, { name: "Arcane/Artifice" },
   { name: "Armes secrètes", only: "Union Technocratique" }, { name: "Avatar/Génie" }, { name: "Bénédiction" }, { name: "Bibliothèque" },
   { name: "Contacts" }, { name: "Culte" }, { name: "Destinée" }, { name: "Espions" }, { name: "Familier/Compagnon" },
   { name: "Fausse identité" }, { name: "Fondation/Canevas" }, { name: "Forteresse mentale" }, { name: "Influence" },
-  { name: "Légende" }, { name: "Mentor" }, { name: "Merveille" }, { name: "Node" }, { name: "Parrain" }, { name: "Rang" },
+  { name: "Légende" }, { name: "Mentor" }, { name: "Node" }, { name: "Parrain" }, { name: "Prodige" }, { name: "Rang" },
   { name: "Renforts" }, { name: "Renommée" }, { name: "Réquisitions", only: "Union Technocratique" }, { name: "Ressources" },
   { name: "Rêve/Hyperassimilation" }, { name: "Sanctum/Laboratoire", double: true }, { name: "Servants" }, { name: "Statut" },
   { name: "Totem", double: true, only: "chamanes" }, { name: "Vies antérieures" },
 ];
 /** L'ancienne fiche écrivait « Avatar » tout court : les deux noms désignent le même historique. */
 export const isAvatar = (name: string) => name === "Avatar" || name.startsWith("Avatar/");
-export const isDoubleBackground = (name: string) => BACKGROUNDS.some((b) => b.name === name && b.double);
+/** Anciens noms enregistrés dans des fiches existantes → nom du livre. */
+export const BACKGROUND_ALIASES: Record<string, string> = {
+  Avatar: "Avatar/Génie",
+  Amélioration: "Améliorations",
+  "Arcane/Voile": "Arcane/Artifice",
+  Merveille: "Prodige",
+};
+export const backgroundName = (name: string) => BACKGROUND_ALIASES[name] ?? name;
+export const isDoubleBackground = (name: string) => BACKGROUNDS.some((b) => b.name === backgroundName(name) && b.double);
 
 export const AFFILIATIONS = ["Traditions", "Union Technocratique", "Disparates"] as const;
 export type Affiliation = (typeof AFFILIATIONS)[number];
