@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { HashRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
 import { LoginPage } from "./auth/LoginPage";
 import { SessionProvider, useSessionState } from "./auth/SessionProvider";
 import { BackendProvider } from "./data/BackendProvider";
@@ -8,6 +8,21 @@ import { AppShell } from "./shell/AppShell";
 
 // La scène 3D est lourde : chargée seulement quand on ouvre l'Atlas.
 const AtlasPage = lazy(() => import("./pages/AtlasPage").then((m) => ({ default: m.AtlasPage })));
+
+const ProtoPage = lazy(() => import("./proto/ProtoPage").then((m) => ({ default: m.ProtoPage })));
+const SKINS = ["planetarium", "rosace", "carte", "diagramme", "gravure"] as const;
+
+/** Essai des directions de l'Atlas : plein écran, hors de la navigation commune. */
+function Essai() {
+  const { variant } = useParams();
+  const skin = SKINS.find((s) => s === variant);
+  if (!skin) return <Navigate to="/essai/planetarium" replace />;
+  return (
+    <Suspense fallback={<Boot label="Ouverture de l'Umbra…" />}>
+      <ProtoPage variant={skin} />
+    </Suspense>
+  );
+}
 
 const Boot = ({ label }: { label: string }) => (
   <div className="boot" role="status">
@@ -23,6 +38,8 @@ function Gate() {
 
   return (
     <Routes>
+      <Route path="essai/:variant" element={<Essai />} />
+      <Route path="essai" element={<Navigate to="/essai/planetarium" replace />} />
       <Route element={<AppShell />}>
         <Route
           index

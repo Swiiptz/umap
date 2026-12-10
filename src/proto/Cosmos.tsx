@@ -1,0 +1,895 @@
+import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Html, Line, OrbitControls, Sparkles, Stars } from "@react-three/drei";
+import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
+import * as THREE from "three";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { REALMS, STRATES, realmById, type Realm, type Strate } from "../data/cosmology";
+import { Halo, RealmModel, isLineSkin, seeded, type Skin } from "./realmModels";
+import { HorizonAurora } from "./livingModels";
+
+export interface CosmosProps {
+  skin: Skin;
+  unlocked: Set<string>;
+  reveal: { id: string; at: number } | null;
+  selected: string | null;
+  onSelect(id: string | null): void;
+  overlay: RefObject<HTMLDivElement | null>;
+  /** Strate mise en avant (null : vue d'ensemble). */
+  focus: Strate | null;
+}
+
+/** Royaumes nommés dès la vue d'ensemble ; les autres se nomment au zoom ou dans leur strate. */
+const MAJOR = new Set(["earth", "highUmbra", "horizon", "mercury", "saturn", "neptune", "uranus", "pluto", "moon", "venus", "jupiter", "mars"]);
+
+/**
+ * Passe de lisibilité des noms : chaque étiquette déclare une priorité ; à chaque image on les
+ * projette à l'écran et on n'affiche que celles qui ne chevauchent pas une étiquette plus importante.
+ */
+interface LabelEntry {
+  el: HTMLElement;
+  world: THREE.Vector3;
+  priority: number; // < 0 : masquée
+}
+const LABELS = new Map<string, LabelEntry>();
+
+/** Strates posées sur le disque (leurs royaumes s'ancrent au sol). */
+const DISC_STRATES = new Set(["proche", "moyenne", "horizon", "lointaine"]);
+
+function LabelLayout() {
+  const size = useThree((s) => s.size);
+  const v = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera }) => {
+    const placed: [number, number, number, number][] = [];
+    // un nom déjà affiché garde sa place (bonus de stabilité) : pas de clignotement quand deux noms se frôlent
+    const items = [...LABELS.values()]
+      .filter((e) => e.priority >= 0)
+      .map((e) => ({ e, d: camera.position.distanceTo(e.world), p: e.priority + (e.el.dataset.show === "1" ? 15 : 0) }))
+      .sort((a, b) => b.p - a.p || a.d - b.d);
+    const shown = new Set<HTMLElement>();
+    for (const { e } of items) {
+      v.copy(e.world).project(camera);
+      if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) continue;
+      const x = (v.x * 0.5 + 0.5) * size.width;
+      const y = (-v.y * 0.5 + 0.5) * size.height;
+      // marge plus large pour apparaître que pour rester : hystérésis
+      const pad = e.el.dataset.show === "1" ? 2 : 10;
+      const w = e.el.offsetWidth / 2 + pad;
+      const h = e.el.offsetHeight / 2 + pad / 2;
+      const box: [number, number, number, number] = [x - w, y - h, x + w, y + h];
+      if (placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      placed.push(box);
+      shown.add(e.el);
+    }
+    for (const e of LABELS.values()) {
+      const want = shown.has(e.el) ? "1" : "0";
+      if (e.el.dataset.show !== want) e.el.dataset.show = want;
+    }
+  });
+  return null;
+}
+
+/** Post-traitement (lueur) : coupé le temps de diagnostiquer le clignotement. */
+const EFFECTS_ON = false;
+
+const BACKGROUND: Record<Skin, string> = {
+  planetarium: "#060818",
+  rosace: "#0b0910",
+  carte: "#0f2a2a",
+  diagramme: "#000000",
+  gravure: "#0d1026",
+};
+
+/** Un royaume est visible s'il est révélé et que son parent l'est aussi. */
+export function isVisible(r: Realm, unlocked: Set<string>) {
+  return unlocked.has(r.id) && (!r.parent || unlocked.has(r.parent));
+}
+
+export default function Cosmos(props: CosmosProps) {
+  const { skin, onSelect } = props;
+  return (
+    <Canvas
+      camera={{ position: [0, 14, 40], fov: 40 }}
+      dpr={[1, 2]}
+      onPointerMissed={() => onSelect(null)}
+      gl={{ antialias: true }}
+    >
+      <color attach="background" args={[BACKGROUND[skin]]} />
+      <fog attach="fog" args={[BACKGROUND[skin], 55, 110]} />
+      <Lighting skin={skin} />
+      <Backdrop skin={skin} />
+      {/* le décor gravé est posé à plat : c'est le sol du disque de l'Umbra */}
+      {skin === "gravure" ? (
+        <FloorGeometry />
+      ) : (
+        <group position={[0, -0.2, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={1.62}>
+          <SkinDecor skin={skin} unlocked={props.unlocked} />
+        </group>
+      )}
+      {skin === "gravure" && <HorizonAurora radius={15.5} dim={props.focus !== null && props.focus !== "horizon" && props.focus !== "lointaine"} />}
+      <Strata skin={skin} overlay={props.overlay} focus={props.focus} />
+      {props.unlocked.has("horizon") && props.focus === "lointaine" && (
+        <group position={[0, 14, -40]} scale={1.4}>
+          <Shenti skin={skin} />
+        </group>
+      )}
+      <LeyLines skin={skin} unlocked={props.unlocked} />
+      <Sparkles count={90} scale={[46, 22, 46]} size={1.8} speed={0.15} opacity={0.35} color={skin === "diagramme" ? "#ffffff" : "#e6d6a8"} />
+      <Suspense fallback={null}>
+        <Realms {...props} />
+      </Suspense>
+      <LabelLayout />
+      {skin === "gravure" && <FlyKeys />}
+      <CameraRig selected={props.selected} focus={props.focus} />
+      {EFFECTS_ON && <Effects skin={skin} />}
+    </Canvas>
+  );
+}
+
+function Lighting({ skin }: { skin: Skin }) {
+  if (skin === "carte") {
+    return (
+      <>
+        <hemisphereLight args={["#fff3d6", "#1d3b3a", 1.6]} />
+        <directionalLight position={[-6, 10, 12]} intensity={2.2} color="#fff0c8" />
+        <directionalLight position={[8, -4, 6]} intensity={0.7} color="#7fd6c8" />
+      </>
+    );
+  }
+  if (skin === "rosace") {
+    return (
+      <>
+        <ambientLight intensity={0.5} color="#b9a6d6" />
+        <pointLight position={[0, 0, -6]} intensity={80} color="#ffe2b0" />
+      </>
+    );
+  }
+  if (skin === "gravure") {
+    return (
+      <>
+        <hemisphereLight args={["#b8c4ff", "#2a2036", 1.3]} />
+        <directionalLight position={[-12, 18, 10]} intensity={2.4} color="#ffe6c0" />
+        <directionalLight position={[10, 4, -12]} intensity={0.8} color="#8fd6ff" />
+      </>
+    );
+  }
+  return <ambientLight intensity={0.4} />;
+}
+
+/**
+ * Géométrie sacrée gravée dans le sol du disque : filigrane d'or pâle qui tourne très lentement.
+ * Troisième plan : elle ne doit jamais concurrencer les royaumes ni les strates.
+ */
+function FloorGeometry() {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((_, dt) => {
+    if (ref.current) ref.current.rotation.z += dt * 0.006;
+  });
+  return (
+    <group position={[0, -0.22, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <group ref={ref} scale={1.62}>
+        <SacredGeometry ink="#c8b47a" opacity={0.3} paper="#0d1026" />
+      </group>
+    </group>
+  );
+}
+
+/** Balade : ZQSD / WASD / flèches pour glisser sur le disque, R / F pour monter ou descendre, Maj pour aller vite. */
+function FlyKeys() {
+  const keys = useRef(new Set<string>());
+  const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null;
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      keys.current.add(e.code);
+    };
+    const up = (e: KeyboardEvent) => keys.current.delete(e.code);
+    const clear = () => keys.current.clear();
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", clear);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", clear);
+    };
+  }, []);
+  const fwd = useMemo(() => new THREE.Vector3(), []);
+  const right = useMemo(() => new THREE.Vector3(), []);
+  const move = useMemo(() => new THREE.Vector3(), []);
+  useFrame((_, dt) => {
+    const k = keys.current;
+    if (!controls || k.size === 0) return;
+    camera.getWorldDirection(fwd);
+    fwd.y = 0;
+    fwd.normalize();
+    right.crossVectors(fwd, camera.up).normalize();
+    move.set(0, 0, 0);
+    // codes physiques : KeyW est la touche Z sur un clavier AZERTY, KeyA la touche Q
+    if (k.has("KeyW") || k.has("ArrowUp")) move.add(fwd);
+    if (k.has("KeyS") || k.has("ArrowDown")) move.sub(fwd);
+    if (k.has("KeyD") || k.has("ArrowRight")) move.add(right);
+    if (k.has("KeyA") || k.has("ArrowLeft")) move.sub(right);
+    if (k.has("KeyR") || k.has("PageUp")) move.y += 1;
+    if (k.has("KeyF") || k.has("PageDown")) move.y -= 1;
+    if (move.lengthSq() === 0) return;
+    const speed = (k.has("ShiftLeft") || k.has("ShiftRight") ? 26 : 10) * Math.min(dt, 0.05);
+    move.normalize().multiplyScalar(speed);
+    camera.position.add(move);
+    controls.target.add(move);
+    controls.update();
+  });
+  return null;
+}
+
+/** Fond de chaque habillage. */
+function Backdrop({ skin }: { skin: Skin }) {
+  if (skin === "carte") return <PaintedNebula />;
+  if (skin === "planetarium") return <Stars radius={60} depth={30} count={4000} factor={2.6} saturation={0} fade speed={0.3} />;
+  if (skin === "gravure") return <Stars radius={60} depth={30} count={2600} factor={2.2} saturation={0} fade speed={0.2} />;
+  if (skin === "rosace") return <Stars radius={70} depth={20} count={900} factor={2} saturation={0.4} fade speed={0.2} />;
+  return <Stars radius={70} depth={20} count={600} factor={2} saturation={0} fade speed={0} />;
+}
+
+/** Carte peinte : nébuleuse vert-de-gris, cœur clair comme un parchemin, bords sombres et grain. */
+function PaintedNebula() {
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: { uTime: { value: 0 } },
+        vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+        fragmentShader: /* glsl */ `
+          varying vec2 vUv; uniform float uTime;
+          float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+          float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+            return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+          float fbm(vec2 p){ float v=0.0, a=0.5; for(int i=0;i<6;i++){ v+=a*n(p); p*=2.03; a*=0.5; } return v; }
+          void main(){
+            vec2 p = vUv*2.0-1.0; p.x *= 1.1;
+            float d = length(p*vec2(1.0,0.82));
+            float cloud = fbm(vUv*5.0 + vec2(uTime*0.004, 0.0));
+            float swirl = fbm(vUv*11.0 - cloud*2.0);
+            vec3 deep = vec3(0.03,0.13,0.14);
+            vec3 teal = vec3(0.10,0.42,0.40);
+            vec3 parchment = vec3(0.70,0.74,0.55);
+            vec3 moss = vec3(0.42,0.50,0.30);
+            vec3 col = mix(parchment, moss, smoothstep(0.1, 0.9, cloud));
+            col = mix(col, teal, smoothstep(0.35, 0.85, d + (swirl-0.5)*0.35));
+            col = mix(col, deep, smoothstep(0.75, 1.15, d + (cloud-0.5)*0.3));
+            float grain = h(vUv*900.0) * 0.06;
+            float stains = smoothstep(0.55, 0.75, fbm(vUv*3.0+7.0)) * 0.18;
+            col = col * (1.0 - stains) - grain + 0.03;
+            gl_FragColor = vec4(col, 1.0);
+          }`,
+        depthWrite: false,
+      }),
+    [],
+  );
+  useFrame((_, dt) => {
+    mat.uniforms.uTime.value += dt;
+  });
+  return (
+    <mesh position={[0, -1, -6]} material={mat}>
+      <planeGeometry args={[58, 52]} />
+    </mesh>
+  );
+}
+
+/** Décor propre à chaque habillage (tracerie de rosace, géométrie sacrée, Shenti, constellations). */
+function SkinDecor({ skin, unlocked }: { skin: Skin; unlocked: Set<string> }) {
+  return (
+    <>
+      {skin === "rosace" && <Tracery />}
+      {skin === "diagramme" && <SacredGeometry />}
+      {skin === "gravure" && <SacredGeometry ink="#d8c79c" opacity={0.42} paper="#0d1026" />}
+      {skin === "gravure" && <Constellations unlocked={unlocked} />}
+      {skin === "planetarium" && <Constellations unlocked={unlocked} />}
+    </>
+  );
+}
+
+/** Rosace : plombs et pierre du vitrail, cercles et rayons qui cloisonnent les royaumes. */
+function Tracery() {
+  const lead = "#1a1414";
+  const stone = "#5e5448";
+  const circle = (r: number, n = 160) =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const a = (i / n) * Math.PI * 2;
+      return [Math.cos(a) * r, Math.sin(a) * r * 1.05, -0.9] as [number, number, number];
+    });
+  const spokes = Array.from({ length: 9 }, (_, i) => {
+    const a = (i / 9) * Math.PI * 2 + Math.PI / 2;
+    return [
+      [Math.cos(a) * 2.6, Math.sin(a) * 2.6, -0.9],
+      [Math.cos(a) * 10.2, Math.sin(a) * 10.7, -0.9],
+    ] as [number, number, number][];
+  });
+  const roundels = Array.from({ length: 18 }, (_, i) => {
+    const a = (i / 18) * Math.PI * 2;
+    return { c: [Math.cos(a) * 11.4, Math.sin(a) * 12, -0.9] as const, pts: circle(0.75, 40) };
+  });
+  return (
+    <group>
+      {/* vitraux éteints derrière les plombs */}
+      <mesh position={[0, 0, -1.2]}>
+        <circleGeometry args={[12.4, 96]} />
+        <meshStandardMaterial color="#120f1a" emissive="#1c1530" roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 0, -1.1]}>
+        <ringGeometry args={[12.4, 13.6, 96]} />
+        <meshStandardMaterial color={stone} roughness={0.95} />
+      </mesh>
+      {[2.6, 6.2, 10.3].map((r) => (
+        <Line key={r} points={circle(r)} color={lead} lineWidth={5} />
+      ))}
+      {spokes.map((s, i) => (
+        <Line key={i} points={s} color={lead} lineWidth={5} />
+      ))}
+      {roundels.map((r, i) => (
+        <group key={i} position={[r.c[0], r.c[1], 0]}>
+          <Line points={r.pts} color={lead} lineWidth={4} />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Diagramme : hexagramme, cercles, lotus autour de la Terre, Hélios et les phases de Luna. */
+function SacredGeometry({ ink = "#f4f1ea", opacity = 1, paper = "#000000" }: { ink?: string; opacity?: number; paper?: string }) {
+  const faded = opacity < 1;
+  const circle = (r: number, cx = 0, cy = 0, n = 180) =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const a = (i / n) * Math.PI * 2;
+      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, -0.5] as [number, number, number];
+    });
+  const triangle = (r: number, rot: number) =>
+    Array.from({ length: 4 }, (_, i) => {
+      const a = rot + (i / 3) * Math.PI * 2;
+      return [Math.cos(a) * r, Math.sin(a) * r, -0.5] as [number, number, number];
+    });
+  const petals = useMemo(() => {
+    const out: [number, number, number][][] = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const pts: [number, number, number][] = [];
+      for (let t = 0; t <= 24; t++) {
+        const u = t / 24;
+        const w = Math.sin(u * Math.PI) * 0.45;
+        const r = 1.75 + u * 1.25;
+        const da = w / r;
+        pts.push([Math.cos(a + da) * r, Math.sin(a + da) * r, -0.4]);
+      }
+      for (let t = 24; t >= 0; t--) {
+        const u = t / 24;
+        const w = Math.sin(u * Math.PI) * 0.45;
+        const r = 1.75 + u * 1.25;
+        const da = -w / r;
+        pts.push([Math.cos(a + da) * r, Math.sin(a + da) * r, -0.4]);
+      }
+      out.push(pts);
+    }
+    return out;
+  }, []);
+  const sunRays = Array.from({ length: 16 }, (_, i) => {
+    const a = (i / 16) * Math.PI * 2;
+    return [
+      [-10.5 + Math.cos(a) * 1.1, 10.2 + Math.sin(a) * 1.1, -0.5],
+      [-10.5 + Math.cos(a) * 1.6, 10.2 + Math.sin(a) * 1.6, -0.5],
+    ] as [number, number, number][];
+  });
+  const moons: [number, number][] = [[-11.5, 5.5], [11.5, 5.5], [-11.5, -9.5], [11.5, -9.5]];
+  return (
+    <group>
+      <Line points={circle(11.8)} color={ink} lineWidth={2.2} transparent={faded} opacity={opacity} />
+      <Line points={circle(12.15)} color={ink} lineWidth={1} transparent={faded} opacity={opacity} />
+      <Line points={triangle(11.8, Math.PI / 2)} color={ink} lineWidth={1.6} transparent={faded} opacity={opacity} />
+      <Line points={triangle(11.8, -Math.PI / 2)} color={ink} lineWidth={1.6} transparent={faded} opacity={opacity} />
+      {[3.4, 5.6, 8.6].map((r) => (
+        <Line key={r} points={circle(r)} color={ink} lineWidth={0.8} transparent opacity={0.55 * opacity} />
+      ))}
+      {petals.map((p, i) => (
+        <Line key={i} points={p} color={ink} lineWidth={1.2} transparent={faded} opacity={opacity} />
+      ))}
+      <Line points={circle(0.8, -10.5, 10.2)} color={ink} lineWidth={1.6} transparent={faded} opacity={opacity} />
+      {sunRays.map((r, i) => (
+        <Line key={i} points={r} color={ink} lineWidth={1.4} transparent={faded} opacity={opacity} />
+      ))}
+      {moons.map(([x, y], i) => (
+        <group key={i}>
+          <Line points={circle(0.7, x, y, 60)} color={ink} lineWidth={1.4} transparent={faded} opacity={opacity} />
+          <mesh position={[x + (i % 2 ? -0.25 : 0.25), y, -0.45]}>
+            <circleGeometry args={[0.62, 40]} />
+            <meshBasicMaterial color={ink} transparent={faded} opacity={opacity} />
+          </mesh>
+          <mesh position={[x + (i % 2 ? -0.5 : 0.5), y, -0.44]}>
+            <circleGeometry args={[0.6, 40]} />
+            <meshBasicMaterial color={paper} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Planétarium : les royaumes révélés se relient en constellations, comme sur une coupole projetée. */
+function Constellations({ unlocked }: { unlocked: Set<string> }) {
+  const segments = useMemo(() => {
+    const vis = REALMS.filter((r) => isVisible(r, unlocked) && r.shape !== "horizon" && r.shape !== "ink");
+    const out: [THREE.Vector3, THREE.Vector3][] = [];
+    for (const a of vis) {
+      const near = vis
+        .filter((b) => b !== a)
+        .map((b) => ({ b, d: Math.hypot(a.pos[0] - b.pos[0], a.pos[1] - b.pos[1], a.pos[2] - b.pos[2]) }))
+        .sort((x, y) => x.d - y.d)
+        .slice(0, 2);
+      for (const { b, d } of near) {
+        if (d < 7.5 && a.id < b.id) out.push([new THREE.Vector3(...a.pos), new THREE.Vector3(...b.pos)]);
+      }
+    }
+    return out;
+  }, [unlocked]);
+  return (
+    <group>
+      {segments.map(([a, b], i) => (
+        <Line key={i} points={[a, b]} color="#9fb8ff" lineWidth={1} dashed dashSize={0.25} gapSize={0.18} transparent opacity={0.6} />
+      ))}
+    </group>
+  );
+}
+
+/** Les trois Shenti aux bords du cosmos : spirales du Wyld, toile du Weaver, tentacules du Wyrm. */
+function Shenti({ skin }: { skin: Skin }) {
+  const line = isLineSkin(skin);
+  const ink = skin === "diagramme" ? "#f4f1ea" : skin === "gravure" ? "#d8c79c" : null;
+  const wyld = useMemo(() => {
+    const rand = seeded("wyld");
+    return Array.from({ length: 9 }, (_, k) => {
+      const cx = -12 + rand() * 4;
+      const cy = 3 + k * 1.2;
+      const pts: THREE.Vector3[] = [];
+      for (let t = 0; t < 70; t++) {
+        const a = t * 0.22;
+        const r = 0.05 + t * 0.018;
+        pts.push(new THREE.Vector3(cx + Math.cos(a) * r, cy + Math.sin(a) * r, -0.6));
+      }
+      return { pts, color: ["#e0566a", "#f0c050", "#5fd3c6", "#9f7fe0"][k % 4] };
+    });
+  }, []);
+  const weaver = useMemo(() => {
+    const c = new THREE.Vector3(14, 2, -0.6);
+    const lines: THREE.Vector3[][] = [];
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * 0.55 + (i / 8) * Math.PI * 0.9;
+      lines.push([c, new THREE.Vector3(c.x + Math.cos(a) * 6, c.y + Math.sin(a) * 9, -0.6)]);
+    }
+    for (let r = 1; r <= 5; r++) {
+      const ring: THREE.Vector3[] = [];
+      for (let i = 0; i <= 8; i++) {
+        const a = Math.PI * 0.55 + (i / 8) * Math.PI * 0.9;
+        ring.push(new THREE.Vector3(c.x + Math.cos(a) * r * 1.2, c.y + Math.sin(a) * r * 1.8, -0.6));
+      }
+      lines.push(ring);
+    }
+    return lines;
+  }, []);
+  const wyrm = useMemo(() => {
+    const rand = seeded("wyrm");
+    return Array.from({ length: 7 }, () => {
+      const x0 = -11 + rand() * 6;
+      const pts = Array.from({ length: 6 }, (_, k) => new THREE.Vector3(x0 + Math.sin(k + rand() * 3) * 1.2, -14 + k * 1.4, -0.8 + rand()));
+      const curve = new THREE.CatmullRomCurve3(pts);
+      return { tube: new THREE.TubeGeometry(curve, 48, 0.22 * (0.6 + rand() * 0.6), 6, false), path: curve.getPoints(80) };
+    });
+  }, []);
+  const engraved = skin === "gravure";
+  return (
+    <group>
+      {wyld.map((w, i) => (
+        <Line key={i} points={w.pts} color={engraved ? w.color : ink ?? w.color} lineWidth={line || engraved ? 1.2 : 2.4} transparent opacity={engraved ? 0.4 : 0.85} />
+      ))}
+      {weaver.map((l, i) => (
+        <Line key={i} points={l} color={ink ?? "#cfd8e6"} lineWidth={1} transparent opacity={engraved ? 0.35 : 0.6} />
+      ))}
+      {wyrm.map(({ tube: g, path }, i) =>
+        engraved ? (
+          <group key={i}>
+            <Line points={path} color="#b0506a" lineWidth={2.2} transparent opacity={0.55} />
+            <Line points={path.map((p) => p.clone().add(new THREE.Vector3(0.18, 0, 0)))} color="#b0506a" lineWidth={0.8} transparent opacity={0.35} />
+          </group>
+        ) : line ? (
+          <lineSegments key={i} geometry={new THREE.EdgesGeometry(g, 40)}>
+            <lineBasicMaterial color={ink ?? "#8fd07a"} />
+          </lineSegments>
+        ) : (
+          <mesh key={i} geometry={g}>
+            <meshStandardMaterial color="#2f4a2a" emissive={skin === "rosace" ? "#3a6a2a" : "#0a1408"} roughness={0.8} flatShading />
+          </mesh>
+        ),
+      )}
+    </group>
+  );
+}
+
+/** Royaumes révélés, avec leur apparition animée et leur étiquette. */
+function Realms({ skin, unlocked, reveal, selected, onSelect, overlay, focus }: CosmosProps) {
+  return (
+    <group>
+      {REALMS.filter((r) => isVisible(r, unlocked)).map((r) => (
+        <RealmNode
+          key={`${r.id}-${skin}`}
+          realm={r}
+          skin={skin}
+          revealAt={reveal?.id === r.id ? reveal.at : null}
+          selected={selected === r.id}
+          onSelect={onSelect}
+          overlay={overlay}
+          focus={focus}
+        />
+      ))}
+    </group>
+  );
+}
+
+function RealmNode({
+  realm,
+  skin,
+  revealAt,
+  selected,
+  onSelect,
+  overlay,
+  focus,
+}: {
+  realm: Realm;
+  skin: Skin;
+  revealAt: number | null;
+  selected: boolean;
+  onSelect(id: string): void;
+  overlay: RefObject<HTMLDivElement | null>;
+  focus: Strate | null;
+}) {
+  const label = useRef<HTMLButtonElement>(null);
+  const world = useMemo(() => new THREE.Vector3(...realm.pos), [realm.pos]);
+  const labelWorld = useMemo(() => new THREE.Vector3(), []);
+  useEffect(() => () => void LABELS.delete(realm.id), [realm.id]);
+  const ref = useRef<THREE.Group>(null);
+  const flash = useRef<THREE.Mesh>(null);
+  const [hover, setHover] = useState(false);
+  const isRing = realm.shape === "horizon";
+  const bob = useMemo(() => seeded(realm.id)() * Math.PI * 2, [realm.id]);
+
+  useEffect(() => {
+    document.body.style.cursor = hover ? "pointer" : "";
+    return () => {
+      document.body.style.cursor = "";
+    };
+  }, [hover]);
+
+  useFrame(({ clock, camera }) => {
+    // divulgation progressive des noms : grands royaumes toujours, les autres dans leur strate ou de près
+    const el = label.current;
+    if (el) {
+      // le sol du disque sépare les mondes : on ne nomme pas ce qui est de l'autre côté
+      const otherSide = (realm.strate === "sombre") !== (camera.position.y < -0.3);
+      const near = !otherSide && camera.position.distanceTo(world) < 19;
+      const inFocus = focus !== null && realm.strate === focus;
+      const major = MAJOR.has(realm.id);
+      const priority = selected
+        ? 100
+        : hover
+          ? 90
+          : realm.id === "earth"
+            ? 80
+            : inFocus
+              ? 70
+              : focus === null && major
+                ? 60
+                : near
+                  ? 40
+                  : -1;
+      let entry = LABELS.get(realm.id);
+      if (!entry || entry.el !== el) {
+        entry = { el, world: labelWorld, priority };
+        LABELS.set(realm.id, entry);
+      }
+      entry.priority = priority;
+      labelWorld.set(world.x, world.y + labelOffset * realm.size, world.z);
+    }
+    const g = ref.current;
+    if (!g) return;
+    let k = 1;
+    if (revealAt !== null) {
+      const t = Math.min(1, (performance.now() - revealAt) / 1600);
+      const back = 1.7;
+      k = t >= 1 ? 1 : 1 + (back + 1) * Math.pow(t - 1, 3) + back * Math.pow(t - 1, 2);
+      if (flash.current) {
+        const m = flash.current.material as THREE.MeshBasicMaterial;
+        m.opacity = Math.max(0, 1 - t) * 0.9;
+        flash.current.scale.setScalar(realm.size * (1 + t * 4));
+      }
+    }
+    const target = (hover || selected ? 1.12 : 1) * k;
+    g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, target * realm.size, revealAt !== null && k < 1 ? 1 : 0.15));
+    if (!isRing && realm.shape !== "ink") g.position.y = Math.sin(clock.elapsedTime * 0.6 + bob) * 0.08;
+  });
+
+  const labelOffset = realm.shape === "chalice" ? 5.4 : realm.shape === "storm" ? 0.9 : realm.shape === "bowl" ? 0.55 : realm.shape === "ink" ? 0.2 : realm.shape === "orb" ? 1.5 : realm.shape === "earth" ? 1.75 : 1.3;
+
+  return (
+    <group position={realm.pos}>
+      <group
+        ref={ref}
+        scale={revealAt !== null ? 0.001 : realm.size}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect(realm.id);
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHover(true);
+        }}
+        onPointerOut={() => setHover(false)}
+      >
+        <RealmModel realm={realm} skin={skin} />
+      </group>
+      {/* ancrage : un fil de lumière jusqu'au sol et un cercle qui marque sa place sur la carte */}
+      {skin === "gravure" && DISC_STRATES.has(realm.strate) && (
+        <group>
+          <Line points={[[0, -realm.pos[1] - 0.18, 0], [0, -realm.size * 0.9, 0]]} color={realm.accent} lineWidth={1} transparent opacity={0.35} />
+          <mesh position={[0, -realm.pos[1] - 0.17, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[realm.size * 0.55, realm.size * 0.62, 48]} />
+            <meshBasicMaterial color={realm.accent} transparent opacity={selected || hover ? 0.9 : 0.4} depthWrite={false} toneMapped={false} />
+          </mesh>
+        </group>
+      )}
+      {revealAt !== null && (
+        <mesh ref={flash} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.9, 1, 64]} />
+          <meshBasicMaterial color={skin === "diagramme" ? "#ffffff" : realm.accent} transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
+      {!isRing && (
+        <Html portal={overlay as RefObject<HTMLElement>} position={[0, labelOffset * realm.size, 0]} center zIndexRange={[10, 0]}>
+          <button
+            ref={label}
+            type="button"
+            className={`realm-label realm-label-${skin}${selected ? " is-selected" : ""}${MAJOR.has(realm.id) ? " is-major" : ""}`}
+            style={{ ["--realm" as string]: realm.accent }}
+            onClick={() => onSelect(realm.id)}
+          >
+            {realm.name.split(" —")[0]}
+          </button>
+        </Html>
+      )}
+      {isRing && (
+        <Html portal={overlay as RefObject<HTMLElement>} position={[0, realm.size * 1.12 + 0.4, 0]} center>
+          <button type="button" className={`realm-label realm-label-${skin}`} onClick={() => onSelect(realm.id)}>
+            Horizon
+          </button>
+        </Html>
+      )}
+    </group>
+  );
+}
+
+/** Caméra : vue d'ensemble plongeante ; chaque strate a son point de vue ; un royaume choisi attire la caméra. */
+const ELEVATION = 0.72;
+
+/** Points de vue par strate : cible, distance, inclinaison (radians au-dessus du disque). */
+const VIEWS: Record<Strate, { target: [number, number, number]; dist: number; elev: number }> = {
+  centre: { target: [0, 0, 0], dist: 12, elev: 0.6 },
+  proche: { target: [0, 0, 0], dist: 24, elev: 0.85 },
+  moyenne: { target: [0, 0, 0], dist: 34, elev: 0.8 },
+  horizon: { target: [0, 0, 0], dist: 44, elev: 0.7 },
+  lointaine: { target: [0, 0, 0], dist: 52, elev: 0.62 },
+  haut: { target: [0, 8.6, 0], dist: 15, elev: 0.3 },
+  sombre: { target: [0, -8.6, 0], dist: 17, elev: -0.12 },
+};
+
+/** Rayon de chaque strate (bord extérieur), pour la cadrer à l'écran. */
+const STRATE_RADIUS: Record<Strate, number> = { centre: 3.5, proche: 9.5, moyenne: 15.4, horizon: 16.5, lointaine: 22, haut: 5, sombre: 6.5 };
+
+function CameraRig({ selected, focus }: { selected: string | null; focus: Strate | null }) {
+  const controls = useRef<OrbitControlsImpl>(null);
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const scene = useThree((s) => s.scene);
+  const focusUntil = useRef(0);
+  const goal = useRef(new THREE.Vector3());
+  const goalCam = useRef(new THREE.Vector3());
+  const home = useRef(44);
+
+  // cadrage d'ensemble : tout le disque tient à l'écran, quelle que soit la forme de la fenêtre
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const aspect = size.width / size.height;
+    // en portrait, un objectif plus large : le disque tient en largeur sans reculer à perte de vue
+    const fov = aspect < 0.8 ? 56 : aspect < 1.2 ? 48 : 40;
+    if (cam.fov !== fov) {
+      cam.fov = fov;
+      cam.updateProjectionMatrix();
+    }
+    const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    home.current = Math.min(95, Math.max(16 / t, 22 / (t * aspect)));
+    // le brouillard suit la distance : il estompe l'arrière du disque sans jamais avaler le devant
+    if (scene.fog instanceof THREE.Fog) {
+      scene.fog.near = home.current + 12;
+      scene.fog.far = home.current + 75;
+    }
+  }, [size.width, size.height, camera, scene]);
+
+  useEffect(() => {
+    const c = controls.current;
+    if (!c) return;
+    const az = Math.atan2(camera.position.x - c.target.x, camera.position.z - c.target.z);
+    const place = (target: [number, number, number], dist: number, elev: number) => {
+      goal.current.set(...target);
+      goalCam.current.set(
+        target[0] + Math.sin(az) * Math.cos(elev) * dist,
+        target[1] + Math.sin(elev) * dist,
+        target[2] + Math.cos(az) * Math.cos(elev) * dist,
+      );
+    };
+    const r = selected ? realmById.get(selected) : null;
+    if (r) {
+      // on se pose à l'extérieur du royaume (côté bord du disque), un peu au-dessus, regard vers le centre :
+      // la trajectoire ne traverse ni la Terre ni le Haut-Umbra
+      const radial = Math.hypot(r.pos[0], r.pos[2]);
+      const yaw = radial > 0.5 ? Math.atan2(r.pos[0], r.pos[2]) : Math.atan2(camera.position.x - c.target.x, camera.position.z - c.target.z);
+      const d = 4.5 + r.size * 2.5; // assez près pour voir la miniature
+      const elev = r.strate === "sombre" ? 0.35 : 0.55;
+      goal.current.set(...r.pos);
+      goalCam.current.set(
+        r.pos[0] + Math.sin(yaw) * Math.cos(elev) * d,
+        r.pos[1] + Math.sin(elev) * d,
+        r.pos[2] + Math.cos(yaw) * Math.cos(elev) * d,
+      );
+    } else if (focus) {
+      const v = VIEWS[focus];
+      // cadrer la strate selon la forme de l'écran : en hauteur sur grand écran, en largeur en portrait
+      const cam = camera as THREE.PerspectiveCamera;
+      const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+      const aspect = size.width / size.height;
+      const fitWidth = (STRATE_RADIUS[focus] * (aspect < 1 ? 0.95 : 1.1)) / (t * aspect);
+      place(v.target, Math.min(95, Math.max(v.dist, fitWidth)), v.elev);
+    } else {
+      place([0, 0, 0], home.current, ELEVATION);
+    }
+    focusUntil.current = performance.now() + 1600;
+  }, [selected, focus, camera, size.width, size.height]);
+
+  useFrame(() => {
+    const c = controls.current;
+    if (!c || performance.now() > focusUntil.current) return;
+    c.target.lerp(goal.current, 0.07);
+    camera.position.lerp(goalCam.current, 0.07);
+    c.update();
+  });
+
+  return (
+    <OrbitControls
+      ref={controls}
+      makeDefault
+      target={[0, 0, 0]}
+      enableDamping
+      dampingFactor={0.08}
+      minDistance={5}
+      maxDistance={85}
+      minPolarAngle={0.1}
+      maxPolarAngle={Math.PI - 0.3}
+      enablePan
+      screenSpacePanning={false}
+      panSpeed={1.2}
+    />
+  );
+}
+
+/** Les strates : des bandes au sol (proche, moyenne, lointaine), l'Horizon en anneau d'or, l'axe du monde. */
+function Strata({ skin, overlay, focus }: { skin: Skin; overlay: RefObject<HTMLDivElement | null>; focus: Strate | null }) {
+  const ink = skin === "diagramme" ? "#f4f1ea" : skin === "planetarium" ? "#9fb8ff" : "#d8c79c";
+  const ring = (r: number, y: number, n = 220) =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const a = (i / n) * Math.PI * 2;
+      return [Math.sin(a) * r, y, Math.cos(a) * r] as [number, number, number];
+    });
+  // bandes : [strate, rayon intérieur, rayon extérieur]
+  const bands: [Strate, number, number][] = [
+    ["proche", 3, 9.5],
+    ["moyenne", 9.5, 15.2],
+    ["lointaine", 15.8, 22],
+  ];
+  const lit = (s: Strate) => focus === null || focus === s;
+  const floor = skin === "diagramme" ? "#000000" : "#0a0c1f";
+  const band = skin === "gravure" ? "#7f95ff" : ink;
+  return (
+    <group>
+      {/* sol du disque : sépare le monde des vivants (dessus) de l'Underworld (dessous) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]} renderOrder={-2}>
+        <circleGeometry args={[22.2, 160]} />
+        <meshBasicMaterial color={floor} transparent={focus === "sombre"} opacity={focus === "sombre" ? 0.35 : 1} side={THREE.FrontSide} />
+      </mesh>
+      {bands.map(([id, r0, r1]) => (
+        <group key={id}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.25, 0]}>
+            <ringGeometry args={[r0, r1, 128, 1]} />
+            <meshBasicMaterial color={band} transparent opacity={focus === id ? 0.06 : lit(id) ? 0.025 : 0.008} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
+          </mesh>
+          <Line points={ring(r1, -0.24)} color={ink} lineWidth={0.8} transparent opacity={lit(id) ? 0.35 : 0.12} />
+          <Html portal={overlay as RefObject<HTMLElement>} position={[0, -0.25, (r0 + r1) / 2]} center zIndexRange={[5, 0]}>
+            <span
+              ref={(el) => {
+                if (el) LABELS.set(`strate-${id}`, { el, world: new THREE.Vector3(0, -0.25, (r0 + r1) / 2), priority: focus === id ? 75 : lit(id) ? 30 : 10 });
+                else LABELS.delete(`strate-${id}`);
+              }}
+              className={`strate-label${focus === id ? " is-focus" : ""}`}
+              data-dim={lit(id) ? "0" : "1"}
+            >
+              {STRATES.find((s) => s.id === id)?.label}
+            </span>
+          </Html>
+        </group>
+      ))}
+      {/* Horizon : la frontière, anneau d'or double */}
+      <Line points={ring(15.5, -0.2)} color="#f0d98a" lineWidth={2.2} transparent opacity={lit("horizon") ? 0.9 : 0.35} />
+      <Line points={ring(15.85, -0.2)} color="#f0d98a" lineWidth={0.8} transparent opacity={lit("horizon") ? 0.5 : 0.2} />
+      {/* lotus de la Penumbra autour de la Terre */}
+      <Line points={ring(3, -0.24)} color={ink} lineWidth={1} transparent opacity={0.45} />
+      {/* axe du monde : du Haut-Umbra à la Sombre Contrée */}
+      <Line points={[[0, -10.5, 0], [0, 10.5, 0]]} color={ink} lineWidth={1} dashed dashSize={0.3} gapSize={0.3} transparent opacity={0.35} />
+      <Line points={ring(3.6, 8.5, 120)} color={ink} lineWidth={0.8} transparent opacity={lit("haut") ? 0.5 : 0.15} />
+      <Line points={ring(5, -8.5, 120)} color="#a6a2b8" lineWidth={0.8} transparent opacity={lit("sombre") ? 0.5 : 0.15} />
+    </group>
+  );
+}
+
+/** Lignes de ley : un fil de lumière relie la Terre à chaque royaume révélé, parcouru d'étincelles. */
+function LeyLines({ skin, unlocked }: { skin: Skin; unlocked: Set<string> }) {
+  const targets = REALMS.filter((r) => r.id !== "earth" && !r.parent && isVisible(r, unlocked));
+  return (
+    <group>
+      {targets.map((r) => (
+        <LeyLine key={r.id} realm={r} skin={skin} />
+      ))}
+    </group>
+  );
+}
+
+function LeyLine({ realm, skin }: { realm: Realm; skin: Skin }) {
+  const curve = useMemo(() => {
+    const end = new THREE.Vector3(...realm.pos);
+    const mid = end.clone().multiplyScalar(0.5).add(new THREE.Vector3(0, 1.2 + end.length() * 0.06, 0));
+    return new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 1.6, 0), mid, end);
+  }, [realm.pos]);
+  const pts = useMemo(() => curve.getPoints(48), [curve]);
+  const spark = useRef<THREE.Group>(null);
+  const phase = useMemo(() => seeded(realm.id + "ley")(), [realm.id]);
+  useFrame(({ clock }) => {
+    const t = (clock.elapsedTime * 0.09 + phase) % 1;
+    spark.current?.position.copy(curve.getPointAt(t));
+  });
+  const color = skin === "diagramme" ? "#ffffff" : realm.accent;
+  return (
+    <group>
+      <Line points={pts} color={color} lineWidth={0.7} transparent opacity={0.18} />
+      <group ref={spark}>
+        <Halo color={color} size={0.45} opacity={0.8} />
+      </group>
+    </group>
+  );
+}
+
+function Effects({ skin }: { skin: Skin }) {
+  if (skin === "diagramme") return null;
+  return (
+    <EffectComposer>
+      <Bloom
+        intensity={skin === "gravure" ? 0.8 : skin === "rosace" ? 1.1 : skin === "planetarium" ? 0.9 : 0.35}
+        luminanceThreshold={skin === "gravure" ? 0.9 : skin === "carte" ? 0.75 : 0.35}
+        luminanceSmoothing={0.3}
+        mipmapBlur
+      />
+      <Vignette eskil={false} offset={0.25} darkness={skin === "carte" ? 0.75 : 0.6} />
+    </EffectComposer>
+  );
+}
