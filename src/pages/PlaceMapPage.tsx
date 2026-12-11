@@ -20,6 +20,8 @@ import {
   newId,
   paths,
   pinIcon,
+  pionColor,
+  pionInitials,
   strokePath,
   thin,
   toggleFavorite,
@@ -30,6 +32,7 @@ import {
   type Fog,
   type Pin,
   type PinIcon,
+  type Pion,
   type PlaceMap,
   type PlaceNotes,
   type Stroke,
@@ -43,7 +46,7 @@ import "./place-map.css";
 const ModelLayer = lazy(() => import("./map/ModelLayer"));
 
 type PanelTab = "lieu" | "points" | "notes" | "mj";
-type Mode = "explorer" | "point" | "texte" | "modele" | "surligner" | "gomme" | "zone" | "brume";
+type Mode = "explorer" | "pion" | "point" | "texte" | "modele" | "surligner" | "gomme" | "zone" | "brume";
 type Scope = "shared" | "private";
 type Layer = "traits" | "zones" | "textes" | "modeles" | "prives";
 interface View {
@@ -69,6 +72,7 @@ const TOOLS: {
   mj?: boolean;
 }[] = [
   { mode: "explorer", label: "Explorer", glyph: "explorer", key: "V" },
+  { mode: "pion", label: "Placer un pion", glyph: "pion", key: "J" },
   { mode: "point", label: "Placer un point", glyph: "point", key: "P" },
   { mode: "texte", label: "Écrire sur la carte", glyph: "texte", key: "T" },
   { mode: "modele", label: "Poser un modèle 3D", glyph: "modele", key: "M" },
@@ -143,6 +147,10 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const custom = useDoc<CustomMaps>(paths.customMaps);
   const access = useDoc<MapAccess>(paths.mapAccess);
   const characters = useCollection<{ identity?: { name?: string } }>(isMj ? "characters" : null);
+  const myCharacter = useDoc<{ identity?: { name?: string } }>(isMj ? null : `characters/${user.uid}`);
+  const pions = useCollection<Pion>(paths.pions);
+  /** MJ : ce que pose l'outil Pion, un PNJ ou le pion d'un personnage. */
+  const [pionChoice, setPionChoice] = useState<string>("npc");
 
   const [mode, setMode] = useState<Mode>("explorer");
   // sur petit écran, la palette se replie une fois le modèle choisi pour laisser voir la carte
@@ -239,6 +247,10 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const zones = strokes.filter((s) => s.data.kind === "zone" && (isMj || !s.data.hidden) && !hiddenLayers.has("zones"));
   const lines = strokes.filter((s) => s.data.kind !== "zone" && !hiddenLayers.has("traits"));
   const selectedItem = items.find((i) => i.key === selected);
+  // pions de cette carte. Un joueur ne voit ni les PNJ cachés ni ceux restés dans le brouillard
+  const here = (pions ?? []).filter(({ data }) => data.map === map.key && (isMj || !data.npc || (!data.hidden && isRevealed(fog, data.x * W, data.y * H))));
+  const selectedPion = here.find((p) => `pion:${p.id}` === selected);
+  const myPion = pions?.find((p) => p.id === user.uid);
 
   // l'éclat de révélation : un élément qui apparaît pendant qu'un joueur regarde la carte
   const seen = useRef<Set<string> | null>(null);
@@ -623,6 +635,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
         commit([{ path: paths.stroke(map.key, s.id), next: null, prev: s.data }], s.data.kind === "zone" ? "La zone n'a pas pu être effacée." : "Le trait n'a pas pu être effacé.");
       return;
     }
+    if (mode === "pion") return placePion(rel);
     if (mode === "point")
       setEditing({
         item: null,
@@ -685,6 +698,78 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const canDrag = (item: Item) =>
     canEdit(item) &&
     ((mode === "point" && (!item.data.kind || item.data.kind === "pin")) || (mode === "texte" && item.data.kind === "label") || (mode === "modele" && item.data.kind === "model"));
+  // ---------------------------------------------------------------- pions
+  const canMovePion = (id: string) => isMj || id === user.uid;
+  const pionChange = (id: string, next: Pion | null): Change => ({ path: paths.pion(id), next, prev: pions?.find((p) => p.id === id)?.data ?? null });
+  /** Pose (ou déplace ici) le pion choisi : le sien pour un joueur ; un PNJ ou un personnage pour le MJ. */
+  const placePion = (at: { x: number; y: number }) => {
+    const pos = { map: map.key, x: at.x, y: at.y, updatedAt: Date.now() };
+    if (!isMj) {
+      const name = myCharacter?.identity?.name || user.email.split("@")[0];
+      commit([pionChange(user.uid, { ...pos, name, color: myPion?.data.color ?? pionColor(user.uid) })], "Ton pion n'a pas pu être posé.");
+      setSelected(`pion:${user.uid}`);
+      return;
+    }
+    if (pionChoice === "npc") {
+      const id = newId();
+      commit([pionChange(id, { ...pos, name: "PNJ", color: PIN_COLORS[PIN_COLORS.length - 1], npc: true })], "Le pion n'a pas pu être posé.");
+      setSelected(`pion:${id}`);
+      return;
+    }
+    const c = characters?.find((x) => x.id === pionChoice);
+    const prev = pions?.find((p) => p.id === pionChoice)?.data;
+    commit([pionChange(pionChoice, { ...pos, name: prev?.name ?? c?.data.identity?.name ?? "Personnage", color: prev?.color ?? pionColor(pionChoice) })], "Le pion n'a pas pu être posé.");
+    setSelected(`pion:${pionChoice}`);
+  };
+  const updatePion = (id: string, data: Pion, patch: Partial<Pion>) => {
+    const next = { ...data, ...patch, updatedAt: Date.now() };
+    if (!next.hidden) delete next.hidden;
+    commit([pionChange(id, next)], "Le pion n'a pas pu être enregistré.");
+  };
+  const removePion = (id: string) => {
+    commit([pionChange(id, null)], "Le pion n'a pas pu être retiré.");
+    setSelected(null);
+  };
+  const focusPion = (id: string) => {
+    const p = here.find((x) => x.id === id);
+    const el = viewport.current;
+    setSelected(`pion:${id}`);
+    if (!p || !el) return;
+    touched.current = true;
+    setView((v) => {
+      const s = Math.max(v.s, fit.current * 2.2);
+      return { s, x: el.clientWidth / 2 - p.data.x * W * s, y: el.clientHeight / 2 - p.data.y * H * s };
+    });
+  };
+  const pionHandlers = (id: string, data: Pion) => {
+    const key = `pion:${id}`;
+    return {
+      onPointerDown: (e: ReactPointerEvent<HTMLElement>) => onItemDown(e, key),
+      onPointerMove: (e: ReactPointerEvent<HTMLElement>) => {
+        const p = itemPointer.current;
+        if (!p || !canMovePion(id) || (mode !== "explorer" && mode !== "pion")) return;
+        if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 4) p.moved = true;
+        if (p.moved) setDrag({ key, ...clampRel(toImage(e.clientX, e.clientY)) });
+      },
+      onPointerUp: () => {
+        const p = itemPointer.current;
+        itemPointer.current = null;
+        if (p?.moved && drag?.key === key) {
+          updatePion(id, data, { x: drag.x, y: drag.y });
+          setTimeout(() => setDrag(null), 250);
+          return;
+        }
+        setSelected(key);
+      },
+      onKeyDown: (e: ReactKeyboardEvent) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          focusPion(id);
+        }
+      },
+    };
+  };
+
   const onItemDown = (e: ReactPointerEvent<HTMLElement>, key: string) => {
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -757,6 +842,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       }
       if (e.key === "Enter" && mode === "zone" && zoneDraft.length >= 3) return closeZone(zoneDraft);
       if (e.key === "Delete" && selectedItem) return deleteItem(selectedItem);
+      if (e.key === "Delete" && selectedPion && canMovePion(selectedPion.id)) return removePion(selectedPion.id);
       const tool = TOOLS.find((x) => x.key.toLowerCase() === e.key.toLowerCase() && (isMj || !x.mj));
       if (tool) {
         setPaletteOpen(true);
@@ -803,7 +889,18 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     })),
   ];
   const follow = (pin: Pin) => {
-    if (pin.link?.map) navigate(`/lieux/${pin.link.map}`, { state: { from: map.key } });
+    const dest = pin.link?.map;
+    // le pion du joueur passe avec lui, posé juste devant le passage qui ramène ici
+    if (dest && !isMj && myPion?.data.map === map.key)
+      fail(
+        backend.listCollection<Pin>(paths.pins(dest)).then((docs) => {
+          const back = docs.find((d) => d.data.link?.map === map.key && !d.data.hidden);
+          const at = back ? { x: back.data.x, y: Math.min(1, back.data.y + 0.07) } : { x: 0.5, y: 0.5 };
+          return backend.setDoc(paths.pion(user.uid), { ...myPion.data, map: dest, ...at, updatedAt: Date.now() });
+        }),
+        "Ton pion n'a pas pu te suivre.",
+      );
+    if (dest) navigate(`/lieux/${dest}`, { state: { from: map.key } });
     else if (pin.link?.realm) navigate("/", { state: { realm: pin.link.realm } });
   };
   const linkLabel = (pin: Pin) => {
@@ -1061,6 +1158,33 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                 </button>
               );
             })}
+
+            {here.map(({ id, data }) => {
+              const key = `pion:${id}`;
+              const at = drag?.key === key ? drag : data;
+              const cls = ["pm-item", "pm-pion", selected === key && "is-selected", data.hidden && "is-hidden", data.npc && "is-npc", id === user.uid && "is-mine", canMovePion(id) && "is-movable"];
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={cls.filter(Boolean).join(" ")}
+                  style={{
+                    left: at.x * W,
+                    top: at.y * H,
+                    ["--pin" as string]: data.color,
+                    ["--inv" as string]: 1 / view.s,
+                  }}
+                  aria-label={`Pion · ${data.name}`}
+                  title={data.name}
+                  {...pionHandlers(id, data)}
+                >
+                  <span className="pm-pion-mark" aria-hidden="true">
+                    {pionInitials(data.name)}
+                  </span>
+                  <span className="pm-pin-name">{data.name}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -1117,6 +1241,20 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                 {HIGHLIGHT_WIDTHS.map((w, i) => (
                   <button key={w} type="button" className="pm-width" aria-pressed={hlWidth === w} aria-label={`Trait ${WIDTH_LABEL[i].toLowerCase()}`} title={WIDTH_LABEL[i]} onClick={() => setHlWidth(w)}>
                     <span style={{ width: 4 + w / 2.4, height: 4 + w / 2.4 }} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {mode === "pion" && isMj && (
+            <div className="pm-flyout" role="group" aria-label="Pion à poser">
+              <div className="pm-flyout-row pm-pion-choices">
+                <button type="button" className="pm-chip" aria-pressed={pionChoice === "npc"} onClick={() => setPionChoice("npc")}>
+                  PNJ
+                </button>
+                {(characters ?? []).map((c) => (
+                  <button key={c.id} type="button" className="pm-chip" aria-pressed={pionChoice === c.id} onClick={() => setPionChoice(c.id)}>
+                    {c.data.identity?.name || c.id}
                   </button>
                 ))}
               </div>
@@ -1280,7 +1418,18 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
           {map.subtitle && <p className="pm-subtitle">{map.subtitle}</p>}
         </header>
 
-        {selectedItem ? (
+        {selectedPion ? (
+          <PionDetail
+            key={selectedPion.id}
+            pion={selectedPion.data}
+            isMj={isMj}
+            mine={selectedPion.id === user.uid}
+            canEdit={canMovePion(selectedPion.id)}
+            onBack={() => setSelected(null)}
+            onPatch={(patch) => updatePion(selectedPion.id, selectedPion.data, patch)}
+            onRemove={() => removePion(selectedPion.id)}
+          />
+        ) : selectedItem ? (
           <ItemDetail
             key={selectedItem.key}
             item={selectedItem}
@@ -1337,6 +1486,27 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                   ) : description?.text ? (
                     <p className="pm-desc">{description.text}</p>
                   ) : null}
+
+                  {here.length > 0 && (
+                    <section aria-labelledby="pm-present">
+                      <h2 id="pm-present">
+                        Présents ici <span className="num">{here.length}</span>
+                      </h2>
+                      <ul className="pm-present">
+                        {here.map(({ id, data }) => (
+                          <li key={id}>
+                            <button type="button" className={`pm-present-row${data.hidden ? " is-hidden" : ""}`} style={{ ["--pin" as string]: data.color }} onClick={() => focusPion(id)}>
+                              <span className="pm-pion-mark" aria-hidden="true">
+                                {pionInitials(data.name)}
+                              </span>
+                              <span className="pm-inner-name">{data.name}</span>
+                              {data.hidden && <MapGlyph name="masque" size={14} />}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
 
                   {(inner.length > 0 || isMj) && (
                     <section aria-labelledby="pm-inner">
@@ -1605,6 +1775,73 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             setZoneEdit(null);
           }}
         />
+      )}
+    </div>
+  );
+}
+
+/** Fiche d'un pion dans le carnet : nom et couleur (PNJ), visibilité, retrait. */
+function PionDetail({
+  pion,
+  isMj,
+  mine,
+  canEdit,
+  onBack,
+  onPatch,
+  onRemove,
+}: {
+  pion: Pion;
+  isMj: boolean;
+  mine: boolean;
+  canEdit: boolean;
+  onBack(): void;
+  onPatch(patch: Partial<Pion>): void;
+  onRemove(): void;
+}) {
+  const [name, setName] = useState(pion.name);
+  const rename = () => name.trim() && name.trim() !== pion.name && onPatch({ name: name.trim() });
+  return (
+    <div className="pm-detail" style={{ ["--pin" as string]: pion.color }}>
+      <button type="button" className="pm-link" onClick={onBack}>
+        <MapGlyph name="retour" size={16} />
+        Tout le lieu
+      </button>
+      <header>
+        <span className="pm-pion-mark is-large" aria-hidden="true">
+          {pionInitials(pion.name)}
+        </span>
+        <h2>{pion.name}</h2>
+      </header>
+      <p className="pm-pion-kind">{pion.npc ? "Personnage non joueur" : mine ? "Ton personnage" : "Personnage de la cabale"}</p>
+      {pion.hidden && (
+        <p className="pm-hidden-note">
+          <MapGlyph name="masque" size={16} />
+          Caché aux joueurs
+        </p>
+      )}
+      {isMj && pion.npc && (
+        <>
+          <label className="field">
+            <span className="field-label">Nom</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} onBlur={rename} onKeyDown={(e) => e.key === "Enter" && rename()} />
+          </label>
+          <div className="pm-flyout-row" role="group" aria-label="Couleur du pion">
+            {PIN_COLORS.map((c) => (
+              <button key={c} type="button" className="pm-swatch" style={{ background: c }} aria-pressed={pion.color === c} aria-label={COLOR_NAME[c] ?? c} title={COLOR_NAME[c]} onClick={() => onPatch({ color: c })} />
+            ))}
+          </div>
+          <label className="check">
+            <input type="checkbox" checked={!!pion.hidden} onChange={(e) => onPatch({ hidden: e.target.checked })} />
+            Caché aux joueurs
+          </label>
+        </>
+      )}
+      {canEdit && (
+        <div className="pm-detail-actions">
+          <button type="button" className="btn" onClick={onRemove}>
+            {mine ? "Retirer mon pion" : "Retirer de la carte"}
+          </button>
+        </div>
       )}
     </div>
   );

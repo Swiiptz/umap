@@ -293,7 +293,36 @@ export const paths = {
   fog: (key: string) => `realms/${key}/info/fog`,
   customMaps: "shared/maps",
   mapAccess: "shared/mapAccess",
+  pions: "pions",
+  pion: (id: string) => `pions/${id}`,
 };
+
+/**
+ * Pion sur une carte : celui d'un personnage (id = uid du joueur, un seul, sur une carte à la fois)
+ * ou un PNJ posé par le MJ (id libre, `npc`).
+ */
+export interface Pion {
+  map: string;
+  x: number;
+  y: number;
+  name: string;
+  color: string;
+  npc?: boolean;
+  /** PNJ caché aux joueurs. */
+  hidden?: boolean;
+  updatedAt?: number;
+}
+
+/** Couleur stable d'un personnage, tirée de son identifiant. */
+export const pionColor = (id: string) => PIN_COLORS[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % (PIN_COLORS.length - 1)];
+/** Initiales d'un nom, pour la face du pion. */
+export const pionInitials = (name: string) =>
+  name
+    .split(/[\s-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("") || "?";
 
 export const newId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().replace(/-/g, "").slice(0, 20) : Math.random().toString(36).slice(2, 22);
