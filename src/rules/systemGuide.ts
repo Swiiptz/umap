@@ -111,6 +111,22 @@ export const CAMPAIGN_BRIEF: RuleEntry = {
       text: "Dextérité 3 et Furtivité 2 donnent 5d10. À difficulté 6, [8, 6, 4, 2, 1] donne deux réussites brutes et une annulation, soit une réussite.\n\nEn opposition, les réussites de l’adversaire réduisent les vôtres. Pour une action étendue, cumulez les réussites jusqu’au seuil fixé par le conteur.",
     },
     {
+      title: "Choisir la difficulté", page: 387,
+      text: "La difficulté se fixe selon l’obstacle, pas selon le personnage. Repères : 3 routinier, 4 facile, 5 simple, 6 moyen (le cas par défaut), 7 ardu, 8 difficile, 9 extrêmement difficile. Une difficulté 10 reste exceptionnelle. Plus elle monte, plus un échec critique devient probable : n’allez pas au-delà de 9 sans bonne raison.\n\nPour une tâche plus ambitieuse, augmentez plutôt le nombre de réussites demandées que la difficulté.",
+    },
+    {
+      title: "Ce que valent les réussites", page: 387,
+      text: "Une fois les dés lus, le nombre de réussites nettes donne la qualité du résultat : 1 réussite, un résultat tout juste suffisant ; 2, un résultat correct ; 3, une réussite complète ; 4, un résultat remarquable ; 5 ou plus, un résultat éclatant. Le conteur décrit la scène en conséquence.",
+    },
+    {
+      title: "Jets courants à la table", page: 385,
+      text: "Ces associations sont des repères pour aller vite ; le conteur peut toujours en choisir une autre selon la façon dont vous agissez.\n\nRemarquer un détail : Perception + Vigilance. Réagir à une surprise : Astuce + Vigilance. Fouiller un lieu ou un dossier : Intelligence + Investigation. Se souvenir d’un savoir : Intelligence + la Connaissance concernée (Occultisme, Cosmologie, Érudition…). Se faufiler sans bruit : Dextérité + Furtivité. Grimper, courir, sauter : Force ou Dextérité + Athlétisme. Convaincre un groupe : Charisme + Expression. Mentir : Manipulation + Subterfuge. Intimider : Force ou Manipulation + Intimidation. Lire les émotions d’autrui : Perception + Empathie. Tenir bon face à la peur ou à une contrainte : Volonté seule.",
+    },
+    {
+      title: "Plusieurs actions dans le même tour", page: 388,
+      text: "Pour faire plusieurs choses en un tour, annoncez-les toutes. Prenez le plus petit des groupements concernés et répartissez ses dés entre les actions. Une défense (esquive, blocage, parade) compte comme une action si vous l’ajoutez à votre tour.",
+    },
+    {
       title: "Jet de magie", page: 501,
       text: "Décrivez l’effet et les instruments employés. Identifiez les Sphères et leurs rangs nécessaires, puis lancez l’Arété, limitée par la Volonté permanente si celle-ci est plus basse.\n\nPrenez le rang de Sphère le plus élevé utilisé et ajoutez +3 en coïncident, +4 en vulgaire sans témoin dormeur ou +5 en vulgaire avec témoins dormeurs.\n\nDemandez au conteur les réussites nécessaires et appliquez les règles propres à l’effet, comme le Goulet pour certains jets d’Esprit.",
     },
@@ -123,8 +139,48 @@ export const CAMPAIGN_BRIEF: RuleEntry = {
       text: "La Volonté mesure votre détermination. Son score permanent sert aux jets et sa réserve temporaire diminue quand vous dépensez des points. La Quintessence est l’énergie magique disponible. Le Paradoxe mesure la réaction de la réalité à vos effets.\n\nDépenser 1 point de Volonté temporaire peut ajouter une réussite automatique, au plus une fois par tour de cette manière. La Quintessence peut réduire la difficulté magique de −1 par point, jusqu’à −3 et dans la limite de l’Avatar.\n\nUn effet vulgaire réussi donne 1 point de Paradoxe. Sur échec critique, avec R le rang le plus élevé utilisé, le gain vaut R en coïncident, 1 + R en vulgaire sans témoins, 2 + 2R avec témoins.",
     },
     {
+      title: "Regagner la Volonté", page: 331,
+      text: "À la fin d’un scénario qui se termine bien, chaque personnage récupère toute la Volonté dépensée pendant l’aventure ; si l’histoire a mal tourné, le conteur peut limiter ce retour à la moitié. En cours de route : 1 ou 2 points pour un exploit, 1 ou 2 points quand le mage agit selon sa Nature (en jeu, jamais hors jeu), et 1 point après une vraie nuit de repos, une fois par jour.",
+    },
+    {
+      title: "Regagner la Quintessence", page: 332,
+      text: "L’Avatar absorbe la Quintessence quand le mage médite dans un Node. Le Tass (Quintessence matérialisée) et certains Prodiges servent aussi de réserve. Pour absorber davantage que ce que permet l’Avatar, il faut la Sphère de Prime.",
+    },
+    {
+      title: "Contremagie", page: 545,
+      text: "Seul un Éveillé peut contrer un effet magique qui le vise. C’est une action totale : elle remplace votre prochaine action et n’est plus possible si vous avez déjà agi ce tour-ci. Comme pour une esquive, chaque réussite du jet de contremagie retire une réussite au jet d’Arété adverse. Les variantes du groupement et de la difficulté sont détaillées p. 545-547.",
+    },
+    {
+      title: "Contrecoup du Paradoxe", page: 549,
+      text: "Quand un mage accumule beaucoup de Paradoxe d’un coup, généralement 5 points ou plus, le conteur peut demander un jet de contrecoup. Il lance autant de dés que la roue porte de points de Paradoxe, difficulté 6. Chaque réussite libère 1 point, qui disparaît de la roue ; le Paradoxe permanent, lui, reste. La libération se manifeste par un contrecoup dont la forme et la gravité dépendent du conteur : douleur, phénomène étrange, défaut tenace ou pire.",
+    },
+    {
+      title: "Combat pas à pas", page: 399,
+      text: "1. Initiative : chacun lance 1d10 et ajoute Dextérité + Astuce. Le meilleur total joue d’abord, puis on descend. Un tour dure environ trois secondes.\n\n2. Attaque : à mains nues, Dextérité + Bagarre ; avec une arme de contact, Dextérité + Mêlée ; à distance, Dextérité + Armes à feu (ou Armes à énergie). La difficulté et les dégâts dépendent de la manœuvre et de l’arme : voir les tableaux de combat p. 418 et suivantes. Une attaque magique passe par l’Arété, et par un jet de combat s’il faut toucher la cible.\n\n3. Dégâts : lancez le groupement de dégâts de l’arme (au contact, il part de la Force), difficulté 6. Chaque réussite d’attaque au-delà de la première ajoute un dé de dégâts. Chaque réussite de dégâts inflige 1 niveau de santé.",
+    },
+    {
+      title: "Se défendre", page: 411,
+      text: "Esquiver : Dextérité + Athlétisme ; difficulté 5 contre un coup au contact, jusqu’à 9 ou 10 contre une balle tirée à bout portant. Bloquer à mains nues : Dextérité + Bagarre, difficulté 6 à 8 selon ce qui arrive. Parer avec une arme : Dextérité + Mêlée. Chaque réussite défensive retire une réussite à l’attaquant ; il faut en obtenir au moins autant que lui pour éviter complètement le coup. Les réussites retirées réduisent aussi les dés de dégâts bonus.",
+    },
+    {
+      title: "Types de dégâts et absorption", page: 406,
+      text: "Contondants (/) : coups de poing, chutes légères, matraques. Létaux (X) : lames, balles, chutes graves, électricité, poisons. Aggravés (*) : les plus terribles, dont le feu ; ils guérissent très mal.\n\nAvant de cocher les cases, la cible tente d’absorber : Vigueur, difficulté 6, chaque réussite annule 1 niveau, contre les dégâts contondants. Un humain, mage compris, ne peut normalement pas absorber les dégâts létaux ou aggravés, sauf par la magie, une armure ou la règle optionnelle des dégâts cinématiques (p. 412).",
+    },
+    {
+      title: "Santé et malus", page: 406,
+      text: "Sept cases, de la plus légère à la plus grave : Contusion (aucun malus), Blessure légère (−1), Blessure moyenne (−1, déplacement réduit de moitié), Blessure grave (−2, plus de course), Handicap (−2), Infirmité (−5), Invalidité (plus aucune action). Le malus retire des dés aux actions ordinaires, mais pas aux jets d’Arété, d’Avatar ni d’absorption.",
+    },
+    {
+      title: "Guérir naturellement", page: 407,
+      text: "Les temps se cumulent case par case. Dégâts contondants : une heure pour chaque case de Contusion à Blessure grave, trois heures pour Handicap, six heures pour Infirmité, douze heures pour Invalidité. Dégâts létaux et aggravés : un jour (Contusion), trois jours (légère), une semaine (moyenne), un mois (grave), deux mois (Handicap), trois mois (Infirmité), cinq mois (Invalidité). La médecine et la Sphère de Vie raccourcissent ces délais.",
+    },
+    {
       title: "Action, blessures et fin de séance", page: 399,
       text: "En combat, l’initiative est 1d10 + Dextérité + Astuce. Résolvez l’attaque, la défense, les dégâts et l’absorption selon la manœuvre. Notez la gravité des blessures et le malus du niveau atteint.\n\nEn fin de séance, attribuez les XP et notez les conséquences. Distinguez la fin d’une séance de la fin d’un scénario, qui intervient dans la récupération de Volonté.",
+    },
+    {
+      title: "Dépenser l’expérience", page: 336,
+      text: "Coûts en XP pour monter d’un point : attribut, niveau actuel × 4 ; capacité, niveau actuel × 2 ; nouvelle capacité, 3 ; historique, niveau actuel × 3 (avec l’accord du conteur) ; Volonté, niveau actuel × 1 ; Arété, niveau actuel × 8 ; Sphère d’affinité, niveau actuel × 7 ; autre Sphère, niveau actuel × 8 ; nouvelle Sphère, 10. Une Sphère ne peut jamais dépasser l’Arété. La fiche calcule ces coûts et les déduit en mode campagne.",
     },
   ],
 };
