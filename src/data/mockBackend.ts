@@ -63,6 +63,16 @@ export function createMockBackend(): Backend & { resetDemo(): void } {
     collectionListeners.get(parent)?.forEach((cb) => cb(collectionDocs(parent)));
   };
 
+  // un autre onglet de la démo a écrit : on reprend ses données et on prévient les abonnés concernés
+  if (typeof window !== "undefined")
+    window.addEventListener("storage", (e) => {
+      if (e.key !== DB_KEY || !e.newValue) return;
+      const next = JSON.parse(e.newValue) as Docs;
+      const changed = new Set([...Object.keys(docs), ...Object.keys(next)].filter((k) => JSON.stringify(docs[k]) !== JSON.stringify(next[k])));
+      docs = next;
+      changed.forEach(notify);
+    });
+
   const setUser = (user: SessionUser | null) => {
     currentUser = user;
     writeStorage(SESSION_KEY, user ? JSON.stringify(user) : null, () => sessionStorage);

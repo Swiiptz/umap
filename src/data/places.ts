@@ -293,6 +293,7 @@ export const paths = {
   fog: (key: string) => `realms/${key}/info/fog`,
   customMaps: "shared/maps",
   mapAccess: "shared/mapAccess",
+  spotlight: "shared/spotlight",
   pions: "pions",
   pion: (id: string) => `pions/${id}`,
 };
@@ -311,6 +312,18 @@ export interface Pion {
   /** PNJ caché aux joueurs. */
   hidden?: boolean;
   updatedAt?: number;
+}
+
+/** « Montrer à la table » : le MJ amène les joueurs connectés sur une carte, centrée sur un point. */
+export interface Spotlight {
+  map: string;
+  x: number;
+  y: number;
+  /** Agrandissement par rapport à la carte entière. */
+  zoom: number;
+  /** Élément à ouvrir à l'arrivée (clé d'élément ou de pion). */
+  item?: string;
+  at: number;
 }
 
 /** Couleur stable d'un personnage, tirée de son identifiant. */

@@ -33,6 +33,7 @@ import {
   type Pin,
   type PinIcon,
   type Pion,
+  type Spotlight,
   type PlaceMap,
   type PlaceNotes,
   type Stroke,
@@ -318,6 +319,26 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     });
     setSelected(target.key);
   }, [location.state, sharedPins, visible, W, H]);
+
+  // le MJ montre un lieu à la table : la vue se centre dessus, avec un signal qui s'éteint
+  const lastFocus = useRef(0);
+  const [beacon, setBeacon] = useState<{ x: number; y: number; at: number } | null>(null);
+  useEffect(() => {
+    const f = (location.state as { focus?: Spotlight } | null)?.focus;
+    const el = viewport.current;
+    if (!f || f.map !== map.key || f.at <= lastFocus.current || !el || sharedPins === undefined) return;
+    lastFocus.current = f.at;
+    touched.current = true;
+    const s = fit.current * f.zoom;
+    setView({ s, x: el.clientWidth / 2 - f.x * W * s, y: el.clientHeight / 2 - f.y * H * s });
+    if (f.item && (visible.some((i) => i.key === f.item) || f.item.startsWith("pion:"))) setSelected(f.item);
+    setBeacon({ x: f.x, y: f.y, at: f.at });
+  }, [location.state, sharedPins, visible, W, H, map.key]);
+  useEffect(() => {
+    if (!beacon) return;
+    const t = setTimeout(() => setBeacon(null), 3200);
+    return () => clearTimeout(t);
+  }, [beacon]);
 
   const zoomAt = useCallback((factor: number, cx: number, cy: number) => {
     touched.current = true;
@@ -741,6 +762,20 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       return { s, x: el.clientWidth / 2 - p.data.x * W * s, y: el.clientHeight / 2 - p.data.y * H * s };
     });
   };
+  /** MJ : amène les joueurs connectés ici, sur ce point. */
+  const showToTable = (at: { x: number; y: number }, zoom: number, item?: string) => {
+    const spot: Spotlight = { map: map.key, x: at.x, y: at.y, zoom: Math.max(1, Math.round(zoom * 100) / 100), at: Date.now() };
+    if (item) spot.item = item;
+    fail(backend.setDoc(paths.spotlight, spot), "La table n'a pas pu être prévenue.");
+  };
+  /** MJ : montre à la table ce que montre son écran. */
+  const showView = () => {
+    const el = viewport.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    showToTable(clampRel(toImage(r.left + r.width / 2, r.top + r.height / 2)), view.s / fit.current);
+  };
+
   const pionHandlers = (id: string, data: Pion) => {
     const key = `pion:${id}`;
     return {
@@ -1159,6 +1194,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
               );
             })}
 
+            {beacon && <span key={beacon.at} className="pm-beacon" style={{ left: beacon.x * W, top: beacon.y * H, ["--inv" as string]: 1 / view.s }} aria-hidden="true" />}
+
             {here.map(({ id, data }) => {
               const key = `pion:${id}`;
               const at = drag?.key === key ? drag : data;
@@ -1228,6 +1265,11 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                 <MapGlyph name="recentrer" />
               </button>
             </div>
+            {isMj && (
+              <div className="pm-rail-group">
+                <ShowViewButton onShow={showView} />
+              </div>
+            )}
           </nav>
 
           {mode === "surligner" && (
@@ -1428,6 +1470,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             onBack={() => setSelected(null)}
             onPatch={(patch) => updatePion(selectedPion.id, selectedPion.data, patch)}
             onRemove={() => removePion(selectedPion.id)}
+            onShow={isMj ? () => showToTable(selectedPion.data, 2.5, `pion:${selectedPion.id}`) : undefined}
           />
         ) : selectedItem ? (
           <ItemDetail
@@ -1443,6 +1486,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             onEdit={() => setEditing({ item: selectedItem, pin: selectedItem.data })}
             onPatch={(patch) => updateItem(selectedItem, patch)}
             onDelete={() => deleteItem(selectedItem)}
+            onShow={isMj && selectedItem.scope === "shared" ? () => showToTable(selectedItem.data, 2.5, selectedItem.key) : undefined}
             onDeleteWithReturn={isMj && selectedItem.data.link?.map && selectedItem.scope === "shared" ? () => deleteWithReturn(selectedItem) : undefined}
             onCreateInside={
               isMj && selectedItem.data.kind === "model" && !selectedItem.data.link && selectedItem.scope === "shared"
@@ -1780,6 +1824,50 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   );
 }
 
+/** Confirme un envoi le temps d'un regard, puis revient à son état de repos. */
+function useSent(): [boolean, () => void] {
+  const [sent, setSent] = useState(false);
+  useEffect(() => {
+    if (!sent) return;
+    const t = setTimeout(() => setSent(false), 2000);
+    return () => clearTimeout(t);
+  }, [sent]);
+  return [sent, () => setSent(true)];
+}
+function ShowToTable({ onShow }: { onShow(): void }) {
+  const [sent, markSent] = useSent();
+  return (
+    <button
+      type="button"
+      className="btn"
+      onClick={() => {
+        onShow();
+        markSent();
+      }}
+    >
+      {sent ? "Montré à la table" : "Montrer à la table"}
+    </button>
+  );
+}
+function ShowViewButton({ onShow }: { onShow(): void }) {
+  const [sent, markSent] = useSent();
+  const tip = sent ? "Montré à la table" : "Montrer cette vue à la table";
+  return (
+    <button
+      type="button"
+      className={`pm-tool is-mj${sent ? " is-sent" : ""}`}
+      aria-label={tip}
+      data-tip={tip}
+      onClick={() => {
+        onShow();
+        markSent();
+      }}
+    >
+      <MapGlyph name="montrer" />
+    </button>
+  );
+}
+
 /** Fiche d'un pion dans le carnet : nom et couleur (PNJ), visibilité, retrait. */
 function PionDetail({
   pion,
@@ -1789,7 +1877,9 @@ function PionDetail({
   onBack,
   onPatch,
   onRemove,
+  onShow,
 }: {
+  onShow?: () => void;
   pion: Pion;
   isMj: boolean;
   mine: boolean;
@@ -1838,6 +1928,7 @@ function PionDetail({
       )}
       {canEdit && (
         <div className="pm-detail-actions">
+          {onShow && <ShowToTable onShow={onShow} />}
           <button type="button" className="btn" onClick={onRemove}>
             {mine ? "Retirer mon pion" : "Retirer de la carte"}
           </button>
@@ -1860,8 +1951,11 @@ function ItemDetail({
   onDelete,
   onCreateInside,
   onDeleteWithReturn,
+  onShow,
   canEdit,
 }: {
+  /** MJ : montrer cet élément à la table. */
+  onShow?: () => void;
   /** Passage : le supprimer avec son retour sur l'autre carte. */
   onDeleteWithReturn?: () => void;
   item: Item;
@@ -1973,6 +2067,7 @@ function ItemDetail({
       )}
       {canEdit && (
         <div className="pm-detail-actions">
+          {onShow && <ShowToTable onShow={onShow} />}
           <button type="button" className="btn" onClick={onEdit}>
             Modifier
           </button>

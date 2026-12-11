@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useSession, type Role } from "../auth/SessionProvider";
 import { useBackend } from "../data/BackendProvider";
+import { TableSpotlight } from "./TableSpotlight";
 import { AtlasSeal, Rune, RUNES, type RuneName, type SphereId } from "../ui/runes";
 import "./shell.css";
 
@@ -80,6 +81,7 @@ export function AppShell() {
         </div>
       </header>
       <Frieze />
+      <TableSpotlight />
       <main className="shell-main">
         <Outlet />
       </main>
