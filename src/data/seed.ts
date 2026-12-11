@@ -95,7 +95,7 @@ export function createDemoDatabase(): Record<string, unknown> {
       icon: "mort",
       color: "#a878d6",
       tags: ["séance 1", "brouillard"],
-      notes: "Point de démo : là où la cabale s'est rencontrée.",
+      notes: "Point de démo : là où les personnages de la chronique se sont rencontrés.",
       createdBy: "mj@demo.local",
     },
     "realms/edinburgh/pins/demo-taverne": {

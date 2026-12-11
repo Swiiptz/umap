@@ -91,6 +91,10 @@ const LAYERS: { id: Layer; label: string }[] = [
   { id: "prives", label: "Mes points privés" },
 ];
 const FOG_WIDTHS = [40, 90, 160];
+/** Points et pions vivent dans la carte, comme les modèles 3D : leur marque (28 px) couvre environ 24 pixels d'image… */
+const PIN_WORLD = 24 / 28;
+/** …sans descendre sous 14 pixels d'écran, pour rester cliquables en vue d'ensemble. */
+const PIN_MIN_SCREEN = 14 / 28;
 const WIDTH_LABEL = ["Fin", "Moyen", "Épais"];
 const toggleIn = <T,>(set: Set<T>, v: T) => (set.has(v) ? new Set([...set].filter((x) => x !== v)) : new Set([...set, v]));
 
@@ -277,6 +281,9 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   // ---------------------------------------------------------------- vue : déplacer et zoomer
   const viewport = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ x: 0, y: 0, s: 1 });
+  // échelle propre des points et des pions dans la carte, et celle qui garde leurs noms lisibles à taille fixe
+  const pinK = Math.max(PIN_WORLD, PIN_MIN_SCREEN / view.s);
+  const nameK = 1 / (pinK * view.s);
   const [box, setBox] = useState({ w: 1, h: 1 });
   const fit = useRef(1);
   const touched = useRef(false);
@@ -1193,7 +1200,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                     left: at.x * W,
                     top: at.y * H,
                     ["--pin" as string]: data.color ?? PIN_COLORS[0],
-                    ["--inv" as string]: 1 / view.s,
+                    ["--inv" as string]: pinK,
+                    ["--name-k" as string]: nameK,
                   }}
                   aria-label={data.name}
                   title={data.name}
@@ -1222,7 +1230,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                     left: at.x * W,
                     top: at.y * H,
                     ["--pin" as string]: data.color,
-                    ["--inv" as string]: 1 / view.s,
+                    ["--inv" as string]: pinK,
+                    ["--name-k" as string]: nameK,
                   }}
                   aria-label={`Pion · ${data.name}`}
                   title={data.name}
@@ -1765,9 +1774,22 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
           onSave={(pin, priv, arrival) => {
             const extra: Change[] = [];
             if (arrival && pin.link?.map) extra.push(returnPassage(pin, pin.link.map, arrival));
-            const key = savePin(editing.item, pin, priv, extra);
+            const item = editing.item;
+            const oldDest = item?.scope === "shared" ? item.data.link?.map : undefined;
             setEditing(null);
-            setSelected(key);
+            if (!item || !oldDest || oldDest === pin.link?.map) {
+              setSelected(savePin(item, pin, priv, extra));
+              return;
+            }
+            // la destination change : le passage retour créé pour l'ancienne n'a plus lieu d'être (même étape d'annulation)
+            setSelected(item.key);
+            fail(
+              backend.listCollection<Pin>(paths.pins(oldDest)).then((docs) => {
+                const orphans = docs.filter((d) => d.data.link?.map === map.key && d.data.name === map.name);
+                savePin(item, pin, priv, [...extra, ...orphans.map((d) => ({ path: paths.pin(oldDest, d.id), next: null, prev: d.data }))]);
+              }),
+              "Le passage n'a pas pu être enregistré.",
+            );
           }}
         />
       )}
@@ -1919,7 +1941,7 @@ function PionDetail({
         </span>
         <h2>{pion.name}</h2>
       </header>
-      <p className="pm-pion-kind">{pion.npc ? "Personnage non joueur" : mine ? "Ton personnage" : "Personnage de la cabale"}</p>
+      <p className="pm-pion-kind">{pion.npc ? "Personnage non joueur" : mine ? "Ton personnage" : "Personnage de la chronique"}</p>
       {pion.hidden && (
         <p className="pm-hidden-note">
           <MapGlyph name="masque" size={16} />

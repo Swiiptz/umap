@@ -117,7 +117,7 @@
 .pm-fog-mist { opacity: 0.35; }
 .pm-fog.is-mj > g { opacity: 0.86; }
 
-/* ---------- points : taille constante quel que soit le zoom (contre-échelle --inv) */
+/* ---------- points : à l'échelle de la carte (--inv = échelle propre, plancher à l'écran) */
 .pm-item { touch-action: none; }
 .pm-pin {
   position: absolute;
@@ -956,3 +956,7 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
+
+/* noms des points et des pions : taille fixe à l'écran, alors que la marque suit la carte */
+.pm-pin > .pm-pin-name { transform: scale(var(--name-k, 1)); transform-origin: 50% 100%; }
+.pm-pion > .pm-pin-name { transform: scale(var(--name-k, 1)); transform-origin: 50% 0; }

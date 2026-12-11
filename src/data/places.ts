@@ -23,7 +23,7 @@ export const PLACE_MAPS: PlaceMap[] = [
     key: "edinburgh",
     realm: "earth",
     name: "Édimbourg",
-    subtitle: "Ville de départ de la cabale",
+    subtitle: "Ville de départ de la chronique",
     image: "maps/edinburgh.png",
     width: 1448,
     height: 1086,

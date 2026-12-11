@@ -13,7 +13,7 @@ import "../place-map.css";
 export function RealmMaps({ realm }: { realm: Realm }) {
   const backend = useBackend();
   const { role } = useSession();
-  const { maps, custom } = useMaps();
+  const { maps, custom, access } = useMaps();
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
   const isMj = role === "mj";
@@ -65,7 +65,11 @@ export function RealmMaps({ realm }: { realm: Realm }) {
           onSave={(m) => {
             setAdding(false);
             setError("");
-            backend.setDoc(paths.customMaps, { list: [...(custom?.list ?? []), m] }).catch(() => setError("La carte n'a pas pu être ajoutée."));
+            // comme depuis une carte : fermée aux joueurs tant que le MJ ne l'ouvre pas (d'abord fermée, puis ajoutée)
+            backend
+              .setDoc(paths.mapAccess, { ...(access ?? {}), open: { ...(access?.open ?? {}), [m.key]: [] } })
+              .then(() => backend.setDoc(paths.customMaps, { list: [...(custom?.list ?? []), m] }))
+              .catch(() => setError("La carte n'a pas pu être ajoutée."));
           }}
         />
       )}
