@@ -7,13 +7,13 @@ function normalise(text: string) {
 
 const slugFor = (name: string) => normalise(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const categories = [
-  ["Système et création", "Système de jeu", "Règle de création", "Création et progression", "Progression"],
-  ["Magie et focus", "Règle de magie", "Sphère", "Pratique magique", "Avantage", "Réserve"],
-  ["Attributs et capacités", "Attribut", "Talent", "Compétence", "Connaissance", "Capacité maison"],
-  ["Historiques et équipement", "Historique", "Équipement"],
-  ["Santé", "État"],
-  ["Identité et factions", "Identité", "Essence", "Archétype", "Affiliation", "Tradition", "Convention", "Disparates"],
-];
+  { title: "Système et création", label: "Jouer et créer un mage", rune: "sceau", kinds: ["Système de jeu", "Règle de création", "Création et progression", "Progression"] },
+  { title: "Magie et focus", label: "Magie et Sphères", rune: "prime", kinds: ["Règle de magie", "Sphère", "Pratique magique", "Avantage", "Réserve"] },
+  { title: "Attributs et capacités", label: "Attributs et capacités", rune: "psyche", kinds: ["Attribut", "Talent", "Compétence", "Connaissance", "Capacité maison"] },
+  { title: "Santé", label: "Combat et santé", rune: "vie", kinds: ["État"] },
+  { title: "Historiques et équipement", label: "Historiques et équipement", rune: "matiere", kinds: ["Historique", "Équipement"] },
+  { title: "Identité et factions", label: "Identité et factions", rune: "correspondance", kinds: ["Identité", "Essence", "Archétype", "Affiliation", "Tradition", "Convention", "Disparates"] },
+] as const;
 const entries = Object.entries(RULES).map(([name, entry]) => ({ name, slug: slugFor(name), entry }));
 const bySlug = new Map(entries.map(article => [article.slug, article]));
 const firstName = new Map([...entries].reverse().map(({ name, entry }) => [entry, name]));
@@ -35,9 +35,10 @@ export function rulePath(name: string) {
   return "/regles/" + slugFor(Object.hasOwn(RULES, canonical) ? canonical : firstName.get(entry)!);
 }
 
-export const wikiSections = categories.map(([title, ...kinds]) => ({
-  title,
-  articles: entries.filter(({ name, entry }) => kinds.includes(entry.kind) && firstName.get(entry) === name)
+export const wikiSections = categories.map(({ title, label, rune, kinds }) => ({
+  title, label, rune,
+  articles: entries.filter(({ name, entry }) => firstName.get(entry) === name &&
+    (name === "Combat" ? title === "Santé" : kinds.some(kind => kind === entry.kind)))
     .sort((a, b) => a.name.localeCompare(b.name, "fr")),
 }));
 
@@ -45,5 +46,5 @@ export function searchRules(query: string) {
   const words = searchText(query).trim().split(/\s+/).filter(Boolean);
   if (!words.length) return wikiSections;
   const matches = new Set(searchIndex.filter(({ text }) => words.every(word => text.includes(word))).map(({ entry }) => entry));
-  return wikiSections.map(({ title, articles }) => ({ title, articles: articles.filter(({ entry }) => matches.has(entry)) }));
+  return wikiSections.map(section => ({ ...section, articles: section.articles.filter(({ entry }) => matches.has(entry)) }));
 }

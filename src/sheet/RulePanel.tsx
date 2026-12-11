@@ -4,6 +4,7 @@ import { SPHERES } from "../rules/m20";
 import { MAGIC_DIFFICULTY, MAGIC_SUCCESSES, botchParadox, ruleFor } from "../rules/wiki";
 import { emphasisLabels, ruleTextParts, sectionEmphasis } from "../rules/wikiPresentation";
 import { rulePath } from "../rules/wikiIndex";
+import { WikiArrow } from "../ui/WikiArrow";
 
 export interface RuleTarget {
   name: string;
@@ -89,13 +90,13 @@ function QuickRule({ target, onClose }: { target: RuleTarget; onClose(): void })
           <p>M20 évoque aussi le rang 10. Le supplément ne lui attribue aucun pouvoir par Sphère.</p>
         </details>}
         {example && <p className="rule-quick-example"><strong>En jeu</strong> {example}</p>}
-        <Link className="btn rule-quick-link" to={to} state={{ from: pathname, target }}>Voir tous les détails dans le wiki →</Link>
+        <Link className="btn rule-quick-link" to={to} state={{ from: pathname, target }}>Voir tous les détails dans le wiki<WikiArrow /></Link>
       </div>
     </dialog>
   );
 }
 
-export function RuleArticleContent({ target, contents }: { target: RuleTarget; contents?: ReactNode }) {
+export function RuleArticleContent({ target }: { target: RuleTarget }) {
   const entry = ruleFor(target.name);
   if (!entry) return null;
   const original = entry.original;
@@ -104,6 +105,7 @@ export function RuleArticleContent({ target, contents }: { target: RuleTarget; c
     <div className="rule-panel-inner">
       {target.value !== undefined && (
         <p className="rule-panel-value">
+          <span>Score sur la fiche</span>
           <strong className="num">{target.value}</strong>
           {target.max !== undefined && <span className="num"> / {target.max}</span>}
           {target.nextCost != null && (
@@ -114,7 +116,6 @@ export function RuleArticleContent({ target, contents }: { target: RuleTarget; c
         </p>
       )}
       {entry.sourceNote && <p className="rule-source">{entry.sourceNote}</p>}
-      {contents}
       {original && <section className="wiki-original" aria-label="Extraits du livre">
         <h2 id="wiki-original" tabIndex={-1}>Texte original · Mage 20e</h2>
         {original.paragraphs.map(text => <blockquote key={text}><RuleText text={text} /></blockquote>)}
@@ -151,7 +152,7 @@ export function RuleArticleContent({ target, contents }: { target: RuleTarget; c
           <section className="rule-detail" data-emphasis={emphasis} key={section.title}>
             {emphasis && <p className="rule-detail-label">{emphasisLabels[emphasis]}</p>}
             <h2 id={`rule-section-${index}`} tabIndex={-1}>{section.title}</h2>
-            <p><RuleText text={section.text} /></p>
+            {section.text.split("\n\n").map(paragraph => <p key={paragraph}><RuleText text={paragraph} /></p>)}
 
           </section>
         );

@@ -3,14 +3,14 @@ import { ATTRIBUTES, ABILITY_GROUPS } from "./m20";
 /** Familles de repères du wiki. Les titres non répertoriés restent des explications. */
 const sectionTitles = {
   roll: [
-    "Jet ordinaire", "Jet de magie", "Utiliser le score", "Score et réserve de dés", "Volonté permanente et magie",
+    "Jet ordinaire", "Jet de magie", "Quel jet faire avec une fiche déjà prête ?", "Utiliser le score", "Score et réserve de dés", "Volonté permanente et magie",
     "Résister à Psyché", "Condition du déchiffrement", "Initiative", "Attaque et défense",
     "Technique de base", "Résoudre la décharge", "Absorber et dépasser la piste",
     "Absorption et blessures", "Constituer le groupement de d10",
     "Difficulté et nombre de réussites : deux notions distinctes", "Compter les réussites et les 1",
     "Lancer l’Arété, sans ajouter les points de Sphère", "Actions simples, opposées, étendues et multiples",
   ],
-  example: ["Exemple de jeu — combinaison proposée", "Exemple de lecture des dés"],
+  example: ["Exemple de jeu · sentir une présence vivante", "Exemple de jeu — combinaison proposée", "Exemple de lecture des dés"],
   limit: [
     "Avec zéro point", "Possibilités, combinaisons et limites", "Exceptions aux malus", "Zone choisie",
     "Échapper au désastre", "Contrecoup et dissipation", "Points permanents", "Limite de jets",

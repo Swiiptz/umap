@@ -84,15 +84,15 @@ export const CAMPAIGN_BRIEF: RuleEntry = {
   sections: [
     {
       title: "Lire les points sur la fiche", page: 385,
-      text: "Un trait est une caractéristique de votre mage. Son score est le nombre de points remplis sur sa ligne. Un attribut mesure une faculté générale, comme la Dextérité. Une capacité représente ce que vous savez faire, comme conduire ou vous cacher. Pour une capacité, 0 signifie sans entraînement, 1 débutant, 2 entraîné, 3 compétent, 4 expert et 5 maître. Avec 4 ou 5, une spécialité qui s’applique à votre action permet de compter les 10 comme deux réussites. Un historique décrit un avantage concret comme un allié ou des ressources. Son article précise ce que chaque point vous apporte.",
+      text: "Un trait est une caractéristique de votre mage. Son score est le nombre de points remplis sur sa ligne. Un attribut mesure une faculté générale, comme la Dextérité. Une capacité représente ce que vous savez faire, comme conduire ou vous cacher.\n\nPour une capacité, 0 signifie sans entraînement, 1 débutant, 2 entraîné, 3 compétent, 4 expert et 5 maître. Avec 4 ou 5, une spécialité qui s’applique à votre action permet de compter les 10 comme deux réussites.\n\nUn historique décrit un avantage concret comme un allié ou des ressources. Son article précise ce que chaque point vous apporte.",
     },
     {
       title: "Quel jet faire avec une fiche déjà prête ?", page: 385,
-      text: "Pour escalader un mur ou chercher une piste, utilisez les traits ordinaires indiqués par le conteur. Un d10 est un dé à dix faces. Le groupement est la poignée de dés à lancer. La difficulté est le chiffre à atteindre sur chaque dé. Les réussites sont comptées après le lancer. Avec zéro point dans un Talent, lancez généralement l’attribut seul. Pour une Compétence inconnue, ajoutez 1 à la difficulté. Une Connaissance requise demande normalement au moins un point.",
+      text: "Pour escalader un mur ou chercher une piste, utilisez les traits ordinaires indiqués par le conteur. Un d10 est un dé à dix faces. Le groupement est la poignée de dés à lancer.\n\nLa difficulté est le chiffre à atteindre sur chaque dé. Les réussites sont comptées après le lancer.\n\nAvec zéro point dans un Talent, lancez généralement l’attribut seul. Pour une Compétence inconnue, ajoutez 1 à la difficulté. Une Connaissance requise demande normalement au moins un point.",
     },
     {
       title: "Lire les scores de magie", page: 68,
-      text: "Les Sphères indiquent sur quoi vous pouvez agir. Correspondance gouverne les distances et les liens, Entropie les probabilités et le déclin, Esprit les esprits et leurs mondes, Forces les énergies, Matière les substances inertes, Prime l’énergie magique, Psyché les pensées et les émotions, Temps le cours du temps, Vie les organismes vivants. Les rangs ordinaires vont de 1 (percevoir) à 5 (maîtriser). Les rangs 6 à 10 relèvent de l’option des archimages. L’Arété mesure votre compréhension de la magie et fournit les dés. Le focus est votre façon de pratiquer : le paradigme est ce que vous croyez, la pratique est votre méthode et les instruments sont ce que vous employez.",
+      text: "Les Sphères indiquent sur quoi vous pouvez agir. Correspondance gouverne les distances et les liens, Entropie les probabilités et le déclin, Esprit les esprits et leurs mondes, Forces les énergies, Matière les substances inertes, Prime l’énergie magique, Psyché les pensées et les émotions, Temps le cours du temps, Vie les organismes vivants.\n\nLes rangs ordinaires vont de 1 (percevoir) à 5 (maîtriser). Les rangs 6 à 10 relèvent de l’option des archimages.\n\nL’Arété mesure votre compréhension de la magie et fournit les dés. Le focus est votre façon de pratiquer : le paradigme est ce que vous croyez, la pratique est votre méthode et les instruments sont ce que vous employez.",
     },
     {
       title: "Avant la première séance", page: 340,
@@ -104,27 +104,27 @@ export const CAMPAIGN_BRIEF: RuleEntry = {
     },
     {
       title: "Jet ordinaire", page: 385,
-      text: "Le joueur décrit ce qu’il fait. Le conteur choisit généralement Attribut + Capacité et fixe la difficulté, 6 par défaut. Lancez un d10 par point. Chaque dé qui atteint la difficulté donne une réussite. Chaque 1 annule une réussite. Une action simple demande normalement une réussite nette. Si le total tombe à zéro, c’est un échec simple, sauf si aucun dé n’avait atteint la difficulté et qu’au moins un 1 est sorti. Dans ce cas, c’est un échec critique.",
+      text: "Le joueur décrit ce qu’il fait. Le conteur choisit généralement Attribut + Capacité et fixe la difficulté, 6 par défaut. Lancez un d10 par point.\n\nChaque dé qui atteint la difficulté donne une réussite. Chaque 1 annule une réussite. Une action simple demande normalement une réussite nette.\n\nSi le total tombe à zéro, c’est un échec simple, sauf si aucun dé n’avait atteint la difficulté et qu’au moins un 1 est sorti. Dans ce cas, c’est un échec critique.",
     },
     {
       title: "Exemple de lecture des dés", page: 393,
-      text: "Dextérité 3 et Furtivité 2 donnent 5d10. À difficulté 6, [8, 6, 4, 2, 1] donne deux réussites brutes et une annulation, soit une réussite. En opposition, les réussites de l’adversaire réduisent les vôtres. Pour une action étendue, cumulez les réussites jusqu’au seuil fixé par le conteur.",
+      text: "Dextérité 3 et Furtivité 2 donnent 5d10. À difficulté 6, [8, 6, 4, 2, 1] donne deux réussites brutes et une annulation, soit une réussite.\n\nEn opposition, les réussites de l’adversaire réduisent les vôtres. Pour une action étendue, cumulez les réussites jusqu’au seuil fixé par le conteur.",
     },
     {
       title: "Jet de magie", page: 501,
-      text: "Décrivez l’effet et les instruments employés. Identifiez les Sphères et leurs rangs nécessaires, puis lancez l’Arété, limitée par la Volonté permanente si celle-ci est plus basse. Prenez le rang de Sphère le plus élevé utilisé et ajoutez +3 en coïncident, +4 en vulgaire sans témoin dormeur ou +5 en vulgaire avec témoins dormeurs. Demandez au conteur les réussites nécessaires et appliquez les règles propres à l’effet, comme le Goulet pour certains jets d’Esprit.",
+      text: "Décrivez l’effet et les instruments employés. Identifiez les Sphères et leurs rangs nécessaires, puis lancez l’Arété, limitée par la Volonté permanente si celle-ci est plus basse.\n\nPrenez le rang de Sphère le plus élevé utilisé et ajoutez +3 en coïncident, +4 en vulgaire sans témoin dormeur ou +5 en vulgaire avec témoins dormeurs.\n\nDemandez au conteur les réussites nécessaires et appliquez les règles propres à l’effet, comme le Goulet pour certains jets d’Esprit.",
     },
     {
       title: "Exemple de jeu · sentir une présence vivante", page: 523,
-      text: "Une porte est fermée. Vous voulez savoir si quelqu’un est vivant juste derrière. Votre mage a Vie 1, Arété 3 et Volonté permanente 5. Vous décrivez comment il écoute les battements du vivant avec son instrument. Le conteur juge l’effet coïncident, c’est-à-dire plausible dans ces circonstances, et demande une réussite. Vie 1 autorise cette perception. Arété 3 donne trois dés. La difficulté vaut 1 + 3, soit 4. Avec 8, 5 et 1, deux dés atteignent 4 et le 1 annule une réussite. Il en reste une : le conteur vous révèle la présence vivante. Un effet visiblement impossible est vulgaire. Un témoin dormeur est une personne non éveillée qui assiste à la magie.",
+      text: "Une porte est fermée. Vous voulez savoir si quelqu’un est vivant juste derrière. Votre mage a Vie 1, Arété 3 et Volonté permanente 5. Vous décrivez comment il écoute les battements du vivant avec son instrument. Le conteur juge l’effet coïncident, c’est-à-dire plausible dans ces circonstances, et demande une réussite.\n\nVie 1 autorise cette perception. Arété 3 donne trois dés. La difficulté vaut 1 + 3, soit 4. Avec 8, 5 et 1, deux dés atteignent 4 et le 1 annule une réussite. Il en reste une : le conteur vous révèle la présence vivante.\n\nUn effet visiblement impossible est vulgaire. Un témoin dormeur est une personne non éveillée qui assiste à la magie.",
     },
     {
       title: "Volonté, Quintessence et Paradoxe", page: 330,
-      text: "La Volonté mesure votre détermination. Son score permanent sert aux jets et sa réserve temporaire diminue quand vous dépensez des points. La Quintessence est l’énergie magique disponible. Le Paradoxe mesure la réaction de la réalité à vos effets. Dépenser 1 point de Volonté temporaire peut ajouter une réussite automatique, au plus une fois par tour de cette manière. La Quintessence peut réduire la difficulté magique de −1 par point, jusqu’à −3 et dans la limite de l’Avatar. Un effet vulgaire réussi donne 1 point de Paradoxe. Sur échec critique, avec R le rang le plus élevé utilisé, le gain vaut R en coïncident, 1 + R en vulgaire sans témoins, 2 + 2R avec témoins.",
+      text: "La Volonté mesure votre détermination. Son score permanent sert aux jets et sa réserve temporaire diminue quand vous dépensez des points. La Quintessence est l’énergie magique disponible. Le Paradoxe mesure la réaction de la réalité à vos effets.\n\nDépenser 1 point de Volonté temporaire peut ajouter une réussite automatique, au plus une fois par tour de cette manière. La Quintessence peut réduire la difficulté magique de −1 par point, jusqu’à −3 et dans la limite de l’Avatar.\n\nUn effet vulgaire réussi donne 1 point de Paradoxe. Sur échec critique, avec R le rang le plus élevé utilisé, le gain vaut R en coïncident, 1 + R en vulgaire sans témoins, 2 + 2R avec témoins.",
     },
     {
       title: "Action, blessures et fin de séance", page: 399,
-      text: "En combat, l’initiative est 1d10 + Dextérité + Astuce. Résolvez l’attaque, la défense, les dégâts et l’absorption selon la manœuvre. Notez la gravité des blessures et le malus du niveau atteint. En fin de séance, attribuez les XP et notez les conséquences. Distinguez la fin d’une séance de la fin d’un scénario, qui intervient dans la récupération de Volonté.",
+      text: "En combat, l’initiative est 1d10 + Dextérité + Astuce. Résolvez l’attaque, la défense, les dégâts et l’absorption selon la manœuvre. Notez la gravité des blessures et le malus du niveau atteint.\n\nEn fin de séance, attribuez les XP et notez les conséquences. Distinguez la fin d’une séance de la fin d’un scénario, qui intervient dans la récupération de Volonté.",
     },
   ],
 };
