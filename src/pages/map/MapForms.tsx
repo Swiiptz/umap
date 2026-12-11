@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { COLOR_NAME, HIGHLIGHT_COLORS, PIN_COLORS, PIN_ICONS, PIN_ICON_LABEL, pinIcon, slugify, type Pin, type PinLink, type PlaceMap } from "../../data/places";
 import { PinGlyph } from "../../ui/PinGlyph";
 
@@ -94,6 +94,44 @@ export interface LinkTarget {
   label: string;
   /** Rubrique de la liste (« Cartes · Terre », « Royaumes de l'Atlas »). */
   group: string;
+  /** Image de la carte, pour y choisir le point d'arrivée. */
+  image?: string;
+}
+
+/** Miniature de la carte d'arrivée : un clic (ou les flèches) place le point où l'on arrive. */
+function ArrivalPicker({ image, name, value, onChange }: { image: string; name: string; value: { x: number; y: number }; onChange(p: { x: number; y: number }): void }) {
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  const pick = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    onChange({ x: clamp((e.clientX - r.left) / r.width), y: clamp((e.clientY - r.top) / r.height) });
+  };
+  const nudge = (e: ReactKeyboardEvent) => {
+    const d = e.shiftKey ? 0.1 : 0.02;
+    const move: Record<string, [number, number]> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] };
+    const m = move[e.key];
+    if (!m) return;
+    e.preventDefault();
+    onChange({ x: clamp(value.x + m[0]), y: clamp(value.y + m[1]) });
+  };
+  return (
+    <div className="field">
+      <span className="field-label" id="pm-arrival-label">
+        Arrivée sur {name}
+      </span>
+      <div
+        className="pm-arrival"
+        role="slider"
+        tabIndex={0}
+        aria-labelledby="pm-arrival-label"
+        aria-valuetext={`${Math.round(value.x * 100)} % depuis la gauche, ${Math.round(value.y * 100)} % depuis le haut`}
+        onPointerDown={pick}
+        onKeyDown={nudge}
+      >
+        <img src={image} alt="" draggable={false} />
+        <span className="pm-arrival-mark" style={{ left: `${value.x * 100}%`, top: `${value.y * 100}%` }} aria-hidden="true" />
+      </div>
+    </div>
+  );
 }
 
 /** Point ou texte posé sur la carte. `scope` : partagé avec la table, ou visible de moi seul. */
@@ -114,13 +152,15 @@ export function PinForm({
   isMj: boolean;
   isPrivate: boolean;
   links: LinkTarget[];
-  onSave(pin: Pin, isPrivate: boolean, makeReturn: boolean): void;
+  /** `arrival` : où poser le passage retour sur la carte d'arrivée, ou null pour ne pas en créer. */
+  onSave(pin: Pin, isPrivate: boolean, arrival: { x: number; y: number } | null): void;
   onCancel(): void;
   onDelete?: () => void;
 }) {
   const label = initial.kind === "label";
   const model = initial.kind === "model";
   const [back, setBack] = useState(true);
+  const [arrival, setArrival] = useState({ x: 0.5, y: 0.5 });
   const [pin, setPin] = useState<Pin>({ ...initial, icon: label ? undefined : pinIcon(initial.icon) });
   const [tags, setTags] = useState((initial.tags ?? []).join(", "));
   const [priv, setPriv] = useState(isPrivate);
@@ -129,6 +169,7 @@ export function PinForm({
     const [kind, id] = v.split(":");
     const next: PinLink | undefined = kind === "map" ? { map: id } : kind === "realm" ? { realm: id } : undefined;
     setPin({ ...pin, link: next });
+    setArrival({ x: 0.5, y: 0.5 });
   };
   const title = label ? (isNew ? "Nouveau texte" : "Modifier le texte") : model ? "Modifier le lieu" : isNew ? "Nouveau point" : "Modifier le point";
   // un passage retour n'a de sens que vers une nouvelle carte, et pour un élément partagé
@@ -139,7 +180,7 @@ export function PinForm({
     if (!clean.link) delete clean.link;
     if (priv) delete clean.hidden;
     if (priv || clean.hidden || !clean.only?.length) delete clean.only;
-    onSave(clean, priv, canReturn && back);
+    onSave(clean, priv, canReturn && back ? arrival : null);
   };
   return (
     <Dialog
@@ -213,6 +254,12 @@ export function PinForm({
               Créer le passage retour sur la carte d'arrivée
             </label>
           )}
+          {canReturn &&
+            back &&
+            (() => {
+              const dest = links.find((l) => l.value === link);
+              return dest?.image ? <ArrivalPicker image={dest.image} name={dest.label.trim()} value={arrival} onChange={setArrival} /> : null;
+            })()}
         </>
       )}
       <div className="pm-checks">

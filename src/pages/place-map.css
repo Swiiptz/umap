@@ -36,8 +36,9 @@
   top: 0;
   left: 0;
   transform-origin: 0 0;
-  will-change: transform;
 }
+/* seulement pendant un geste : sinon le navigateur fige la netteté de la carte à l'échelle du début */
+.pm-viewport.is-moving .pm-world { will-change: transform; }
 .pm-world-over { pointer-events: none; }
 .pm-world-over > * { pointer-events: auto; }
 .pm-world img {
@@ -929,3 +930,29 @@
 
 /* passage scellé par le MJ : la marque s'éteint, le filet reste */
 .pm-pin.is-sealed .pm-pin-mark { color: var(--text-muted); filter: grayscale(0.7); }
+
+/* point d'arrivée d'un passage : miniature de la carte d'arrivée */
+.pm-arrival {
+  position: relative;
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+}
+.pm-arrival img { display: block; max-width: 100%; max-height: 14rem; user-select: none; }
+.pm-arrival:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pm-arrival-mark {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--gold-bright);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gold) 30%, var(--ink-1));
+  box-shadow: inset 0 0 0 2px var(--ink-1), 0 3px 8px -3px rgba(0, 0, 0, 0.9);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}

@@ -345,10 +345,25 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     return () => clearTimeout(t);
   }, [beacon]);
 
+  /**
+   * Pendant un geste, la carte est une seule couche que le navigateur étire (fluide) ;
+   * dès qu'il s'arrête, elle redevient une page ordinaire, redessinée nette à la nouvelle échelle.
+   */
+  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const moving = () => {
+    const el = viewport.current;
+    if (!el) return;
+    el.classList.add("is-moving");
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => el.classList.remove("is-moving"), 160);
+  };
   const zoomAt = useCallback((factor: number, cx: number, cy: number) => {
     touched.current = true;
+    moving();
     setView((v) => {
-      const s = Math.min(fit.current * 10, Math.max(fit.current * 0.8, v.s * factor));
+      // au-delà de 4 pixels d'écran par pixel d'image, l'image n'a plus rien à montrer
+      const max = Math.max(fit.current * 3, 4);
+      const s = Math.min(max, Math.max(fit.current * 0.8, v.s * factor));
       const k = s / v.s;
       return { s, x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k };
     });
@@ -494,12 +509,12 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     commit([setOpen(map.key, next)], "L'accès n'a pas pu être changé.");
   };
   /** Le passage retour : même apparence, posé au centre de la carte d'arrivée (le MJ le déplace ensuite). */
-  const returnPassage = (pin: Pin, dest: string): Change => {
+  const returnPassage = (pin: Pin, dest: string, at = { x: 0.5, y: 0.5 }): Change => {
     const back: Pin = {
       ...pin,
       name: map.name,
-      x: 0.5,
-      y: 0.5,
+      x: at.x,
+      y: at.y,
       link: { map: map.key },
       notes: "",
       tags: [],
@@ -602,6 +617,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       return;
     }
     touched.current = true;
+    moving();
     setView((v) => ({
       ...v,
       x: v.x + e.clientX - prev.x,
@@ -920,6 +936,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             value: `map:${m.key}`,
             label: "\u2003".repeat(depth) + m.name,
             group: `Cartes · ${REALMS.find((r) => r.id === id)?.name ?? id}`,
+            image: mapImage(m),
           })),
       ),
     ...REALMS.filter((r) => isMj || isVisible(r, unlockedSet)).map((r) => ({
@@ -1745,9 +1762,9 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                 }
               : undefined
           }
-          onSave={(pin, priv, makeReturn) => {
+          onSave={(pin, priv, arrival) => {
             const extra: Change[] = [];
-            if (makeReturn && pin.link?.map) extra.push(returnPassage(pin, pin.link.map));
+            if (arrival && pin.link?.map) extra.push(returnPassage(pin, pin.link.map, arrival));
             const key = savePin(editing.item, pin, priv, extra);
             setEditing(null);
             setSelected(key);
