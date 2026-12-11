@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useSession } from "../auth/SessionProvider";
 import { useBackend, useDoc } from "../data/BackendProvider";
-import { REALMS } from "../data/cosmology";
+import { REALMS, isVisible } from "../data/cosmology";
 import { MODEL_GROUPS, MODELS, modelById, modelFootprint, modelPreview, type ModelGroup } from "../data/models3d";
 import {
   COLOR_NAME,
@@ -10,8 +10,12 @@ import {
   HIGHLIGHT_WIDTHS,
   PIN_COLORS,
   PIN_ICON_LABEL,
+  childMaps,
   isBuiltinMap,
   isRevealed,
+  mapAncestors,
+  mapAndDescendants,
+  mapTree,
   mapImage,
   newId,
   paths,
@@ -21,6 +25,8 @@ import {
   toggleFavorite,
   type CustomMaps,
   type Favorites,
+  type MapAccess,
+  type MapOpen,
   type Fog,
   type Pin,
   type PinIcon,
@@ -30,12 +36,13 @@ import {
 } from "../data/places";
 import { useCollection, useMaps } from "../data/usePlaces";
 import { MapGlyph, PinGlyph, type UiGlyph } from "../ui/PinGlyph";
-import { PinForm, ZoneForm, type LinkTarget, type ZoneDraft } from "./map/MapForms";
+import { AddMapForm, ParentSelect, PinForm, ZoneForm, type LinkTarget, type ZoneDraft } from "./map/MapForms";
 import type { PlacedModel } from "./map/ModelLayer";
 import "./place-map.css";
 
 const ModelLayer = lazy(() => import("./map/ModelLayer"));
 
+type PanelTab = "lieu" | "points" | "notes" | "mj";
 type Mode = "explorer" | "point" | "texte" | "modele" | "surligner" | "gomme" | "zone" | "brume";
 type Scope = "shared" | "private";
 type Layer = "traits" | "zones" | "textes" | "modeles" | "prives";
@@ -54,7 +61,13 @@ type Change = { path: string; next: object | null; prev: object | null };
 /** Une étape d'annulation : les documents à remettre dans leur état d'avant (null = à supprimer). */
 type UndoStep = { path: string; prev: object | null }[];
 
-const TOOLS: { mode: Mode; label: string; glyph: UiGlyph; key: string; mj?: boolean }[] = [
+const TOOLS: {
+  mode: Mode;
+  label: string;
+  glyph: UiGlyph;
+  key: string;
+  mj?: boolean;
+}[] = [
   { mode: "explorer", label: "Explorer", glyph: "explorer", key: "V" },
   { mode: "point", label: "Placer un point", glyph: "point", key: "P" },
   { mode: "texte", label: "Écrire sur la carte", glyph: "texte", key: "T" },
@@ -77,12 +90,29 @@ const toggleIn = <T,>(set: Set<T>, v: T) => (set.has(v) ? new Set([...set].filte
 
 export function PlaceMapPage() {
   const { place } = useParams();
-  const { maps, loaded } = useMaps();
+  const { maps, all, loaded } = useMaps();
   const map = maps.find((m) => m.key === place);
   if (!map && !loaded) return <p className="sheet-state">Ouverture de la carte…</p>;
-  if (!map) return <Navigate to="/lieux" replace />;
+  if (!map) {
+    // le lieu existe mais n'est pas (encore) ouvert à ce personnage
+    if (all.some((m) => m.key === place))
+      return (
+        <div className="pm-sealed">
+          <MapGlyph name="prive" size={28} />
+          <h1>Lieu scellé</h1>
+          <p>Ton personnage n'a pas encore accès à ce lieu.</p>
+          <Link to="/lieux" className="btn">
+            Retour aux lieux
+          </Link>
+        </div>
+      );
+    return <Navigate to="/lieux" replace />;
+  }
   return <PlaceMapView key={map.key} map={map} maps={maps} />;
 }
+
+/** Centre approximatif d'une zone (moyenne des sommets), où se pose son nom. */
+const centroid = (pts: { x: number; y: number }[]): [number, number] => [pts.reduce((a, p) => a + p.x, 0) / pts.length, pts.reduce((a, p) => a + p.y, 0) / pts.length];
 
 function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const backend = useBackend();
@@ -100,6 +130,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const fog = useDoc<Fog>(paths.fog(map.key));
   const unlocked = useDoc<{ list?: string[] }>("shared/unlocked");
   const custom = useDoc<CustomMaps>(paths.customMaps);
+  const access = useDoc<MapAccess>(paths.mapAccess);
+  const characters = useCollection<{ identity?: { name?: string } }>(isMj ? "characters" : null);
 
   const [mode, setMode] = useState<Mode>("explorer");
   // sur petit écran, la palette se replie une fois le modèle choisi pour laisser voir la carte
@@ -110,10 +142,21 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const [modelGroup, setModelGroup] = useState<ModelGroup>("Ville moderne");
   const [modelChoice, setModelChoice] = useState(MODELS[0].id);
   const [selected, setSelected] = useState<string | null>(null);
-  const [editing, setEditing] = useState<{ item: Item | null; pin: Pin } | null>(null);
-  const [zoneEdit, setZoneEdit] = useState<{ id: string | null; points: { x: number; y: number }[]; draft: ZoneDraft } | null>(null);
+  const [editing, setEditing] = useState<{
+    item: Item | null;
+    pin: Pin;
+  } | null>(null);
+  const [zoneEdit, setZoneEdit] = useState<{
+    id: string | null;
+    points: { x: number; y: number }[];
+    draft: ZoneDraft;
+  } | null>(null);
   const [zoneDraft, setZoneDraft] = useState<{ x: number; y: number }[]>([]);
-  const [drag, setDrag] = useState<{ key: string; x: number; y: number } | null>(null);
+  const [drag, setDrag] = useState<{
+    key: string;
+    x: number;
+    y: number;
+  } | null>(null);
   const [draft, setDraft] = useState<Stroke | null>(null);
   const [fogDraft, setFogDraft] = useState<{ x: number; y: number }[] | null>(null);
   const [hiddenIcons, setHiddenIcons] = useState<Set<PinIcon>>(new Set());
@@ -122,6 +165,13 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const [error, setError] = useState("");
   const [undo, setUndo] = useState<UndoStep[]>([]);
   const [confirm, setConfirm] = useState<"erase" | "fog" | "map" | null>(null);
+  // nouvelle carte rangée dans celle-ci ; `from` : le modèle qui y mènera (« Créer l'intérieur »)
+  const [tab, setTab] = useState<PanelTab>("lieu");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [addingMap, setAddingMap] = useState<{
+    name: string;
+    from: Item | null;
+  } | null>(null);
 
   // ---------------------------------------------------------------- écritures annulables
   const fail = useCallback((p: Promise<unknown>, message: string) => {
@@ -145,8 +195,18 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
 
   // ---------------------------------------------------------------- éléments de la carte
   const items: Item[] = useMemo(() => {
-    const shared = (sharedPins ?? []).map((p) => ({ key: `s:${p.id}`, id: p.id, scope: "shared" as Scope, data: p.data }));
-    const mine = Object.entries(notes?.pins ?? {}).map(([id, data]) => ({ key: `p:${id}`, id, scope: "private" as Scope, data }));
+    const shared = (sharedPins ?? []).map((p) => ({
+      key: `s:${p.id}`,
+      id: p.id,
+      scope: "shared" as Scope,
+      data: p.data,
+    }));
+    const mine = Object.entries(notes?.pins ?? {}).map(([id, data]) => ({
+      key: `p:${id}`,
+      id,
+      scope: "private" as Scope,
+      data,
+    }));
     return [...shared, ...mine];
   }, [sharedPins, notes]);
 
@@ -216,6 +276,26 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     return () => ro.disconnect();
   }, [recenter]);
 
+  // arrivée par un passage : la carte s'ouvre centrée sur le passage qui ramène d'où l'on vient
+  const location = useLocation();
+  const arrived = useRef(false);
+  useEffect(() => {
+    const from = (location.state as { from?: string } | null)?.from;
+    const el = viewport.current;
+    if (arrived.current || !from || !el || sharedPins === undefined) return;
+    arrived.current = true;
+    const target = visible.find((i) => i.data.link?.map === from);
+    if (!target) return;
+    const s = fit.current * 2.5;
+    touched.current = true;
+    setView({
+      s,
+      x: el.clientWidth / 2 - target.data.x * W * s,
+      y: el.clientHeight / 2 - target.data.y * H * s,
+    });
+    setSelected(target.key);
+  }, [location.state, sharedPins, visible, W, H]);
+
   const zoomAt = useCallback((factor: number, cx: number, cy: number) => {
     touched.current = true;
     setView((v) => {
@@ -240,25 +320,51 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
 
   const toImage = (clientX: number, clientY: number) => {
     const r = viewport.current!.getBoundingClientRect();
-    return { x: (clientX - r.left - view.x) / view.s, y: (clientY - r.top - view.y) / view.s };
+    return {
+      x: (clientX - r.left - view.x) / view.s,
+      y: (clientY - r.top - view.y) / view.s,
+    };
   };
-  const clampRel = (p: { x: number; y: number }) => ({ x: Math.min(1, Math.max(0, p.x / W)), y: Math.min(1, Math.max(0, p.y / H)) });
+  const clampRel = (p: { x: number; y: number }) => ({
+    x: Math.min(1, Math.max(0, p.x / W)),
+    y: Math.min(1, Math.max(0, p.y / H)),
+  });
 
   // ---------------------------------------------------------------- créations et modifications
   const savePin = useCallback(
-    (item: Item | null, pin: Pin, toPrivate: boolean) => {
+    (item: Item | null, pin: Pin, toPrivate: boolean, extra: Change[] = []) => {
       const id = item?.id ?? newId();
-      const data: Pin = { ...pin, updatedBy: user.email, createdBy: pin.createdBy ?? user.email };
+      const data: Pin = {
+        ...pin,
+        updatedBy: user.email,
+        createdBy: pin.createdBy ?? user.email,
+      };
       const changes: Change[] = [];
       const notesPath = paths.notes(user.uid, map.key);
       const baseNotes: PlaceNotes = notes ?? {};
       let privPins = { ...(baseNotes.pins ?? {}) };
       // un élément qui change de portée quitte son ancien emplacement
-      if (item?.scope === "shared" && toPrivate) changes.push({ path: paths.pin(map.key, id), next: null, prev: item.data });
+      if (item?.scope === "shared" && toPrivate)
+        changes.push({
+          path: paths.pin(map.key, id),
+          next: null,
+          prev: item.data,
+        });
       if (item?.scope === "private" && !toPrivate) delete privPins[id];
       if (toPrivate) privPins = { ...privPins, [id]: data };
-      if (toPrivate || item?.scope === "private") changes.push({ path: notesPath, next: { ...baseNotes, pins: privPins, updatedAt: Date.now() }, prev: notes ?? null });
-      if (!toPrivate) changes.push({ path: paths.pin(map.key, id), next: { ...data, updatedAt: Date.now() }, prev: item?.scope === "shared" ? item.data : null });
+      if (toPrivate || item?.scope === "private")
+        changes.push({
+          path: notesPath,
+          next: { ...baseNotes, pins: privPins, updatedAt: Date.now() },
+          prev: notes ?? null,
+        });
+      if (!toPrivate)
+        changes.push({
+          path: paths.pin(map.key, id),
+          next: { ...data, updatedAt: Date.now() },
+          prev: item?.scope === "shared" ? item.data : null,
+        });
+      changes.push(...extra);
       commit(changes, "L'élément n'a pas pu être enregistré.");
       return `${toPrivate ? "p" : "s"}:${id}`;
     },
@@ -270,7 +376,16 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       else {
         const rest = { ...(notes?.pins ?? {}) };
         delete rest[item.id];
-        commit([{ path: paths.notes(user.uid, map.key), next: { ...notes, pins: rest }, prev: notes ?? null }], "L'élément n'a pas pu être supprimé.");
+        commit(
+          [
+            {
+              path: paths.notes(user.uid, map.key),
+              next: { ...notes, pins: rest },
+              prev: notes ?? null,
+            },
+          ],
+          "L'élément n'a pas pu être supprimé.",
+        );
       }
       setSelected(null);
     },
@@ -278,15 +393,81 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   );
   const updateItem = (item: Item, patch: Partial<Pin>) => savePin(item, { ...item.data, ...patch }, item.scope === "private");
 
+  // ---------------------------------------------------------------- arbre des cartes
+  const customList = custom?.list ?? [];
+  const setCustomList = (list: PlaceMap[]): Change => ({
+    path: paths.customMaps,
+    next: { ...(custom ?? {}), list },
+    prev: custom ?? null,
+  });
+  /** Range une carte (Firestore refuse les champs `undefined` : sans parente, le champ disparaît). */
+  const withParent = (m: PlaceMap, parent?: string): PlaceMap => {
+    const { parent: _old, ...rest } = m;
+    return parent ? { ...rest, parent } : rest;
+  };
+  /** À qui une carte est ouverte ; `null` retire la règle (ouverte à tous). */
+  const setOpen = (key: string, open: MapOpen | null): Change => {
+    const next = { ...(access?.open ?? {}) };
+    if (open === null) delete next[key];
+    else next[key] = open;
+    return {
+      path: paths.mapAccess,
+      next: { ...(access ?? {}), open: next },
+      prev: access ?? null,
+    };
+  };
+  const openHere: MapOpen = access?.open?.[map.key] ?? "all";
+  const toggleOpen = (uid: string | "all") => {
+    let next: MapOpen;
+    if (uid === "all") next = openHere === "all" ? [] : "all";
+    else {
+      const list = openHere === "all" ? [] : openHere;
+      next = list.includes(uid) ? list.filter((x) => x !== uid) : [...list, uid];
+    }
+    commit([setOpen(map.key, next)], "L'accès n'a pas pu être changé.");
+  };
+  /** Le passage retour : même apparence, posé au centre de la carte d'arrivée (le MJ le déplace ensuite). */
+  const returnPassage = (pin: Pin, dest: string): Change => {
+    const back: Pin = {
+      ...pin,
+      name: map.name,
+      x: 0.5,
+      y: 0.5,
+      link: { map: map.key },
+      notes: "",
+      tags: [],
+      createdBy: user.email,
+      updatedBy: user.email,
+    };
+    delete back.revealedAt;
+    return { path: paths.pin(dest, newId()), next: back, prev: null };
+  };
+  const ancestors = mapAncestors(maps, map);
+  const inner = childMaps(maps, map.key).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  const blocked = mapAndDescendants(maps, map.key);
+  const parentChoices = mapTree(maps, map.realm).map(({ map: m, depth }) => ({
+    key: m.key,
+    label: m.name,
+    depth,
+  }));
+
   const closeZone = (points: { x: number; y: number }[]) => {
     setZoneDraft([]);
-    if (points.length >= 3) setZoneEdit({ id: null, points, draft: { name: "", color: PIN_COLORS[3] } });
+    if (points.length >= 3)
+      setZoneEdit({
+        id: null,
+        points,
+        draft: { name: "", color: PIN_COLORS[3] },
+      });
   };
 
   // ---------------------------------------------------------------- gestes sur la carte
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   // tracé en cours (surligneur ou pinceau de brouillard) : une référence, pour ne rien perdre d'un geste rapide
-  const stroke = useRef<{ kind: "line" | "fog"; points: { x: number; y: number }[] } | null>(null);
+  const stroke = useRef<{
+    kind: "line" | "fog";
+    points: { x: number; y: number }[];
+  } | null>(null);
   const setStroke = (v: typeof stroke.current) => {
     stroke.current = v;
     if (!v) {
@@ -295,7 +476,12 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     } else if (v.kind === "line") setDraft({ color: hlColor, width: hlWidth, points: v.points });
     else setFogDraft(v.points);
   };
-  const gesture = useRef<{ moved: boolean; startX: number; startY: number; pinch?: number } | null>(null);
+  const gesture = useRef<{
+    moved: boolean;
+    startX: number;
+    startY: number;
+    pinch?: number;
+  } | null>(null);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest(".pm-item")) return;
@@ -303,7 +489,12 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
-      gesture.current = { moved: true, startX: 0, startY: 0, pinch: Math.hypot(a.x - b.x, a.y - b.y) };
+      gesture.current = {
+        moved: true,
+        startX: 0,
+        startY: 0,
+        pinch: Math.hypot(a.x - b.x, a.y - b.y),
+      };
       setStroke(null);
       return;
     }
@@ -328,11 +519,18 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     }
     if (Math.hypot(e.clientX - g.startX, e.clientY - g.startY) > 4) g.moved = true;
     if (stroke.current) {
-      setStroke({ ...stroke.current, points: [...stroke.current.points, toImage(e.clientX, e.clientY)] });
+      setStroke({
+        ...stroke.current,
+        points: [...stroke.current.points, toImage(e.clientX, e.clientY)],
+      });
       return;
     }
     touched.current = true;
-    setView((v) => ({ ...v, x: v.x + e.clientX - prev.x, y: v.y + e.clientY - prev.y }));
+    setView((v) => ({
+      ...v,
+      x: v.x + e.clientX - prev.x,
+      y: v.y + e.clientY - prev.y,
+    }));
   };
 
   const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -345,13 +543,31 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       setStroke(null);
       const points = thin(done.points, 2);
       if (points.length > 1)
-        commit([{ path: paths.stroke(map.key, newId()), next: { color: hlColor, width: hlWidth, points, createdBy: user.email, createdAt: Date.now() }, prev: null }], "Le trait n'a pas pu être enregistré.");
+        commit(
+          [
+            {
+              path: paths.stroke(map.key, newId()),
+              next: {
+                color: hlColor,
+                width: hlWidth,
+                points,
+                createdBy: user.email,
+                createdAt: Date.now(),
+              },
+              prev: null,
+            },
+          ],
+          "Le trait n'a pas pu être enregistré.",
+        );
       return;
     }
     if (done?.kind === "fog") {
       const pts = thin(done.points, fogWidth / 6);
       setStroke(null);
-      const next: Fog = { enabled: fog?.enabled ?? true, reveals: [...(fog?.reveals ?? []), { w: fogWidth, p: pts.flatMap((p) => [p.x, p.y]) }] };
+      const next: Fog = {
+        enabled: fog?.enabled ?? true,
+        reveals: [...(fog?.reveals ?? []), { w: fogWidth, p: pts.flatMap((p) => [p.x, p.y]) }],
+      };
       commit([{ path: paths.fog(map.key), next, prev: fog ?? null }], "Le brouillard n'a pas pu être enregistré.");
       return;
     }
@@ -366,11 +582,45 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       if (s && (isMj || s.data.createdBy === user.email)) commit([{ path: paths.stroke(map.key, id), next: null, prev: s.data }], "Le trait n'a pas pu être effacé.");
       return;
     }
-    if (mode === "point") setEditing({ item: null, pin: { name: "", ...rel, icon: "lieu", color: PIN_COLORS[0], tags: [], notes: "" } });
-    else if (mode === "texte") setEditing({ item: null, pin: { kind: "label", name: "", ...rel, color: PIN_COLORS[7], size: 1.6 } });
+    if (mode === "point")
+      setEditing({
+        item: null,
+        pin: {
+          name: "",
+          ...rel,
+          icon: "lieu",
+          color: PIN_COLORS[0],
+          tags: [],
+          notes: "",
+        },
+      });
+    else if (mode === "texte")
+      setEditing({
+        item: null,
+        pin: {
+          kind: "label",
+          name: "",
+          ...rel,
+          color: PIN_COLORS[7],
+          size: 1.6,
+        },
+      });
     else if (mode === "modele") {
       const entry = modelById(modelChoice);
-      setSelected(savePin(null, { kind: "model", name: entry?.label ?? "Modèle", ...rel, model: modelChoice, rotation: 0, size: 1 }, false));
+      setSelected(
+        savePin(
+          null,
+          {
+            kind: "model",
+            name: entry?.label ?? "Modèle",
+            ...rel,
+            model: modelChoice,
+            rotation: 0,
+            size: 1,
+          },
+          false,
+        ),
+      );
     } else if (mode === "zone") {
       const first = zoneDraft[0];
       if (first && zoneDraft.length >= 3 && Math.hypot(first.x - p.x, first.y - p.y) * view.s < 16) closeZone(zoneDraft);
@@ -379,9 +629,16 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   };
 
   // ---------------------------------------------------------------- éléments : sélectionner et déplacer
-  const itemPointer = useRef<{ key: string; moved: boolean; sx: number; sy: number } | null>(null);
+  const itemPointer = useRef<{
+    key: string;
+    moved: boolean;
+    sx: number;
+    sy: number;
+  } | null>(null);
+  /** Un joueur ne touche qu'à ce qu'il a posé lui-même ; le MJ à tout. */
+  const canEdit = (item: Item) => isMj || item.scope === "private" || item.data.createdBy === user.email;
   const canDrag = (item: Item) =>
-    (mode === "point" && (!item.data.kind || item.data.kind === "pin")) || (mode === "texte" && item.data.kind === "label") || (mode === "modele" && item.data.kind === "model");
+    (canEdit(item) && mode === "point" && (!item.data.kind || item.data.kind === "pin")) || (mode === "texte" && item.data.kind === "label") || (mode === "modele" && item.data.kind === "model");
   const onItemDown = (e: ReactPointerEvent<HTMLElement>, key: string) => {
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -407,6 +664,10 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => onItemDown(e, item.key),
     onPointerMove: (e: ReactPointerEvent<HTMLElement>) => onItemMove(e, item),
     onPointerUp: () => onItemUp(item),
+    // double-clic : traverser le passage, s'il mène quelque part
+    onDoubleClick: () => {
+      if (mode === "explorer" && linkLabel(item.data)) follow(item.data);
+    },
     onKeyDown: (e: ReactKeyboardEvent) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -422,7 +683,11 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     if (!it || !el) return;
     setView((v) => {
       const s = Math.max(v.s, fit.current * 2.2);
-      return { s, x: el.clientWidth / 2 - it.data.x * W * s, y: el.clientHeight / 2 - it.data.y * H * s };
+      return {
+        s,
+        x: el.clientWidth / 2 - it.data.x * W * s,
+        y: el.clientHeight / 2 - it.data.y * H * s,
+      };
     });
   };
 
@@ -461,25 +726,48 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const favMaps = favorites?.maps ?? [];
   const favPins = favorites?.pins ?? [];
   const toggleFav = (kind: "maps" | "pins", id: string) =>
-    fail(backend.setDoc(paths.favorites(user.uid), { maps: favMaps, pins: favPins, [kind]: toggleFavorite(favorites?.[kind], id) }), "Le favori n'a pas pu être enregistré.");
+    fail(
+      backend.setDoc(paths.favorites(user.uid), {
+        maps: favMaps,
+        pins: favPins,
+        [kind]: toggleFavorite(favorites?.[kind], id),
+      }),
+      "Le favori n'a pas pu être enregistré.",
+    );
 
   const unlockedSet = new Set(unlocked?.list ?? []);
+  // destinations : les cartes rangées par royaume (celui-ci d'abord) et par niveau, puis les royaumes de l'Atlas
+  const realmOrder = [map.realm, ...REALMS.map((r) => r.id).filter((id) => id !== map.realm)];
   const links: LinkTarget[] = [
-    ...maps.filter((m) => m.key !== map.key).map((m) => ({ value: `map:${m.key}`, label: `Carte · ${m.name}` })),
-    ...REALMS.filter((r) => isMj || unlockedSet.has(r.id)).map((r) => ({ value: `realm:${r.id}`, label: `Atlas · ${r.name}` })),
+    ...realmOrder
+      .filter((id) => id === map.realm || isMj || unlockedSet.has(id))
+      .flatMap((id) =>
+        mapTree(maps, id)
+          .filter(({ map: m }) => m.key !== map.key)
+          .map(({ map: m, depth }) => ({
+            value: `map:${m.key}`,
+            label: "\u2003".repeat(depth) + m.name,
+            group: `Cartes · ${REALMS.find((r) => r.id === id)?.name ?? id}`,
+          })),
+      ),
+    ...REALMS.filter((r) => isMj || isVisible(r, unlockedSet)).map((r) => ({
+      value: `realm:${r.id}`,
+      label: r.name,
+      group: "Royaumes de l'Atlas",
+    })),
   ];
   const follow = (pin: Pin) => {
-    if (pin.link?.map) navigate(`/lieux/${pin.link.map}`);
+    if (pin.link?.map) navigate(`/lieux/${pin.link.map}`, { state: { from: map.key } });
     else if (pin.link?.realm) navigate("/", { state: { realm: pin.link.realm } });
   };
   const linkLabel = (pin: Pin) => {
     if (pin.link?.map) {
       const m = maps.find((x) => x.key === pin.link!.map);
-      return m ? `Ouvrir la carte · ${m.name}` : null;
+      return m ? `${pin.kind === "model" ? "Traverser" : "Ouvrir la carte"} · ${m.name}` : null;
     }
     if (pin.link?.realm) {
       const r = REALMS.find((x) => x.id === pin.link!.realm);
-      return r && (isMj || unlockedSet.has(r.id)) ? `Voir dans l'Atlas · ${r.name}` : null;
+      return r && (isMj || isVisible(r, unlockedSet)) ? `Voir dans l'Atlas · ${r.name}` : null;
     }
     return null;
   };
@@ -488,7 +776,11 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const eraseMine = () => {
     setConfirm(null);
     commit(
-      myStrokes.map((s) => ({ path: paths.stroke(map.key, s.id), next: null, prev: s.data })),
+      myStrokes.map((s) => ({
+        path: paths.stroke(map.key, s.id),
+        next: null,
+        prev: s.data,
+      })),
       "Les traits n'ont pas pu être effacés.",
     );
   };
@@ -496,14 +788,39 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const realmName = REALMS.find((r) => r.id === map.realm)?.name ?? "Atlas";
   const iconsPresent = [...new Set(items.filter((i) => !i.data.kind || i.data.kind === "pin").map((i) => pinIcon(i.data.icon)))];
   const q = query.trim().toLowerCase();
-  const listed = pins
+  const listed = [...pins, ...models]
     .filter(({ data }) => !q || data.name.toLowerCase().includes(q) || (data.tags ?? []).some((t) => t.toLowerCase().includes(q)))
     .sort((a, b) => a.data.name.localeCompare(b.data.name, "fr"));
   const placed: PlacedModel[] = models.map(({ key, data }) => {
     const at = drag?.key === key ? drag : data;
-    return { key, model: data.model ?? "", x: at.x * W, y: at.y * H, rotation: data.rotation ?? 0, size: data.size ?? 1, selected: selected === key, hidden: !!data.hidden };
+    return {
+      key,
+      model: data.model ?? "",
+      x: at.x * W,
+      y: at.y * H,
+      rotation: data.rotation ?? 0,
+      size: data.size ?? 1,
+      selected: selected === key,
+      hidden: !!data.hidden,
+    };
   });
   const showNames = view.s > fit.current * 1.4;
+  const pointCount = pins.length + models.length;
+  const hiddenCount = hiddenLayers.size + hiddenIcons.size;
+  const panelTabs: { id: PanelTab; label: string; count?: number }[] = [
+    { id: "lieu", label: "Lieu" },
+    { id: "points", label: "Points", count: pointCount },
+    { id: "notes", label: "Notes" },
+    ...(isMj ? [{ id: "mj" as PanelTab, label: "MJ" }] : []),
+  ];
+  // flèches gauche/droite entre les onglets, comme une barre d'onglets native
+  const onTabKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const i = panelTabs.findIndex((t) => t.id === tab);
+    const next = panelTabs[(i + (e.key === "ArrowRight" ? 1 : panelTabs.length - 1)) % panelTabs.length];
+    setTab(next.id);
+    document.getElementById(`pm-tab-${next.id}`)?.focus();
+  };
   const tools = TOOLS.filter((t) => isMj || !t.mj);
   const fogOn = !!fog?.enabled;
   const transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`;
@@ -517,9 +834,6 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
           <div className="pm-world" style={{ width: W, height: H, transform }}>
             <img src={mapImage(map)} width={W} height={H} alt={`Carte de ${map.name}`} draggable={false} />
             <svg className="pm-strokes" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-              {zones.map(({ id, data }) => (
-                <path key={id} className={`pm-zone${data.hidden ? " is-hidden" : ""}`} data-stroke={id} style={{ ["--zone" as string]: data.color }} d={strokePath(data.points ?? []) + "Z"} strokeWidth={2 / view.s} />
-              ))}
               {lines.map(({ id, data }) => (
                 <path key={id} className="pm-line" data-stroke={id} d={strokePath(data.points ?? [])} stroke={data.color} strokeWidth={data.width} />
               ))}
@@ -545,8 +859,14 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             {(fogOn || fogDraft) && (
               <svg className={`pm-fog${isMj ? " is-mj" : ""}`} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
                 <defs>
-                  <filter id={`fog-soft-${map.key}`} x="-10%" y="-10%" width="120%" height="120%">
-                    <feGaussianBlur stdDeviation="14" />
+                  {/* zone de calcul = toute la carte : sinon le flou est coupé net et dessine des barres */}
+                  <filter id={`fog-soft-${map.key}`} filterUnits="userSpaceOnUse" x={-W * 0.1} y={-H * 0.1} width={W * 1.2} height={H * 1.2}>
+                    <feGaussianBlur stdDeviation="16" />
+                  </filter>
+                  {/* brume : bruit doux teinté, posé sur le voile */}
+                  <filter id={`fog-mist-${map.key}`} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+                    <feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="4" seed="7" />
+                    <feColorMatrix values="0 0 0 0 0.62  0 0 0 0 0.66  0 0 0 0 0.86  0 0 0 0.55 -0.12" />
                   </filter>
                   <mask id={`fog-${map.key}`} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
                     <rect width={W} height={H} fill="white" />
@@ -560,15 +880,35 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                     </g>
                   </mask>
                 </defs>
-                <rect width={W} height={H} className="pm-fog-veil" mask={`url(#fog-${map.key})`} />
+                <g mask={`url(#fog-${map.key})`}>
+                  <rect width={W} height={H} className="pm-fog-veil" />
+                  <rect width={W} height={H} className="pm-fog-mist" filter={`url(#fog-mist-${map.key})`} />
+                </g>
+              </svg>
+            )}
+
+            {/* zones au-dessus du voile : le MJ les voit nettement même sous le brouillard */}
+            {zones.length > 0 && (
+              <svg className="pm-zones" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+                {zones.map(({ id, data }) => {
+                  const pts = data.points ?? [];
+                  if (pts.length < 3) return null;
+                  if (!isMj && !isRevealed(fog, ...centroid(pts))) return null;
+                  const d = strokePath(pts) + "Z";
+                  return (
+                    <g key={id} className={`pm-zone${data.hidden ? " is-hidden" : ""}`} style={{ ["--zone" as string]: data.color }}>
+                      <path className="pm-zone-halo" d={d} strokeWidth={5 / view.s} />
+                      <path className="pm-zone-edge" d={d} data-stroke={id} strokeWidth={2.5 / view.s} strokeDasharray={data.hidden ? `${6 / view.s} ${5 / view.s}` : undefined} />
+                    </g>
+                  );
+                })}
               </svg>
             )}
 
             {zones.map(({ id, data }) => {
               const pts = data.points ?? [];
               if (!pts.length) return null;
-              const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length;
-              const cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+              const [cx, cy] = centroid(pts);
               // sous le brouillard, le nom d'une zone ne doit pas trahir ce qu'elle cache
               if (!isMj && !isRevealed(fog, cx, cy)) return null;
               return (
@@ -576,10 +916,25 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                   key={id}
                   type="button"
                   className={`pm-item pm-zone-name${data.hidden ? " is-hidden" : ""}`}
-                  style={{ left: cx, top: cy, ["--zone" as string]: data.color, ["--inv" as string]: 1 / view.s }}
+                  style={{
+                    left: cx,
+                    top: cy,
+                    ["--zone" as string]: data.color,
+                    ["--inv" as string]: 1 / view.s,
+                  }}
                   disabled={!isMj}
                   onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => setZoneEdit({ id, points: pts, draft: { name: data.name ?? "", color: data.color, hidden: data.hidden } })}
+                  onClick={() =>
+                    setZoneEdit({
+                      id,
+                      points: pts,
+                      draft: {
+                        name: data.name ?? "",
+                        color: data.color,
+                        hidden: data.hidden,
+                      },
+                    })
+                  }
                 >
                   {data.name}
                 </button>
@@ -594,11 +949,23 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                   key={item.key}
                   type="button"
                   className={`pm-item pm-model-handle${selected === item.key ? " is-selected" : ""}${revealing.has(item.key) ? " is-revealing" : ""}`}
-                  style={{ left: at.x * W, top: at.y * H, width: Math.max(size, 18 / view.s), height: Math.max(size * 0.8, 16 / view.s) }}
-                  aria-label={item.data.name}
+                  style={{
+                    left: at.x * W,
+                    top: at.y * H,
+                    width: Math.max(size, 18 / view.s),
+                    height: Math.max(size * 0.8, 16 / view.s),
+                  }}
+                  aria-label={item.data.link ? `${item.data.name}, passage` : item.data.name}
                   title={item.data.name}
                   {...itemHandlers(item)}
-                />
+                >
+                  {(selected === item.key || showNames) && (
+                    <span className="pm-model-name" style={{ ["--inv" as string]: 1 / view.s }}>
+                      {item.data.link && <MapGlyph name="portail" size={13} />}
+                      {item.data.name}
+                    </span>
+                  )}
+                </button>
               );
             })}
 
@@ -609,7 +976,12 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                   key={item.key}
                   type="button"
                   className={`pm-item pm-label${selected === item.key ? " is-selected" : ""}${item.data.hidden ? " is-hidden" : ""}${revealing.has(item.key) ? " is-revealing" : ""}`}
-                  style={{ left: at.x * W, top: at.y * H, color: item.data.color, fontSize: Math.max(22 * (item.data.size ?? 1.6), (8 + 3 * (item.data.size ?? 1.6)) / view.s) }}
+                  style={{
+                    left: at.x * W,
+                    top: at.y * H,
+                    color: item.data.color,
+                    fontSize: Math.max(22 * (item.data.size ?? 1.6), (8 + 3 * (item.data.size ?? 1.6)) / view.s),
+                  }}
                   {...itemHandlers(item)}
                 >
                   {item.data.name}
@@ -626,7 +998,12 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                   key={key}
                   type="button"
                   className={cls.filter(Boolean).join(" ")}
-                  style={{ left: at.x * W, top: at.y * H, ["--pin" as string]: data.color ?? PIN_COLORS[0], ["--inv" as string]: 1 / view.s }}
+                  style={{
+                    left: at.x * W,
+                    top: at.y * H,
+                    ["--pin" as string]: data.color ?? PIN_COLORS[0],
+                    ["--inv" as string]: 1 / view.s,
+                  }}
                   aria-label={data.name}
                   title={data.name}
                   {...itemHandlers(item)}
@@ -735,7 +1112,18 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                 <input
                   type="checkbox"
                   checked={fogOn}
-                  onChange={(e) => commit([{ path: paths.fog(map.key), next: { ...(fog ?? {}), enabled: e.target.checked }, prev: fog ?? null }], "Le brouillard n'a pas pu être enregistré.")}
+                  onChange={(e) =>
+                    commit(
+                      [
+                        {
+                          path: paths.fog(map.key),
+                          next: { ...(fog ?? {}), enabled: e.target.checked },
+                          prev: fog ?? null,
+                        },
+                      ],
+                      "Le brouillard n'a pas pu être enregistré.",
+                    )
+                  }
                 />
                 Brouillard actif
               </label>
@@ -753,7 +1141,16 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                     className="btn btn-small is-danger"
                     onClick={() => {
                       setConfirm(null);
-                      commit([{ path: paths.fog(map.key), next: { ...(fog ?? {}), reveals: [] }, prev: fog ?? null }], "Le brouillard n'a pas pu être enregistré.");
+                      commit(
+                        [
+                          {
+                            path: paths.fog(map.key),
+                            next: { ...(fog ?? {}), reveals: [] },
+                            prev: fog ?? null,
+                          },
+                        ],
+                        "Le brouillard n'a pas pu être enregistré.",
+                      );
                     }}
                   >
                     Tout recouvrir
@@ -781,7 +1178,11 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
               <ul className="pm-palette-grid">
                 {MODELS.filter((x) => x.group === modelGroup).map((x) => (
                   <li key={x.id}>
-                    <button type="button" className="pm-model-tile" aria-pressed={modelChoice === x.id} onClick={() => {
+                    <button
+                      type="button"
+                      className="pm-model-tile"
+                      aria-pressed={modelChoice === x.id}
+                      onClick={() => {
                         setModelChoice(x.id);
                         if (window.matchMedia("(max-width: 900px)").matches) setPaletteOpen(false);
                       }}
@@ -806,10 +1207,17 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       {/* ---------------------------------------------------------------- carnet du lieu */}
       <aside className="pm-panel" aria-labelledby="pm-place-name">
         <header className="pm-panel-head">
-          <Link to="/" state={{ realm: map.realm }} className="pm-crumb">
-            <MapGlyph name="retour" size={16} />
-            {realmName}
-          </Link>
+          <nav className="pm-crumbs" aria-label="Chemin">
+            <Link to="/" state={{ realm: map.realm }} className="pm-crumb">
+              <MapGlyph name="retour" size={16} />
+              {realmName}
+            </Link>
+            {ancestors.map((a) => (
+              <Link key={a.key} to={`/lieux/${a.key}`} className="pm-crumb">
+                {a.name}
+              </Link>
+            ))}
+          </nav>
           <div className="pm-panel-title">
             <h1 id="pm-place-name">{map.name}</h1>
             <button
@@ -832,6 +1240,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             item={selectedItem}
             isMj={isMj}
             fav={favPins.includes(`${map.key}/${selectedItem.id}`)}
+            canEdit={canEdit(selectedItem)}
             linkLabel={linkLabel(selectedItem.data)}
             onFollow={() => follow(selectedItem.data)}
             onFav={() => toggleFav("pins", `${map.key}/${selectedItem.id}`)}
@@ -839,114 +1248,232 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             onEdit={() => setEditing({ item: selectedItem, pin: selectedItem.data })}
             onPatch={(patch) => updateItem(selectedItem, patch)}
             onDelete={() => deleteItem(selectedItem)}
+            onCreateInside={
+              isMj && selectedItem.data.kind === "model" && !selectedItem.data.link && selectedItem.scope === "shared"
+                ? () =>
+                    setAddingMap({
+                      name: selectedItem.data.name,
+                      from: selectedItem,
+                    })
+                : undefined
+            }
           />
         ) : (
           <>
-            {(isMj || description?.text) && (
-              <section aria-labelledby="pm-desc">
-                <h2 id="pm-desc">Description</h2>
-                {isMj ? (
-                  <AutoText
-                    key={description?.text ?? ""}
-                    label="Description du lieu"
-                    value={description?.text ?? ""}
-                    onSave={(text) => fail(backend.setDoc(paths.description(map.key), { text, updatedAt: Date.now() }), "La description n'a pas pu être enregistrée.")}
-                  />
-                ) : (
-                  <p className="pm-desc">{description?.text}</p>
-                )}
-              </section>
-            )}
-            <section aria-labelledby="pm-notes">
-              <h2 id="pm-notes">Mes notes</h2>
-              <AutoText
-                key={notes?.text ?? ""}
-                label="Mes notes sur ce lieu"
-                value={notes?.text ?? ""}
-                onSave={(text) => fail(backend.setDoc(paths.notes(user.uid, map.key), { ...(notes ?? {}), text, updatedAt: Date.now() }), "Tes notes n'ont pas pu être enregistrées.")}
-              />
-            </section>
+            <div className="pm-tabs" role="tablist" aria-label="Carnet du lieu" onKeyDown={onTabKey}>
+              {panelTabs.map((t) => (
+                <button key={t.id} type="button" role="tab" id={`pm-tab-${t.id}`} className="pm-tab" aria-selected={tab === t.id} aria-controls="pm-tabpanel" tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)}>
+                  {t.label}
+                  {t.count !== undefined && <span className="num">{t.count}</span>}
+                </button>
+              ))}
+            </div>
 
-            <section aria-labelledby="pm-show">
-              <h2 id="pm-show">Afficher</h2>
-              <div className="pm-chips">
-                {LAYERS.map((l) => (
-                  <button key={l.id} type="button" className="pm-chip" aria-pressed={!hiddenLayers.has(l.id)} onClick={() => setHiddenLayers((s) => toggleIn(s, l.id))}>
-                    {l.label}
-                  </button>
-                ))}
-              </div>
-              {iconsPresent.length > 1 && (
-                <div className="pm-chips">
-                  {iconsPresent.map((i) => (
-                    <button key={i} type="button" className="pm-chip has-glyph" aria-pressed={!hiddenIcons.has(i)} onClick={() => setHiddenIcons((s) => toggleIn(s, i))}>
-                      <PinGlyph icon={i} size={14} />
-                      {PIN_ICON_LABEL[i]}
-                    </button>
-                  ))}
-                </div>
+            <div id="pm-tabpanel" className="pm-tabpanel" role="tabpanel" aria-labelledby={`pm-tab-${tab}`}>
+              {tab === "lieu" && (
+                <>
+                  {isMj ? (
+                    <section aria-labelledby="pm-desc">
+                      <h2 id="pm-desc">Description</h2>
+                      <AutoText
+                        key={description?.text ?? ""}
+                        label="Description du lieu"
+                        value={description?.text ?? ""}
+                        rows={6}
+                        onSave={(text) =>
+                          fail(
+                            backend.setDoc(paths.description(map.key), {
+                              text,
+                              updatedAt: Date.now(),
+                            }),
+                            "La description n'a pas pu être enregistrée.",
+                          )
+                        }
+                      />
+                    </section>
+                  ) : description?.text ? (
+                    <p className="pm-desc">{description.text}</p>
+                  ) : null}
+
+                  {(inner.length > 0 || isMj) && (
+                    <section aria-labelledby="pm-inner">
+                      <h2 id="pm-inner">Cartes intérieures {inner.length > 0 && <span className="num">{inner.length}</span>}</h2>
+                      {inner.length > 0 && (
+                        <ul className="pm-inner-maps">
+                          {inner.map((m) => {
+                            const closed = isMj && access?.open?.[m.key] !== undefined && access.open[m.key] !== "all";
+                            return (
+                              <li key={m.key}>
+                                <Link to={`/lieux/${m.key}`} className="pm-inner-map">
+                                  <img src={mapImage(m)} alt="" width={56} height={40} loading="lazy" />
+                                  <span>
+                                    <span className="pm-inner-name">{m.name}</span>
+                                    {m.subtitle && <span className="pm-inner-sub">{m.subtitle}</span>}
+                                  </span>
+                                  {closed && <MapGlyph name="prive" size={14} />}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                      {isMj && (
+                        <button type="button" className="btn btn-small" onClick={() => setAddingMap({ name: "", from: null })}>
+                          <MapGlyph name="plus" size={16} />
+                          Ajouter une carte ici
+                        </button>
+                      )}
+                    </section>
+                  )}
+
+                  {!isMj && !description?.text && inner.length === 0 && <p className="pm-empty">Rien d'écrit sur ce lieu pour l'instant.</p>}
+                </>
               )}
-            </section>
 
-            <section aria-labelledby="pm-pins">
-              <h2 id="pm-pins">
-                Points <span className="num">{pins.length}</span>
-              </h2>
-              <label className="visually-hidden" htmlFor="pm-search">
-                Chercher un point
-              </label>
-              <input id="pm-search" className="pm-search" type="search" placeholder="Nom ou étiquette…" value={query} onChange={(e) => setQuery(e.target.value)} />
-              {sharedPins === undefined ? (
-                <p className="pm-empty">Ouverture des points…</p>
-              ) : pins.length === 0 ? (
-                <p className="pm-empty">Aucun point.</p>
-              ) : listed.length === 0 ? (
-                <p className="pm-empty">Aucun point ne correspond.</p>
-              ) : null}
-              <ul className="pm-list">
-                {listed.map(({ key, id, data, scope }) => (
-                  <li key={key}>
-                    <button type="button" onClick={() => focusItem(key)} style={{ ["--pin" as string]: data.color ?? PIN_COLORS[0] }}>
-                      <span className="pm-list-mark">
-                        <PinGlyph icon={pinIcon(data.icon)} size={14} />
-                      </span>
-                      <span className="pm-list-name">{data.name}</span>
-                      {scope === "private" && <MapGlyph name="prive" size={14} />}
-                      {data.hidden && <MapGlyph name="masque" size={14} />}
-                      {data.link && <MapGlyph name="lien" size={14} />}
-                      {favPins.includes(`${map.key}/${id}`) && <MapGlyph name="favori" size={14} filled />}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            {isMj && !isBuiltinMap(map.key) && (
-              <section>
-                {confirm === "map" ? (
-                  <div className="pm-flyout-row">
-                    <button
-                      type="button"
-                      className="btn btn-small is-danger"
-                      onClick={() => {
-                        const list = (custom?.list ?? []).filter((m) => m.key !== map.key);
-                        commit([{ path: paths.customMaps, next: { list }, prev: custom ?? null }], "La carte n'a pas pu être retirée.");
-                        navigate("/", { state: { realm: map.realm } });
-                      }}
-                    >
-                      Retirer « {map.name} »
-                    </button>
-                    <button type="button" className="btn btn-small" onClick={() => setConfirm(null)}>
-                      Garder
+              {tab === "points" && (
+                <section aria-label="Points du lieu">
+                  <div className="pm-search-row">
+                    <label className="visually-hidden" htmlFor="pm-search">
+                      Chercher un point
+                    </label>
+                    <input id="pm-search" className="pm-search" type="search" placeholder="Nom ou étiquette…" value={query} onChange={(e) => setQuery(e.target.value)} />
+                    <button type="button" className="pm-chip" aria-expanded={filtersOpen} aria-controls="pm-filters" onClick={() => setFiltersOpen((o) => !o)}>
+                      Filtres
+                      {hiddenCount > 0 && <span className="num">{hiddenCount}</span>}
                     </button>
                   </div>
-                ) : (
-                  <button type="button" className="btn btn-small" onClick={() => setConfirm("map")}>
-                    Retirer cette carte
-                  </button>
-                )}
-              </section>
-            )}
+                  {filtersOpen && (
+                    <div id="pm-filters" className="pm-filters">
+                      <div className="pm-chips" role="group" aria-label="Calques">
+                        {LAYERS.map((l) => (
+                          <button key={l.id} type="button" className="pm-chip" aria-pressed={!hiddenLayers.has(l.id)} onClick={() => setHiddenLayers((x) => toggleIn(x, l.id))}>
+                            {l.label}
+                          </button>
+                        ))}
+                      </div>
+                      {iconsPresent.length > 1 && (
+                        <div className="pm-chips" role="group" aria-label="Pictogrammes">
+                          {iconsPresent.map((i) => (
+                            <button key={i} type="button" className="pm-chip has-glyph" aria-pressed={!hiddenIcons.has(i)} onClick={() => setHiddenIcons((x) => toggleIn(x, i))}>
+                              <PinGlyph icon={i} size={14} />
+                              {PIN_ICON_LABEL[i]}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {sharedPins === undefined ? (
+                    <p className="pm-empty">Ouverture des points…</p>
+                  ) : pointCount === 0 ? (
+                    <p className="pm-empty">Aucun point.</p>
+                  ) : listed.length === 0 ? (
+                    <p className="pm-empty">Aucun point ne correspond.</p>
+                  ) : null}
+                  <ul className="pm-list">
+                    {listed.map(({ key, id, data, scope }) => (
+                      <li key={key}>
+                        <button
+                          type="button"
+                          onClick={() => focusItem(key)}
+                          style={{
+                            ["--pin" as string]: data.color ?? PIN_COLORS[0],
+                          }}
+                        >
+                          {data.kind === "model" ? (
+                            <img className="pm-list-preview" src={modelPreview(data.model ?? "")} alt="" width={28} height={28} />
+                          ) : (
+                            <span className="pm-list-mark">
+                              <PinGlyph icon={pinIcon(data.icon)} size={14} />
+                            </span>
+                          )}
+                          <span className="pm-list-name">{data.name}</span>
+                          {scope === "private" && <MapGlyph name="prive" size={14} />}
+                          {data.hidden && <MapGlyph name="masque" size={14} />}
+                          {data.link && <MapGlyph name={data.kind === "model" ? "portail" : "lien"} size={14} />}
+                          {favPins.includes(`${map.key}/${id}`) && <MapGlyph name="favori" size={14} filled />}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {tab === "notes" && (
+                <section aria-labelledby="pm-notes">
+                  <h2 id="pm-notes">Mes notes</h2>
+                  <AutoText
+                    key={notes?.text ?? ""}
+                    label="Mes notes sur ce lieu"
+                    value={notes?.text ?? ""}
+                    rows={14}
+                    onSave={(text) =>
+                      fail(
+                        backend.setDoc(paths.notes(user.uid, map.key), {
+                          ...(notes ?? {}),
+                          text,
+                          updatedAt: Date.now(),
+                        }),
+                        "Tes notes n'ont pas pu être enregistrées.",
+                      )
+                    }
+                  />
+                </section>
+              )}
+
+              {tab === "mj" && isMj && (
+                <>
+                  <section aria-labelledby="pm-access">
+                    <h2 id="pm-access">Ouverte à</h2>
+                    <div className="pm-chips" role="group" aria-labelledby="pm-access">
+                      <button type="button" className="pm-chip" aria-pressed={openHere === "all"} onClick={() => toggleOpen("all")}>
+                        Toute la table
+                      </button>
+                      {(characters ?? []).map((c) => (
+                        <button key={c.id} type="button" className="pm-chip" aria-pressed={openHere === "all" || openHere.includes(c.id)} disabled={openHere === "all"} onClick={() => toggleOpen(c.id)}>
+                          {c.data.identity?.name || c.id}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+
+                  {!isBuiltinMap(map.key) && (
+                    <section className="pm-map-admin" aria-label="Rangement">
+                      <ParentSelect
+                        parents={parentChoices.filter((p) => !blocked.has(p.key))}
+                        value={map.parent ?? ""}
+                        onChange={(parent) => commit([setCustomList(customList.map((m) => (m.key === map.key ? withParent(m, parent) : m)))], "La carte n'a pas pu être déplacée.")}
+                      />
+                      {confirm === "map" ? (
+                        <div className="pm-flyout-row">
+                          <button
+                            type="button"
+                            className="btn btn-small is-danger"
+                            onClick={() => {
+                              // les cartes intérieures remontent d'un niveau au lieu de disparaître
+                              const list = customList.filter((m) => m.key !== map.key).map((m) => (m.parent === map.key ? withParent(m, map.parent) : m));
+                              commit([setCustomList(list), setOpen(map.key, null)], "La carte n'a pas pu être retirée.");
+                              const up = ancestors[ancestors.length - 1];
+                              if (up) navigate(`/lieux/${up.key}`);
+                              else navigate("/", { state: { realm: map.realm } });
+                            }}
+                          >
+                            Retirer « {map.name} »
+                          </button>
+                          <button type="button" className="btn btn-small" onClick={() => setConfirm(null)}>
+                            Garder
+                          </button>
+                        </div>
+                      ) : (
+                        <button type="button" className="btn btn-small" onClick={() => setConfirm("map")}>
+                          Retirer cette carte
+                        </button>
+                      )}
+                    </section>
+                  )}
+                </>
+              )}
+            </div>
           </>
         )}
       </aside>
@@ -967,10 +1494,35 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                 }
               : undefined
           }
-          onSave={(pin, priv) => {
-            const key = savePin(editing.item, pin, priv);
+          onSave={(pin, priv, makeReturn) => {
+            const extra: Change[] = [];
+            if (makeReturn && pin.link?.map) extra.push(returnPassage(pin, pin.link.map));
+            const key = savePin(editing.item, pin, priv, extra);
             setEditing(null);
             setSelected(key);
+          }}
+        />
+      )}
+      {addingMap && (
+        <AddMapForm
+          realm={map.realm}
+          realmName={realmName}
+          taken={maps.map((m) => m.key)}
+          parents={parentChoices}
+          initialParent={map.key}
+          initialName={addingMap.name}
+          onCancel={() => setAddingMap(null)}
+          onSave={(m) => {
+            const from = addingMap.from;
+            setAddingMap(null);
+            // une nouvelle carte est fermée aux joueurs : le MJ l'ouvre quand les personnages y entrent
+            const changes = [setCustomList([...customList, m]), setOpen(m.key, [])];
+            if (from) {
+              // le modèle mène à l'intérieur, et l'intérieur ramène au modèle
+              changes.push(returnPassage(from.data, m.key));
+              const key = savePin(from, { ...from.data, link: { map: m.key } }, from.scope === "private", changes);
+              setSelected(key);
+            } else commit(changes, "La carte n'a pas pu être ajoutée.");
           }}
         />
       )}
@@ -983,7 +1535,17 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             zoneEdit.id
               ? () => {
                   const s = strokes.find((x) => x.id === zoneEdit.id);
-                  if (s) commit([{ path: paths.stroke(map.key, s.id), next: null, prev: s.data }], "La zone n'a pas pu être supprimée.");
+                  if (s)
+                    commit(
+                      [
+                        {
+                          path: paths.stroke(map.key, s.id),
+                          next: null,
+                          prev: s.data,
+                        },
+                      ],
+                      "La zone n'a pas pu être supprimée.",
+                    );
                   setZoneEdit(null);
                 }
               : undefined
@@ -991,7 +1553,15 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
           onSave={(z) => {
             const id = zoneEdit.id ?? newId();
             const prev = strokes.find((x) => x.id === id)?.data ?? null;
-            const next: Stroke = { kind: "zone", name: z.name, color: z.color, hidden: !!z.hidden, width: 2, points: thin(zoneEdit.points, 1), createdBy: prev?.createdBy ?? user.email };
+            const next: Stroke = {
+              kind: "zone",
+              name: z.name,
+              color: z.color,
+              hidden: !!z.hidden,
+              width: 2,
+              points: thin(zoneEdit.points, 1),
+              createdBy: prev?.createdBy ?? user.email,
+            };
             commit([{ path: paths.stroke(map.key, id), next, prev }], "La zone n'a pas pu être enregistrée.");
             setZoneEdit(null);
           }}
@@ -1012,8 +1582,11 @@ function ItemDetail({
   onEdit,
   onPatch,
   onDelete,
+  onCreateInside,
+  canEdit,
 }: {
   item: Item;
+  canEdit: boolean;
   isMj: boolean;
   fav: boolean;
   linkLabel: string | null;
@@ -1023,12 +1596,15 @@ function ItemDetail({
   onEdit(): void;
   onPatch(patch: Partial<Pin>): void;
   onDelete(): void;
+  /** MJ : créer la carte de l'intérieur de ce modèle et l'y relier. */
+  onCreateInside?: () => void;
 }) {
   const { data } = item;
   const [confirm, setConfirm] = useState(false);
   const [size, setSize] = useState(data.size ?? 1);
   const model = data.kind === "model" ? modelById(data.model) : undefined;
   const isPin = !data.kind || data.kind === "pin";
+  const canFav = data.kind !== "label";
   return (
     <div className="pm-detail" style={{ ["--pin" as string]: data.color ?? PIN_COLORS[0] }}>
       <button type="button" className="pm-link" onClick={onBack}>
@@ -1042,7 +1618,7 @@ function ItemDetail({
           <span className="pm-list-mark is-large">{isPin ? <PinGlyph icon={pinIcon(data.icon)} size={20} /> : <MapGlyph name="texte" size={20} />}</span>
         )}
         <h2>{data.name}</h2>
-        {isPin && (
+        {canFav && (
           <button type="button" className={`pm-tool${fav ? " is-fav" : ""}`} aria-pressed={fav} aria-label="Point favori" data-tip="Point favori" onClick={onFav}>
             <MapGlyph name="favori" filled={fav} />
           </button>
@@ -1063,14 +1639,27 @@ function ItemDetail({
         </ul>
       )}
       {data.notes && <p className="pm-desc">{data.notes}</p>}
+      {!linkLabel && data.link && (
+        <p className="pm-hidden-note">
+          <MapGlyph name="prive" size={16} />
+          Passage scellé
+        </p>
+      )}
       {linkLabel && (
         <button type="button" className="btn" onClick={onFollow}>
-          <MapGlyph name={data.link?.map ? "carte" : "lien"} size={16} />
+          <MapGlyph name={data.kind === "model" ? "portail" : data.link?.map ? "carte" : "lien"} size={16} />
           {linkLabel}
         </button>
       )}
 
-      {model && (
+      {onCreateInside && (
+        <button type="button" className="btn" onClick={onCreateInside}>
+          <MapGlyph name="portail" size={16} />
+          Créer l'intérieur
+        </button>
+      )}
+
+      {model && canEdit && (
         <div className="pm-model-controls">
           <div className="pm-flyout-row">
             <button type="button" className="pm-tool is-mirrored" aria-label="Tourner à gauche" data-tip="Tourner à gauche" onClick={() => onPatch({ rotation: ((data.rotation ?? 0) + 315) % 360 })}>
@@ -1103,28 +1692,28 @@ function ItemDetail({
           {data.hidden ? "Révéler aux joueurs" : "Cacher aux joueurs"}
         </button>
       )}
-      <div className="pm-detail-actions">
-        {data.kind !== "model" && (
+      {canEdit && (
+        <div className="pm-detail-actions">
           <button type="button" className="btn" onClick={onEdit}>
             Modifier
           </button>
-        )}
-        {confirm ? (
-          <button type="button" className="btn is-danger" onClick={onDelete}>
-            Supprimer « {data.name} »
-          </button>
-        ) : (
-          <button type="button" className="btn" onClick={() => setConfirm(true)}>
-            Supprimer
-          </button>
-        )}
-      </div>
+          {confirm ? (
+            <button type="button" className="btn is-danger" onClick={onDelete}>
+              Supprimer « {data.name} »
+            </button>
+          ) : (
+            <button type="button" className="btn" onClick={() => setConfirm(true)}>
+              Supprimer
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
 /** Zone de texte enregistrée quand on la quitte. */
-function AutoText({ label, value, onSave }: { label: string; value: string; onSave(text: string): void }) {
+function AutoText({ label, value, rows = 4, onSave }: { label: string; value: string; rows?: number; onSave(text: string): void }) {
   const [text, setText] = useState(value);
-  return <textarea className="pm-text" aria-label={label} value={text} rows={4} onChange={(e) => setText(e.target.value)} onBlur={() => text !== value && onSave(text)} />;
+  return <textarea className="pm-text" aria-label={label} value={text} rows={rows} onChange={(e) => setText(e.target.value)} onBlur={() => text !== value && onSave(text)} />;
 }

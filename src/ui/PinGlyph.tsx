@@ -48,6 +48,8 @@ const UI = {
   prive: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   tourner: "M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4",
   carte: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14",
+  // arche ouverte sur un tourbillon
+  portail: "M5 21V10a7 7 0 0 1 14 0v11M3 21h18M12 9.5a2.5 2.5 0 1 1-2.5 2.5M12 9.5a4.5 4.5 0 0 1 4.5 4.5",
 } as const;
 export type UiGlyph = keyof typeof UI;
 

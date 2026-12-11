@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useSession } from "../../auth/SessionProvider";
 import { useBackend } from "../../data/BackendProvider";
 import type { Realm } from "../../data/cosmology";
-import { mapImage, paths } from "../../data/places";
+import { descendantCount, mapImage, mapTree, paths, rootMaps } from "../../data/places";
 import { useMaps } from "../../data/usePlaces";
 import { MapGlyph } from "../../ui/PinGlyph";
 import { AddMapForm } from "./MapForms";
@@ -17,7 +17,8 @@ export function RealmMaps({ realm }: { realm: Realm }) {
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
   const isMj = role === "mj";
-  const list = maps.filter((m) => m.realm === realm.id);
+  // seules les cartes principales : les autres s'ouvrent depuis leur carte parente
+  const list = rootMaps(maps, realm.id);
   if (!list.length && !isMj) return null;
 
   return (
@@ -29,6 +30,12 @@ export function RealmMaps({ realm }: { realm: Realm }) {
               <img src={mapImage(m)} alt="" width={160} height={100} loading="lazy" />
               <span className="realm-map-name">{m.name}</span>
               {m.subtitle && <span className="realm-map-sub">{m.subtitle}</span>}
+              {descendantCount(maps, m.key) > 0 && (
+                <span className="realm-map-count">
+                  <MapGlyph name="carte" size={13} />
+                  {descendantCount(maps, m.key)} {descendantCount(maps, m.key) > 1 ? "cartes intérieures" : "carte intérieure"}
+                </span>
+              )}
             </Link>
           </li>
         ))}
@@ -53,6 +60,7 @@ export function RealmMaps({ realm }: { realm: Realm }) {
           realm={realm.id}
           realmName={realm.name}
           taken={maps.map((m) => m.key)}
+          parents={mapTree(maps, realm.id).map(({ map, depth }) => ({ key: map.key, label: map.name, depth }))}
           onCancel={() => setAdding(false)}
           onSave={(m) => {
             setAdding(false);

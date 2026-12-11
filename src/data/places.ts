@@ -14,6 +14,8 @@ export interface PlaceMap {
   image: string;
   width: number;
   height: number;
+  /** Carte qui contient celle-ci (Édimbourg › Vieille Ville › Taverne). Absente : carte principale du royaume. */
+  parent?: string;
 }
 
 export const PLACE_MAPS: PlaceMap[] = [
@@ -31,6 +33,72 @@ export const PLACE_MAPS: PlaceMap[] = [
 /** Toutes les cartes : celles livrées avec le site puis celles ajoutées par le MJ. */
 export const allMaps = (custom?: CustomMaps | null) => [...PLACE_MAPS, ...(custom?.list ?? []).filter((m) => !PLACE_MAPS.some((p) => p.key === m.key))];
 export const isBuiltinMap = (key: string) => PLACE_MAPS.some((m) => m.key === key);
+
+/** Parente réelle d'une carte : ignorée si elle n'existe plus ou n'est pas dans le même royaume. */
+const parentOf = (maps: PlaceMap[], m: PlaceMap) => {
+  const p = m.parent ? maps.find((x) => x.key === m.parent) : undefined;
+  return p && p.realm === m.realm && p.key !== m.key ? p : undefined;
+};
+
+/** Les ancêtres d'une carte, du plus haut au plus proche (sans boucle même si les données en contiennent une). */
+export function mapAncestors(maps: PlaceMap[], m: PlaceMap): PlaceMap[] {
+  const chain: PlaceMap[] = [];
+  const seen = new Set([m.key]);
+  for (let p = parentOf(maps, m); p && !seen.has(p.key); p = parentOf(maps, p)) {
+    seen.add(p.key);
+    chain.unshift(p);
+  }
+  return chain;
+}
+
+/** Vrai si, en remontant les parentes, on retombe sur une carte déjà vue (données incohérentes). */
+const inCycle = (maps: PlaceMap[], m: PlaceMap) => {
+  const seen = new Set([m.key]);
+  for (let p = parentOf(maps, m); p; p = parentOf(maps, p)) {
+    if (seen.has(p.key)) return true;
+    seen.add(p.key);
+  }
+  return false;
+};
+
+/** Cartes principales d'un royaume : celles sans parente valable (ou prises dans une boucle, pour ne jamais les perdre). */
+export const rootMaps = (maps: PlaceMap[], realm: string) => maps.filter((m) => m.realm === realm && (!parentOf(maps, m) || inCycle(maps, m)));
+
+/** Cartes directement contenues dans une carte. */
+export const childMaps = (maps: PlaceMap[], key: string) => maps.filter((m) => m.key !== key && parentOf(maps, m)?.key === key);
+
+/** Nombre de cartes contenues, à tous les niveaux. */
+export function descendantCount(maps: PlaceMap[], key: string, seen = new Set<string>([key])): number {
+  return childMaps(maps, key).reduce((n, c) => (seen.has(c.key) ? n : (seen.add(c.key), n + 1 + descendantCount(maps, c.key, seen))), 0);
+}
+
+/** Cartes d'un royaume dans l'ordre de l'arbre, avec leur profondeur (pour les listes de choix). */
+export function mapTree(maps: PlaceMap[], realm: string): { map: PlaceMap; depth: number }[] {
+  const out: { map: PlaceMap; depth: number }[] = [];
+  const seen = new Set<string>();
+  const walk = (m: PlaceMap, depth: number) => {
+    if (seen.has(m.key)) return;
+    seen.add(m.key);
+    out.push({ map: m, depth });
+    childMaps(maps, m.key)
+      .sort((a, b) => a.name.localeCompare(b.name, "fr"))
+      .forEach((c) => walk(c, depth + 1));
+  };
+  rootMaps(maps, realm)
+    .sort((a, b) => a.name.localeCompare(b.name, "fr"))
+    .forEach((m) => walk(m, 0));
+  return out;
+}
+
+/** Une carte et toutes celles qu'elle contient : on ne peut pas ranger une carte dans l'une d'elles. */
+export const mapAndDescendants = (maps: PlaceMap[], key: string) => {
+  const keys = new Set([key]);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const m of maps) if (m.parent && keys.has(m.parent) && !keys.has(m.key)) (keys.add(m.key), (grew = true));
+  }
+  return keys;
+};
 
 /** URL d'image d'une carte : chemin relatif au site, ou adresse complète. */
 export const mapImage = (m: PlaceMap) => (/^https?:/.test(m.image) ? m.image : `${import.meta.env.BASE_URL}${m.image}`);
@@ -190,6 +258,19 @@ export interface PlaceNotes {
 }
 
 /** Cartes ajoutées par le MJ (document partagé). */
+/**
+ * À qui chaque carte est ouverte : `"all"` (toute la table) ou la liste des personnages (leur uid).
+ * Une carte absente de la liste est ouverte à tous : les cartes d'avant cette règle restent visibles.
+ */
+export type MapOpen = "all" | string[];
+export interface MapAccess {
+  open?: Record<string, MapOpen>;
+}
+export const isOpenTo = (access: MapAccess | null | undefined, key: string, uid: string) => {
+  const o = access?.open?.[key];
+  return o === undefined || o === "all" || o.includes(uid);
+};
+
 export interface CustomMaps {
   list?: PlaceMap[];
 }
@@ -211,6 +292,7 @@ export const paths = {
   favorites: (uid: string) => `users/${uid}/notes/favoris`,
   fog: (key: string) => `realms/${key}/info/fog`,
   customMaps: "shared/maps",
+  mapAccess: "shared/mapAccess",
 };
 
 export const newId = () =>

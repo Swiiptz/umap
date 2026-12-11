@@ -64,6 +64,8 @@ function Actions({ onCancel, onDelete, deleteLabel, disabled }: { onCancel(): vo
 export interface LinkTarget {
   value: string;
   label: string;
+  /** Rubrique de la liste (« Cartes · Terre », « Royaumes de l'Atlas »). */
+  group: string;
 }
 
 /** Point ou texte posé sur la carte. `scope` : partagé avec la table, ou visible de moi seul. */
@@ -82,11 +84,13 @@ export function PinForm({
   isMj: boolean;
   isPrivate: boolean;
   links: LinkTarget[];
-  onSave(pin: Pin, isPrivate: boolean): void;
+  onSave(pin: Pin, isPrivate: boolean, makeReturn: boolean): void;
   onCancel(): void;
   onDelete?: () => void;
 }) {
   const label = initial.kind === "label";
+  const model = initial.kind === "model";
+  const [back, setBack] = useState(true);
   const [pin, setPin] = useState<Pin>({ ...initial, icon: label ? undefined : pinIcon(initial.icon) });
   const [tags, setTags] = useState((initial.tags ?? []).join(", "));
   const [priv, setPriv] = useState(isPrivate);
@@ -96,13 +100,15 @@ export function PinForm({
     const next: PinLink | undefined = kind === "map" ? { map: id } : kind === "realm" ? { realm: id } : undefined;
     setPin({ ...pin, link: next });
   };
-  const title = label ? (isNew ? "Nouveau texte" : "Modifier le texte") : isNew ? "Nouveau point" : "Modifier le point";
+  const title = label ? (isNew ? "Nouveau texte" : "Modifier le texte") : model ? "Modifier le lieu" : isNew ? "Nouveau point" : "Modifier le point";
+  // un passage retour n'a de sens que vers une nouvelle carte, et pour un élément partagé
+  const canReturn = !priv && !!pin.link?.map && pin.link.map !== initial.link?.map;
   const submit = () => {
     if (!pin.name.trim()) return;
     const clean: Pin = { ...pin, name: pin.name.trim(), tags: tags.split(",").map((t) => t.trim()).filter(Boolean) };
     if (!clean.link) delete clean.link;
     if (priv) delete clean.hidden;
-    onSave(clean, priv);
+    onSave(clean, priv, canReturn && back);
   };
   return (
     <Dialog
@@ -115,7 +121,7 @@ export function PinForm({
         <span className="field-label">{label ? "Texte" : "Nom"}</span>
         <input required autoFocus value={pin.name} onChange={(e) => setPin({ ...pin, name: e.target.value })} />
       </label>
-      {!label && (
+      {!label && !model && (
         <fieldset className="pm-choices">
           <legend className="field-label">Pictogramme</legend>
           {PIN_ICONS.map((i) => (
@@ -125,7 +131,7 @@ export function PinForm({
           ))}
         </fieldset>
       )}
-      <Swatches colors={PIN_COLORS} value={pin.color} onChange={(c) => setPin({ ...pin, color: c })} />
+      {!model && <Swatches colors={PIN_COLORS} value={pin.color} onChange={(c) => setPin({ ...pin, color: c })} />}
       {label ? (
         <fieldset className="pm-choices pm-segmented">
           <legend className="field-label">Taille</legend>
@@ -156,12 +162,24 @@ export function PinForm({
               <span className="field-label">Mène vers</span>
               <select value={link} onChange={(e) => setLink(e.target.value)}>
                 <option value="">Aucun lien</option>
-                {links.map((l) => (
-                  <option key={l.value} value={l.value}>
-                    {l.label}
-                  </option>
+                {[...new Set(links.map((l) => l.group))].map((g) => (
+                  <optgroup key={g} label={g}>
+                    {links
+                      .filter((l) => l.group === g)
+                      .map((l) => (
+                        <option key={l.value} value={l.value}>
+                          {l.label}
+                        </option>
+                      ))}
+                  </optgroup>
                 ))}
               </select>
+            </label>
+          )}
+          {canReturn && (
+            <label className="check">
+              <input type="checkbox" checked={back} onChange={(e) => setBack(e.target.checked)} />
+              Créer le passage retour sur la carte d'arrivée
             </label>
           )}
         </>
@@ -211,8 +229,34 @@ export function ZoneForm({ initial, isNew, onSave, onCancel, onDelete }: { initi
 }
 
 /** Ajout d'une carte par le MJ : l'image doit être servie par le site (maps/…) ou par une adresse publique. */
-export function AddMapForm({ realm, realmName, taken, onSave, onCancel }: { realm: string; realmName: string; taken: string[]; onSave(m: PlaceMap): void; onCancel(): void }) {
-  const [name, setName] = useState("");
+export interface ParentChoice {
+  key: string;
+  label: string;
+  depth: number;
+}
+
+export function AddMapForm({
+  realm,
+  realmName,
+  taken,
+  parents = [],
+  initialParent = "",
+  initialName = "",
+  onSave,
+  onCancel,
+}: {
+  realm: string;
+  realmName: string;
+  taken: string[];
+  /** Cartes du royaume où ranger la nouvelle, dans l'ordre de l'arbre. */
+  parents?: ParentChoice[];
+  initialParent?: string;
+  initialName?: string;
+  onSave(m: PlaceMap): void;
+  onCancel(): void;
+}) {
+  const [name, setName] = useState(initialName);
+  const [parent, setParent] = useState(initialParent);
   const [subtitle, setSubtitle] = useState("");
   const [image, setImage] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
@@ -224,7 +268,9 @@ export function AddMapForm({ realm, realmName, taken, onSave, onCancel }: { real
     img.onload = () => {
       let key = slugify(name);
       for (let i = 2; taken.includes(key); i++) key = `${slugify(name)}-${i}`;
-      onSave({ key, realm, name: name.trim(), subtitle: subtitle.trim(), image: image.trim().replace(/^\//, ""), width: img.naturalWidth, height: img.naturalHeight });
+      const m: PlaceMap = { key, realm, name: name.trim(), subtitle: subtitle.trim(), image: image.trim().replace(/^\//, ""), width: img.naturalWidth, height: img.naturalHeight };
+      if (parent) m.parent = parent;
+      onSave(m);
     };
     img.onerror = () => setState("error");
     img.src = src;
@@ -254,6 +300,7 @@ export function AddMapForm({ realm, realmName, taken, onSave, onCancel }: { real
         <span className="field-label">Sous-titre</span>
         <input value={subtitle} placeholder="Le palais et son parc" onChange={(e) => setSubtitle(e.target.value)} />
       </label>
+      {parents.length > 0 && <ParentSelect parents={parents} value={parent} onChange={setParent} />}
       <label className="field">
         <span className="field-label">Image</span>
         <input required value={image} placeholder="maps/holyrood.png ou https://…" onChange={(e) => (setImage(e.target.value), setState("idle"))} />
@@ -265,5 +312,23 @@ export function AddMapForm({ realm, realmName, taken, onSave, onCancel }: { real
         </p>
       )}
     </Dialog>
+  );
+}
+
+/** « Se trouve dans » : la carte parente, indentée selon sa profondeur dans l'arbre. */
+export function ParentSelect({ parents, value, onChange, label = "Se trouve dans" }: { parents: ParentChoice[]; value: string; onChange(key: string): void; label?: string }) {
+  return (
+    <label className="field">
+      <span className="field-label">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Aucune, carte principale du royaume</option>
+        {parents.map((p) => (
+          <option key={p.key} value={p.key}>
+            {"\u2003".repeat(p.depth)}
+            {p.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

@@ -30,6 +30,29 @@ Priorité : **P1** gêne l'usage · **P2** se remarque · **P3** finition.
 - [ ] **P3 — Curseurs dédiés** par outil (pinceau de brume, gomme, crayon) dessinés dans le style gravure.
 - [ ] **P3 — Mobile : palette en tiroir.** Sur téléphone, la palette pourrait monter en tiroir depuis le bas avec une poignée, plutôt qu'au-dessus du rail.
 
+## Modèles 3D comme points d'intérêt
+
+Un modèle posé (bâtiment, crypte, arche, satellite…) n'est pas un décor : c'est un lieu où l'on peut entrer.
+
+Fait :
+- [x] **P1 — Nom, notes, étiquettes** propres à chaque modèle (« Taverne du Pendu » plutôt que « Immeuble de briques »).
+- [x] **P1 — Destination** : un modèle peut mener vers une autre carte (l'intérieur du bâtiment, le quartier voisin) ou vers un royaume de l'Atlas.
+- [x] **P1 — Passage retour** créé automatiquement sur la carte d'arrivée, pour pouvoir revenir.
+- [x] **P1 — Traverser** : double-clic sur le modèle, ou bouton dans sa fiche ; la carte d'arrivée s'ouvre centrée sur le passage retour.
+- [x] **P1 — Dans le carnet** : les modèles figurent dans la liste des points (avec leur vignette), cherchables par nom ou étiquette, et peuvent être mis en favori.
+- [x] **P2 — Nom sur la carte** quand on zoome ou qu'on le sélectionne, avec une marque discrète s'il mène ailleurs.
+
+À faire :
+- [ ] **P2 — Animation de passage** : zoom sur le modèle puis fondu vers la carte d'arrivée, au lieu d'un changement sec.
+- [ ] **P2 — Survol** : léger soulèvement du modèle et son nom en infobulle, pour sentir qu'il est cliquable.
+- [ ] **P2 — Passage verrouillé** : un passage peut être « scellé » par le MJ (visible, mais impossible à traverser tant qu'il ne l'ouvre pas).
+- [ ] **P2 — Couleur du modèle** : teinter un modèle (repaire d'une Tradition, bâtiment de la Technocratie) pour le lire d'un coup d'œil.
+- [ ] **P2 — Visibilité par joueur** : révéler un lieu à un seul personnage plutôt qu'à toute la table.
+- [ ] **P3 — Sons et ambiance** : une courte ambiance sonore associée à un lieu, jouée à l'ouverture de sa fiche.
+- [ ] **P3 — Modèles animés** (fumée d'une cheminée, rotation d'une antenne, lueur d'un cercle de pierres) pour signaler un lieu actif.
+- [ ] **P3 — Fil d'Ariane des passages** : « Édimbourg › Vieille Ville › Taverne » en haut du carnet quand on est entré par des passages.
+- [ ] **P3 — Arrivée sur une carte sans passage retour** : centrer sur un point d'arrivée défini par le MJ.
+
 ## Atlas et fiche du royaume
 
 - [ ] **P2 — Défilement des cartes.** Au-delà de 4 cartes par royaume, passer la rangée en carrousel horizontal avec accroche (`scroll-snap`).

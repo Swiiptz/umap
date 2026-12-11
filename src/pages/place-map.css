@@ -67,33 +67,41 @@
   opacity: 0.45;
   mix-blend-mode: multiply;
 }
-.pm-zone {
-  fill: color-mix(in srgb, var(--zone) 14%, transparent);
-  stroke: var(--zone);
-  stroke-dasharray: 6 4;
-  stroke-linejoin: round;
+.pm-world-over > .pm-zones {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
-.pm-zone.is-hidden { stroke-dasharray: 2 4; fill-opacity: 0.5; }
+.pm-zone path { stroke-linejoin: round; }
+.pm-zone-halo { fill: color-mix(in srgb, var(--zone) 22%, transparent); stroke: rgba(8, 10, 28, 0.55); }
+.pm-zone-edge { fill: none; stroke: var(--zone); }
+.pm-zone.is-hidden .pm-zone-halo { fill: color-mix(in srgb, var(--zone) 10%, transparent); }
 .is-gomme .pm-line,
-.is-gomme .pm-zone { pointer-events: visibleStroke; cursor: pointer; }
+.is-gomme .pm-zone-edge { pointer-events: visibleStroke; cursor: pointer; }
 .is-gomme .pm-line:hover { opacity: 0.8; }
 .pm-zone-draft path { fill: none; stroke: var(--gold-bright); stroke-dasharray: 5 4; }
 .pm-zone-draft circle { fill: var(--gold-bright); }
 .pm-zone-name {
   position: absolute;
   transform: translate(-50%, -50%) scale(var(--inv));
-  padding: 2px 10px;
-  border: 1px solid color-mix(in srgb, var(--zone) 60%, transparent);
+  padding: 0 4px;
+  border: 1px solid transparent;
   border-radius: var(--radius-s);
-  background: var(--plate);
-  color: var(--text);
+  background: none;
+  color: color-mix(in srgb, var(--zone) 35%, #fff);
   font-family: var(--font-label);
   font-style: italic;
-  font-size: 0.875rem;
+  font-size: 1.0625rem;
+  letter-spacing: 0.02em;
   white-space: nowrap;
+  text-shadow: 0 0 2px #080a1c, 0 0 6px #080a1c, 0 0 12px rgba(8, 10, 28, 0.8);
 }
 .pm-zone-name:disabled { cursor: default; opacity: 1; }
-.pm-zone-name.is-hidden { border-style: dashed; }
+.pm-zone-name:not(:disabled):hover { border-color: color-mix(in srgb, var(--zone) 60%, transparent); }
+.pm-zone-name.is-hidden { opacity: 0.75; }
 
 /* ---------- brouillard */
 .pm-fog {
@@ -103,8 +111,10 @@
   height: 100%;
   pointer-events: none !important;
 }
-.pm-fog-veil { fill: #0b0d22; opacity: 0.97; }
-.pm-fog.is-mj .pm-fog-veil { opacity: 0.5; }
+/* joueurs : la carte disparaît entièrement ; MJ : on devine encore les rues pour savoir où dévoiler */
+.pm-fog-veil { fill: #0b0d22; }
+.pm-fog-mist { opacity: 0.35; }
+.pm-fog.is-mj > g { opacity: 0.86; }
 
 /* ---------- points : taille constante quel que soit le zoom (contre-échelle --inv) */
 .pm-item { touch-action: none; }
@@ -657,6 +667,7 @@
 .realm-map:hover img { filter: none; }
 .realm-map-name { padding: 4px 6px 0; font-family: var(--font-display); font-size: 1.0625rem; line-height: 1.15; }
 .realm-map-sub { padding: 0 6px; color: var(--text-muted); font-family: var(--font-label); font-style: italic; font-size: 0.8125rem; line-height: 1.3; }
+.realm-map-count { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; color: var(--gold); font-size: var(--text-s); }
 .realm-map.is-add { place-items: center; align-content: center; min-height: 9rem; border-style: dashed; background: none; box-shadow: none; color: var(--text-muted); }
 .realm-map.is-add:hover { color: var(--gold-bright); }
 .realm-map-plus { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: 50%; }
@@ -694,3 +705,117 @@
 .pm-pin-mark { position: relative; }
 /* en dessin (surligneur, brouillard, zone, gomme), les éléments posés laissent passer le geste */
 .pm-viewport:is(.is-surligner, .is-brume, .is-zone, .is-gomme) .pm-world-over > * { pointer-events: none; }
+
+/* nom d'un modèle 3D posé : sous son emprise, à taille d'écran constante */
+.pm-model-handle { display: grid; place-items: end center; }
+.pm-model-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  translate: 0 100%;
+  transform: scale(var(--inv));
+  transform-origin: top center;
+  padding: 0 4px;
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-size: var(--text-s);
+  white-space: nowrap;
+  text-shadow: 0 0 2px #080a1c, 0 0 6px #080a1c;
+  pointer-events: none;
+}
+.pm-list-preview { width: 28px; height: 28px; flex: none; object-fit: contain; }
+
+/* chemin dans l'arbre des cartes : Royaume › Édimbourg › Vieille Ville */
+.pm-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--space-1); }
+.pm-crumbs > .pm-crumb + .pm-crumb::before { content: "›"; margin-right: var(--space-1); color: var(--text-muted); }
+
+/* cartes contenues dans le lieu */
+.pm-inner-maps { display: grid; gap: var(--space-1); margin: 0 0 var(--space-2); padding: 0; list-style: none; }
+.pm-inner-map {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms var(--ease-out);
+}
+.pm-inner-map:hover { border-color: var(--line-strong); }
+.pm-inner-map:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pm-inner-map img { width: 56px; height: 40px; flex: none; object-fit: cover; border-radius: 2px; }
+.pm-inner-map > span { display: grid; min-width: 0; }
+.pm-inner-name { font-family: var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-inner-sub { color: var(--text-muted); font-family: var(--font-label); font-style: italic; font-size: var(--text-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-map-admin { display: grid; gap: var(--space-2); }
+
+/* ---------- onglets du carnet : Lieu · Points · Notes · MJ */
+.pm-tabs {
+  position: sticky;
+  top: calc(var(--space-5) * -1);
+  z-index: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  margin: calc(var(--space-5) * -1) calc(var(--space-2) * -1) 0;
+  padding: var(--space-2);
+  background: var(--ink-1);
+}
+.pm-tabs::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  box-shadow: inset 0 0 0 2px var(--ink-1), inset 0 0 0 3px var(--line);
+  pointer-events: none;
+}
+.pm-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.pm-tab:hover { color: var(--gold-bright); }
+.pm-tab[aria-selected="true"] { color: var(--gold-bright); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.pm-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
+.pm-tab .num { font-family: var(--font-ui); font-size: 0.75rem; color: var(--text-faint); }
+.pm-tab[aria-selected="true"] .num { color: var(--gold); }
+
+.pm-panel-head { padding-bottom: var(--space-3); }
+.pm-tabpanel { display: grid; align-content: start; gap: var(--space-5); min-width: 0; animation: pm-tab-in 160ms var(--ease-out) both; }
+@keyframes pm-tab-in { from { opacity: 0; translate: 0 4px; } }
+.pm-search-row { display: flex; gap: var(--space-2); align-items: stretch; }
+.pm-search-row .pm-search { flex: 1; min-width: 0; }
+.pm-search-row .pm-chip { flex: none; }
+.pm-search-row .pm-chip .num { margin-left: 4px; color: var(--gold); }
+.pm-filters { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-s); }
+.pm-inner-map { position: relative; }
+.pm-inner-map > svg { margin-left: auto; flex: none; color: var(--text-muted); }
+
+/* lieu scellé pour un joueur */
+.pm-sealed { display: grid; justify-items: center; gap: var(--space-3); max-width: 28rem; margin: 12vh auto; padding: var(--space-5); text-align: center; color: var(--text-muted); }
+.pm-sealed svg { color: var(--gold); }
+.pm-sealed h1 { margin: 0; font-family: var(--font-display); font-weight: 400; color: var(--text); }
+.pm-sealed p { margin: 0; font-family: var(--font-label); font-style: italic; }
+
+@media (max-width: 900px) {
+  .pm-tabs { top: 0; margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-tabpanel { animation: none; }
+  .pm-tab { transition: none; }
+}
