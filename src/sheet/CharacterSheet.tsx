@@ -24,6 +24,7 @@ import {
   readHealth,
   woundPenalty,
   xpTotals,
+  creationBudget,
   type Affiliation,
   type Character,
   type Damage,
@@ -121,6 +122,8 @@ function SheetBody({ uid }: { uid: string }) {
         </ul>
         <XpGauge totals={totals} creation={creation} onToggle={isMj ? () => void save({ creationMode: !creation }) : undefined} />
       </header>
+
+      {editable && creation && <CreationPanel c={c} />}
 
       {editable ? (
         <details className="cs-section cs-identity-box">
@@ -293,11 +296,30 @@ function SphereBonus({ name, items }: { name: string; items: InventoryItem[] }) 
   return b.dice || b.difficulty ? <li><RuleName target={{ name }} /> <TraitBonus name={name} /></li> : null;
 }
 
+/** Chaque section porte une Sphère : sa rune et son filet de titre prennent sa couleur. */
+const SECTION_SPHERE: Record<string, (typeof SPHERE_IDS)[number]> = {
+  Attributs: "vie",
+  Capacités: "psyche",
+  Sphères: "prime",
+  "Arété et Volonté": "esprit",
+  "Quintessence et Paradoxe": "prime",
+  Santé: "vie",
+  Historiques: "correspondance",
+  Focus: "esprit",
+  Inventaire: "matiere",
+  Expérience: "temps",
+  Notes: "psyche",
+};
+
 function Section({ title, rule, className, children }: { title: string; rule?: boolean; className?: string; children: ReactNode }) {
   const h = useId();
+  const sphere = SECTION_SPHERE[title];
   return (
-    <section className={`cs-section${className ? ` ${className}` : ""}`} aria-labelledby={h}>
-      <h2 id={h}>{rule ? <RuleName target={{ name: title }} /> : title}</h2>
+    <section className={`cs-section${className ? ` ${className}` : ""}`} aria-labelledby={h} data-sphere={sphere}>
+      <h2 id={h}>
+        {sphere && <Rune name={sphere} size={22} className="cs-section-rune" aria-hidden="true" />}
+        {rule ? <RuleName target={{ name: title }} /> : title}
+      </h2>
       {children}
     </section>
   );
@@ -812,4 +834,68 @@ function PurchaseDialog({ c, t, isMj, onCancel, onConfirm }: { c: Character; t: 
 /** Accord français : singulier pour 0 et 1. */
 function pl(n: number, word: string) {
   return Math.abs(n) > 1 ? `${word}s` : word;
+}
+
+/** Budgets de création (p. 252-253) : points gratuits, points de bonus et règles à respecter. */
+function CreationPanel({ c }: { c: Character }) {
+  const b = creationBudget(c);
+  const groups = [
+    { title: "Attributs", lines: b.lines.filter((l) => l.key.startsWith("attr-")) },
+    { title: "Capacités", lines: b.lines.filter((l) => l.key.startsWith("abil-") && l.budget) },
+    { title: "Avantages", lines: b.lines.filter((l) => l.key === "bg" || l.key === "sph") },
+  ];
+  const extras = b.lines.filter((l) => l.bonus > 0);
+  const over = b.bonusUsed > b.bonusBudget;
+  const h = useId();
+  return (
+    <section className="cs-section cs-creation" aria-labelledby={h} data-sphere="prime">
+      <h2 id={h}>
+        <Rune name="prime" size={22} className="cs-section-rune" />
+        Création
+      </h2>
+      <div className="cs-creation-grid">
+        {groups.map((g) => (
+          <div key={g.title} className="cs-creation-group">
+            <h3>{g.title}</h3>
+            <ul>
+              {g.lines.map((l) => (
+                <li key={l.key} className={l.used < l.budget ? "is-left" : l.bonus ? "is-over" : "is-full"}>
+                  <span>{l.label}</span>
+                  <span className="num">
+                    {l.used}/{l.budget}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div className="cs-creation-group cs-creation-bonus">
+          <h3>Points de bonus</h3>
+          <p className={`cs-creation-total num${over ? " is-over" : ""}`}>
+            <strong>{b.bonusUsed}</strong>/{b.bonusBudget}
+          </p>
+          <div className="xp-bar" role="img" aria-label={`${b.bonusUsed} points de bonus sur ${b.bonusBudget}`}>
+            <span style={{ width: "100%", transform: `scaleX(${Math.min(1, b.bonusUsed / b.bonusBudget)})` }} />
+          </div>
+          {extras.length > 0 && (
+            <ul>
+              {extras.map((l) => (
+                <li key={l.key}>
+                  <span>{l.label}</span>
+                  <span className="num">{l.bonus}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      {b.issues.length > 0 && (
+        <ul className="cs-creation-issues" aria-label="À corriger">
+          {b.issues.map((i) => (
+            <li key={i}>{i}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }

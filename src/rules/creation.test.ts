@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { creationBudget, type Character } from "./m20";
+
+const base: Character = {
+  identity: { affinitySphere: "Forces" },
+  attributes: { Force: 3, Dextérité: 3, Vigueur: 4, Charisme: 3, Manipulation: 2, Apparence: 3, Perception: 2, Intelligence: 2, Astuce: 2 },
+  talents: { Vigilance: 3, Intuition: 3, Expression: 3, Empathie: 3, Athlétisme: 1 },
+  skills: { Furtivité: 3, Méditation: 3, Recherche: 3 },
+  knowledges: { Occultisme: 3, Cosmologie: 2 },
+  backgrounds: [{ name: "Avatar/Génie", rating: 3 }, { name: "Mentor", rating: 4 }],
+  spheres: { Forces: 1, Prime: 1, Correspondance: 1, Vie: 1, Esprit: 1, Matière: 1 },
+  arete: 1, willpower: 5, quintessence: 3,
+  focus: { instruments: ["a", "b", "c", "d", "e", "f", "g"] },
+};
+const bonusOf = (c: Character) => creationBudget(c).bonusUsed;
+
+describe("budget de création", () => {
+  it("une fiche exactement dans les budgets ne coûte aucun bonus et n'a aucun problème", () => {
+    const b = creationBudget(base);
+    expect(b.bonusUsed).toBe(0);
+    expect(b.issues).toEqual([]);
+    expect(b.lines.filter((l) => l.budget).map((l) => [l.used, l.budget])).toEqual([[7, 7], [5, 5], [3, 3], [13, 13], [9, 9], [5, 5], [7, 7], [6, 6]]);
+  });
+
+  it("classe les groupes pour minimiser le bonus", () => {
+    // Le Mental devient le groupe le plus dépensé : il prend le budget de 7.
+    const c = { ...base, attributes: { ...base.attributes, Force: 1, Dextérité: 1, Vigueur: 2, Perception: 4, Intelligence: 3, Astuce: 3 } };
+    expect(bonusOf(c)).toBe(0);
+  });
+
+  it("applique le barème des bonus", () => {
+    expect(bonusOf({ ...base, attributes: { ...base.attributes, Astuce: 3 } })).toBe(5);
+    expect(bonusOf({ ...base, talents: { ...base.talents, Vigilance: 4 } })).toBe(2);
+    expect(bonusOf({ ...base, spheres: { ...base.spheres, Temps: 1 } })).toBe(7);
+    expect(bonusOf({ ...base, arete: 3 })).toBe(8);
+    expect(bonusOf({ ...base, willpower: 7 })).toBe(2);
+    expect(bonusOf({ ...base, quintessence: 8 })).toBe(2);
+    expect(bonusOf({ ...base, backgrounds: [...base.backgrounds!, { name: "Ressources", rating: 2 }] })).toBe(2);
+  });
+
+  it("signale les règles de création non respectées", () => {
+    const issues = creationBudget({ ...base, arete: 4, willpower: 10, backgrounds: [{ name: "Mentor", rating: 7 }], spheres: { Prime: 5 }, focus: {} }).issues.join(" ");
+    for (const part of ["Avatar", "Arété", "dépasse", "Forces", "instruments", "bonus"]) expect(issues).toContain(part);
+  });
+});

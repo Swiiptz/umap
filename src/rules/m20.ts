@@ -298,3 +298,83 @@ export function backgroundSpend(c: Character): number {
 }
 
 export const sphereSpend = (c: Character) => sum(c.spheres);
+
+// ---------------------------------------------------------------- budget de création (p. 252-253)
+
+export interface BudgetLine {
+  key: string;
+  label: string;
+  /** Points pris sur le budget gratuit. */
+  used: number;
+  budget: number;
+  /** Points de bonus nécessaires pour ce qui dépasse. */
+  bonus: number;
+}
+
+export interface CreationBudget {
+  lines: BudgetLine[];
+  bonusUsed: number;
+  bonusBudget: number;
+  /** Règles de création non respectées. */
+  issues: string[];
+}
+
+/**
+ * Répartit les points de la fiche sur les budgets gratuits puis sur les points de bonus.
+ * Le classement des groupes (7/5/3, 13/9/5) est déduit : le groupe le plus dépensé reçoit le plus gros
+ * budget, ce qui minimise toujours le coût en bonus.
+ */
+export function creationBudget(c: Character): CreationBudget {
+  const lines: BudgetLine[] = [];
+  const issues: string[] = [];
+
+  const ranked = <K extends string>(spend: Record<K, number>, budgets: number[]) =>
+    (Object.entries(spend) as [K, number][]).sort((a, b) => b[1] - a[1]).map(([k, v], i) => ({ k, v, budget: budgets[i] }));
+
+  for (const { k, v, budget } of ranked(attributeSpend(c), CREATION.attributes)) {
+    const over = Math.max(0, v - budget);
+    lines.push({ key: `attr-${k}`, label: k, used: v - over, budget, bonus: over * BONUS_COST.attribute });
+  }
+
+  // Capacités : au-delà de 3, chaque point se paie en bonus ; le reste se classe 13/9/5.
+  const base: Record<string, number> = {};
+  let aboveCap = 0;
+  for (const g of ABILITY_GROUPS) {
+    const values = Object.values(c[g.id] ?? {}) as number[];
+    base[g.id] = values.reduce((s, v) => s + Math.min(v || 0, CREATION.abilityCap), 0);
+    aboveCap += values.reduce((s, v) => s + Math.max(0, (v || 0) - CREATION.abilityCap), 0);
+  }
+  for (const { k, v, budget } of ranked(base, CREATION.abilities)) {
+    const over = Math.max(0, v - budget);
+    const label = ABILITY_GROUPS.find((g) => g.id === k)?.label ?? k;
+    lines.push({ key: `abil-${k}`, label, used: v - over, budget, bonus: over * BONUS_COST.ability });
+  }
+  if (aboveCap) lines.push({ key: "abil-cap", label: "Capacités au-delà de 3", used: 0, budget: 0, bonus: aboveCap * BONUS_COST.ability });
+
+  const bg = backgroundSpend(c);
+  lines.push({ key: "bg", label: "Historiques", used: Math.min(bg, CREATION.backgrounds), budget: CREATION.backgrounds, bonus: Math.max(0, bg - CREATION.backgrounds) * BONUS_COST.background });
+
+  const sp = sphereSpend(c);
+  lines.push({ key: "sph", label: "Sphères", used: Math.min(sp, CREATION.spheres), budget: CREATION.spheres, bonus: Math.max(0, sp - CREATION.spheres) * BONUS_COST.sphere });
+
+  const arete = c.arete ?? 1;
+  const wp = c.willpower ?? CREATION.willpower;
+  const avatar = (c.backgrounds ?? []).find((b) => backgroundName(b.name) === "Avatar/Génie")?.rating ?? 0;
+  const q = c.quintessence ?? avatar;
+  lines.push({ key: "arete", label: "Arété au-delà de 1", used: 0, budget: 0, bonus: Math.max(0, arete - 1) * BONUS_COST.arete });
+  lines.push({ key: "wp", label: "Volonté au-delà de 5", used: 0, budget: 0, bonus: Math.max(0, wp - CREATION.willpower) * BONUS_COST.willpower });
+  lines.push({ key: "q", label: "Quintessence au-delà de l'Avatar", used: 0, budget: 0, bonus: Math.ceil(Math.max(0, q - avatar) / 4) * BONUS_COST.quintessencePer4 });
+
+  if (avatar < 1) issues.push("Avatar : 1 point au moins.");
+  if (arete > CREATION.areteMax) issues.push(`Arété : ${CREATION.areteMax} au plus à la création.`);
+  const spheres = c.spheres ?? {};
+  if (Object.values(spheres).some((v) => v > arete)) issues.push("Aucune Sphère ne dépasse l'Arété.");
+  const affinity = c.identity?.affinitySphere;
+  if (!affinity) issues.push("Choisir une Sphère d'affinité.");
+  else if (!(spheres[affinity] > 0)) issues.push(`${affinity} : 1 point au moins (Sphère d'affinité).`);
+  if ((c.focus?.instruments?.length ?? 0) < 7) issues.push("Focus : 7 instruments au moins.");
+
+  const bonusUsed = lines.reduce((s, l) => s + l.bonus, 0);
+  if (bonusUsed > CREATION.bonus) issues.push(`Points de bonus : ${bonusUsed} dépensés sur ${CREATION.bonus}.`);
+  return { lines, bonusUsed, bonusBudget: CREATION.bonus, issues };
+}

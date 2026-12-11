@@ -805,6 +805,10 @@ button.dot:focus-visible {
 .chip-add {
   display: flex;
   gap: var(--space-2);
+  min-width: 0;
+}
+.chip-add .btn {
+  flex: none;
 }
 .chip-add input {
   flex: 1;
@@ -1280,7 +1284,6 @@ button.dot:focus-visible {
 .wheel-decoration { transform-origin: 220px 220px; animation: wheel-turn 240s linear infinite; }
 .wheel-cell { transition: fill 200ms, stroke 200ms; }
 .wheel-open:hover .wheel-rune { stroke-width: 2; }
-.wheel-node-ring { filter: drop-shadow(0 0 3px var(--sphere)); }
 .wheel.is-critical .wheel-cell.is-p, .wheel.is-critical .wheel-cell.is-pp { animation: paradox-alert 1.4s ease-in-out infinite; }
 .health-track li.is-hit, .health-penalty, .health-now strong { color: var(--danger); }
 @keyframes sheet-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
@@ -1366,3 +1369,50 @@ button.dot:focus-visible {
 .rule-quick-ranks .rule-levels li { padding-inline: var(--space-2); }
 
 .rule-quick-ranks > summary { cursor: pointer; color: var(--gold-bright); }
+
+/* ---------- hiérarchie de couleur : chaque section porte sa Sphère */
+.cs-section h2 { gap: var(--space-3); }
+.cs-section-rune { flex: none; color: var(--sphere, var(--gold)); }
+.cs-section[data-sphere] h2::after {
+  border-block-color: color-mix(in srgb, var(--sphere) 40%, var(--line));
+}
+/* Niveaux : l'or monte avec la valeur, le rouge reste au danger */
+.cs-trait:not(.is-zero) .cs-trait-num { color: var(--gold); }
+.cs-trait:has(.dot.is-on:nth-child(4)) .cs-trait-num { color: var(--gold-bright); font-weight: 600; }
+.cs-trait.is-zero .rule-name { color: var(--text-faint); }
+.cs-section h3 { letter-spacing: .06em; }
+
+/* ---------- budget de création */
+.cs-creation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+.cs-creation-group h3 { margin: 0 0 var(--space-2); }
+.cs-creation-group ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.cs-creation-group li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border-bottom: 1px dotted var(--line);
+  color: var(--text-muted);
+}
+.cs-creation-group li .num { font-family: var(--font-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--text); }
+.cs-creation-group li.is-left .num { color: var(--gold-bright); }
+.cs-creation-group li.is-full .num { color: var(--text-faint); }
+.cs-creation-group li.is-over .num { color: var(--danger); }
+.cs-creation-total { margin: 0 0 var(--space-2); font-family: var(--font-ui); font-variant-numeric: lining-nums; color: var(--text-muted); }
+.cs-creation-total strong { font-size: 1.75rem; font-weight: 600; color: var(--gold-bright); }
+.cs-creation-total.is-over strong { color: var(--danger); }
+.cs-creation-bonus ul { margin-top: var(--space-3); }
+.cs-creation-issues {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--danger) 6%, transparent);
+  color: var(--text);
+  display: grid;
+  gap: var(--space-1);
+}
