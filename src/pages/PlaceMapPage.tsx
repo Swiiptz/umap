@@ -944,6 +944,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     else if (pin.link?.realm) navigate("/", { state: { realm: pin.link.realm } });
   };
   const linkLabel = (pin: Pin) => {
+    if (pin.sealed && !isMj) return null;
     if (pin.link?.map) {
       const m = maps.find((x) => x.key === pin.link!.map);
       return m ? `${pin.kind === "model" ? "Traverser" : "Ouvrir la carte"} · ${m.name}` : null;
@@ -1128,13 +1129,13 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                     width: Math.max(size, 18 / view.s),
                     height: Math.max(size * 0.8, 16 / view.s),
                   }}
-                  aria-label={item.data.link ? `${item.data.name}, passage` : item.data.name}
+                  aria-label={item.data.link ? `${item.data.name}, passage${item.data.sealed ? " scellé" : ""}` : item.data.name}
                   title={item.data.name}
                   {...itemHandlers(item)}
                 >
                   {(selected === item.key || showNames) && (
                     <span className="pm-model-name" style={{ ["--inv" as string]: 1 / view.s }}>
-                      {item.data.link && <MapGlyph name="portail" size={13} />}
+                      {item.data.link && <MapGlyph name={item.data.sealed ? "prive" : "portail"} size={13} />}
                       {item.data.name}
                     </span>
                   )}
@@ -1165,7 +1166,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             {pins.map((item) => {
               const { key, data } = item;
               const at = drag?.key === key ? drag : data;
-              const cls = ["pm-item", "pm-pin", selected === key && "is-selected", data.hidden && "is-hidden", isMj && data.only?.length && "is-only", item.scope === "private" && "is-private", data.link && "is-link", revealing.has(key) && "is-revealing"];
+              const cls = ["pm-item", "pm-pin", selected === key && "is-selected", data.hidden && "is-hidden", isMj && data.only?.length && "is-only", item.scope === "private" && "is-private", data.link && "is-link", data.link && data.sealed && "is-sealed", revealing.has(key) && "is-revealing"];
               return (
                 <button
                   key={key}
@@ -2020,11 +2021,17 @@ function ItemDetail({
         </ul>
       )}
       {data.notes && <p className="pm-desc">{data.notes}</p>}
-      {!linkLabel && data.link && (
+      {data.link && (data.sealed || !linkLabel) && (
         <p className="pm-hidden-note">
           <MapGlyph name="prive" size={16} />
           Passage scellé
         </p>
+      )}
+      {isMj && data.link && item.scope === "shared" && (
+        <button type="button" className="btn" aria-pressed={!!data.sealed} onClick={() => onPatch({ sealed: !data.sealed })}>
+          <MapGlyph name={data.sealed ? "portail" : "prive"} size={16} />
+          {data.sealed ? "Ouvrir le passage" : "Sceller le passage"}
+        </button>
       )}
       {linkLabel && (
         <button type="button" className="btn" onClick={onFollow}>

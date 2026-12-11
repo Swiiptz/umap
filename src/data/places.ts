@@ -227,6 +227,8 @@ export interface Pin {
   rotation?: number;
   size?: number;
   link?: PinLink;
+  /** Passage fermé par le MJ : visible, mais les joueurs ne peuvent pas le traverser. */
+  sealed?: boolean;
   revealedAt?: number;
   createdBy?: string;
   updatedBy?: string;
