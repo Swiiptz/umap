@@ -35,7 +35,7 @@ export function Dots({
         const filled = n <= value;
         const isNext = n === value + 1;
         const isLast = n === value && n > base;
-        const action = free ? (n === value && n > base ? "lower" : n !== value ? "set" : null) : isNext && canRaise ? "raise" : isLast && canLower ? "lower" : null;
+        const action = free ? (n === value && n > base && canLower ? "lower" : n !== value ? "set" : null) : isNext && canRaise ? "raise" : isLast && canLower ? "lower" : null;
         const title = !action && isNext && blockedReason ? blockedReason : action === "raise" ? `Monter ${label} à ${n}` : action === "lower" ? `Baisser ${label} à ${n - 1}` : action === "set" ? `${label} : ${n}` : undefined;
         if (!action) return <span key={n} className={`dot${filled ? " is-on" : ""}`} title={title} aria-hidden="true" />;
         return (

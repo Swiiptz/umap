@@ -1,0 +1,230 @@
+/**
+ * Cartes 2D des lieux. Les chemins Firestore sont ceux de l'ancien site (atlas_map_2d) :
+ * points `realms/{clé}/pins`, traits de surligneur `realms/{clé}/strokes`,
+ * description `realms/{clé}/info/description`, notes personnelles `users/{uid}/notes/{clé}`.
+ */
+
+export interface PlaceMap {
+  /** Clé Firestore de la carte (identique à l'ancien site). */
+  key: string;
+  /** Royaume de l'Atlas qui contient ce lieu. */
+  realm: string;
+  name: string;
+  subtitle: string;
+  image: string;
+  width: number;
+  height: number;
+}
+
+export const PLACE_MAPS: PlaceMap[] = [
+  {
+    key: "edinburgh",
+    realm: "earth",
+    name: "Édimbourg",
+    subtitle: "Ville de départ de la cabale",
+    image: "maps/edinburgh.png",
+    width: 1448,
+    height: 1086,
+  },
+];
+
+/** Toutes les cartes : celles livrées avec le site puis celles ajoutées par le MJ. */
+export const allMaps = (custom?: CustomMaps | null) => [...PLACE_MAPS, ...(custom?.list ?? []).filter((m) => !PLACE_MAPS.some((p) => p.key === m.key))];
+export const isBuiltinMap = (key: string) => PLACE_MAPS.some((m) => m.key === key);
+
+/** URL d'image d'une carte : chemin relatif au site, ou adresse complète. */
+export const mapImage = (m: PlaceMap) => (/^https?:/.test(m.image) ? m.image : `${import.meta.env.BASE_URL}${m.image}`);
+
+/** Clé de carte lisible à partir d'un nom (« Holyrood Palace » → « holyrood-palace »). */
+export const slugify = (name: string) =>
+  name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40) || "carte";
+
+/** Le point (x, y) en pixels est-il dévoilé par le brouillard ? */
+export function isRevealed(fog: Fog | null | undefined, x: number, y: number): boolean {
+  if (!fog?.enabled) return true;
+  for (const r of fog.reveals ?? []) {
+    const p = r.p;
+    const rad = r.w / 2;
+    if (p.length === 2 && Math.hypot(x - p[0], y - p[1]) <= rad) return true;
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const ax = p[i], ay = p[i + 1], bx = p[i + 2], by = p[i + 3];
+      const dx = bx - ax, dy = by - ay;
+      const t = dx || dy ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))) : 0;
+      if (Math.hypot(x - (ax + t * dx), y - (ay + t * dy)) <= rad) return true;
+    }
+  }
+  return false;
+}
+
+/** Allège un tracé : ne garde un point que s'il s'éloigne assez du précédent. */
+export function thin(points: { x: number; y: number }[], min = 4) {
+  const out: { x: number; y: number }[] = [];
+  for (const p of points) {
+    const last = out[out.length - 1];
+    if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= min) out.push({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 });
+  }
+  return out;
+}
+
+/** Pictogrammes des points. L'ancien site stockait des emoji : ils sont lus via PIN_ICON_ALIASES. */
+export const PIN_ICONS = ["lieu", "taverne", "combat", "savoir", "rituel", "regard", "etoile", "mort", "magie", "maison", "soin", "nuit"] as const;
+export type PinIcon = (typeof PIN_ICONS)[number];
+
+export const PIN_ICON_LABEL: Record<PinIcon, string> = {
+  lieu: "Lieu notable",
+  taverne: "Taverne",
+  combat: "Combat",
+  savoir: "Savoir",
+  rituel: "Rituel",
+  regard: "Surveillance",
+  etoile: "Important",
+  mort: "Danger",
+  magie: "Magie",
+  maison: "Refuge",
+  soin: "Soins",
+  nuit: "Nuit",
+};
+
+const PIN_ICON_ALIASES: Record<string, PinIcon> = {
+  "🏛️": "lieu",
+  "🍺": "taverne",
+  "⚔️": "combat",
+  "📖": "savoir",
+  "🕯️": "rituel",
+  "👁️": "regard",
+  "⭐": "etoile",
+  "💀": "mort",
+  "🔮": "magie",
+  "🏠": "maison",
+  "⚕️": "soin",
+  "🌙": "nuit",
+};
+
+export const pinIcon = (icon: string | undefined): PinIcon =>
+  (PIN_ICONS as readonly string[]).includes(icon ?? "") ? (icon as PinIcon) : (PIN_ICON_ALIASES[icon ?? ""] ?? "lieu");
+
+/** Couleurs des points et du surligneur : celles de l'ancien site, pour que les données existantes gardent leur teinte. */
+export const PIN_COLORS = ["#c9a227", "#5fd6c2", "#d6704f", "#a878d6", "#7bbf9a", "#7c93d6", "#b0938f", "#e8e8f0"];
+export const HIGHLIGHT_COLORS = ["#f5e050", "#ff7ab8", "#6bdb8a", "#6bc4ff", "#ffab5c"];
+
+/** Noms lisibles des couleurs, pour les lecteurs d'écran et les infobulles. */
+export const COLOR_NAME: Record<string, string> = {
+  "#c9a227": "Or",
+  "#5fd6c2": "Turquoise",
+  "#d6704f": "Corail",
+  "#a878d6": "Améthyste",
+  "#7bbf9a": "Sauge",
+  "#7c93d6": "Bleu",
+  "#b0938f": "Rose cendré",
+  "#e8e8f0": "Ivoire",
+  "#f5e050": "Jaune",
+  "#ff7ab8": "Rose",
+  "#6bdb8a": "Vert",
+  "#6bc4ff": "Bleu ciel",
+  "#ffab5c": "Orange",
+};
+export const HIGHLIGHT_WIDTHS = [8, 16, 28];
+
+export type PinKind = "pin" | "label" | "model";
+
+/** Lien d'un point vers une autre carte ou un royaume de l'Atlas. */
+export interface PinLink {
+  map?: string;
+  realm?: string;
+}
+
+export interface Pin {
+  /** Point (par défaut), texte posé sur la carte, ou modèle 3D. */
+  kind?: PinKind;
+  name: string;
+  /** Position relative à l'image, de 0 à 1. */
+  x: number;
+  y: number;
+  icon?: string;
+  color?: string;
+  tags?: string[];
+  notes?: string;
+  /** Point visible du MJ seul (masquage d'interface : les règles Firestore ne le protègent pas). */
+  hidden?: boolean;
+  /** Modèle 3D : identifiant du catalogue, orientation en degrés, facteur de taille. */
+  model?: string;
+  rotation?: number;
+  size?: number;
+  link?: PinLink;
+  revealedAt?: number;
+  createdBy?: string;
+  updatedBy?: string;
+}
+
+export interface Stroke {
+  /** Trait de surligneur (par défaut) ou zone nommée fermée, tracée par le MJ. */
+  kind?: "zone";
+  name?: string;
+  hidden?: boolean;
+  color: string;
+  width: number;
+  /** Points en pixels de l'image. */
+  points: { x: number; y: number }[];
+  createdBy?: string;
+}
+
+/** Brouillard de guerre : la carte est voilée, sauf là où le MJ a dévoilé (traits de pinceau). */
+export interface Fog {
+  enabled?: boolean;
+  /** Chaque dévoilement : largeur du pinceau et points à plat [x, y, x, y…] en pixels de l'image. */
+  reveals?: { w: number; p: number[] }[];
+}
+
+/** Notes personnelles d'un lieu, avec les points privés de l'utilisateur. */
+export interface PlaceNotes {
+  text?: string;
+  tags?: string[];
+  pins?: Record<string, Pin>;
+  updatedAt?: number;
+}
+
+/** Cartes ajoutées par le MJ (document partagé). */
+export interface CustomMaps {
+  list?: PlaceMap[];
+}
+
+/** Favoris de l'utilisateur, rangés avec ses notes (chemin déjà autorisé pour chacun). */
+export interface Favorites {
+  maps?: string[];
+  /** « clé de carte/id du point » */
+  pins?: string[];
+}
+
+export const paths = {
+  pins: (key: string) => `realms/${key}/pins`,
+  pin: (key: string, id: string) => `realms/${key}/pins/${id}`,
+  strokes: (key: string) => `realms/${key}/strokes`,
+  stroke: (key: string, id: string) => `realms/${key}/strokes/${id}`,
+  description: (key: string) => `realms/${key}/info/description`,
+  notes: (uid: string, key: string) => `users/${uid}/notes/${key}`,
+  favorites: (uid: string) => `users/${uid}/notes/favoris`,
+  fog: (key: string) => `realms/${key}/info/fog`,
+  customMaps: "shared/maps",
+};
+
+export const newId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().replace(/-/g, "").slice(0, 20) : Math.random().toString(36).slice(2, 22);
+
+/** Chemin SVG lissé d'un trait. */
+export function strokePath(points: { x: number; y: number }[]): string {
+  if (!points.length) return "";
+  const [first, ...rest] = points;
+  return `M${first.x.toFixed(1)} ${first.y.toFixed(1)}` + rest.map((p) => `L${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("");
+}
+
+/** Bascule un élément dans une liste de favoris. */
+export function toggleFavorite(list: string[] | undefined, id: string): string[] {
+  const l = list ?? [];
+  return l.includes(id) ? l.filter((x) => x !== id) : [...l, id];
+}

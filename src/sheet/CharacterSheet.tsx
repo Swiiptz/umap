@@ -25,6 +25,7 @@ import {
   woundPenalty,
   xpTotals,
   creationBudget,
+  xpFloor,
   type Affiliation,
   type Character,
   type Damage,
@@ -61,15 +62,17 @@ function SheetBody({ uid }: { uid: string }) {
   /** Ce que peut faire l'utilisateur sur un trait, selon le mode. */
   const control = (t: Trait) => {
     const blocked = blockOf(c, t);
+    // Un joueur ne redescend jamais sous ce qu'il a payé en XP, même si la création est rouverte.
+    const floor = isMj ? t.base : Math.max(t.base, xpFloor(c, t.name));
     const set = (v: number) => {
       const capped = t.kind === "sphere" ? Math.min(v, c.arete ?? 1) : v;
-      void save(traitPatch(c, t, Math.max(t.base, Math.min(t.max, capped))));
+      void save(traitPatch(c, t, Math.max(floor, Math.min(t.max, capped))));
     };
     return {
       free: editable && creation,
       blockedReason: blocked,
       canRaise: editable && !blocked,
-      canLower: editable && t.current > t.base && (creation || isMj),
+      canLower: editable && t.current > floor && (creation || isMj),
       onRaise: () => (creation ? set(t.current + 1) : setBuying(t)),
       onLower: () => (creation ? set(t.current - 1) : void save(refundPatch(c, t))),
       onSet: set,
@@ -197,7 +200,7 @@ function SheetBody({ uid }: { uid: string }) {
               const t = trait("sphere", s, rating(c.spheres, s));
               const k = control(t);
               const v = t.current;
-              if (k.free) return { kind: n === v ? "lower" : n !== v ? "set" : null, title: n === v ? `Baisser ${s} à ${n - 1}` : `${s} : ${n}` };
+              if (k.free) return n === v ? (k.canLower ? { kind: "lower", title: `Baisser ${s} à ${n - 1}` } : { kind: null }) : { kind: "set", title: `${s} : ${n}` };
               if (n === v + 1) return k.canRaise ? { kind: "raise", title: `Monter ${s} à ${n} (${costOf(c, t, v)} XP)` } : { kind: null, title: k.blockedReason ?? undefined };
               if (n === v && k.canLower) return { kind: "lower", title: `Baisser ${s} à ${n - 1}` };
               return { kind: null };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creationBudget, type Character } from "./m20";
+import { creationBudget, xpFloor, type Character } from "./m20";
 
 const base: Character = {
   identity: { affinitySphere: "Forces" },
@@ -41,5 +41,17 @@ describe("budget de création", () => {
   it("signale les règles de création non respectées", () => {
     const issues = creationBudget({ ...base, arete: 4, willpower: 10, backgrounds: [{ name: "Mentor", rating: 7 }], spheres: { Prime: 5 }, focus: {} }).issues.join(" ");
     for (const part of ["Avatar", "Arété", "dépasse", "Forces", "instruments", "bonus"]) expect(issues).toContain(part);
+  });
+});
+
+describe("plancher des achats en XP", () => {
+  const log = (trait: string, delta: number, category?: string) => ({ trait, delta, note: "", at: 0, category });
+  it("retient le niveau acheté, ignore les autres traits, suit les remboursements", () => {
+    const c: Character = { xpLog: [log("Forces 2 → 3", -16), log("Force 1 → 2", -4), log("Arts martiaux 0 → 1", -3)] };
+    expect(xpFloor(c, "Forces")).toBe(3);
+    expect(xpFloor(c, "Force")).toBe(2);
+    expect(xpFloor(c, "Arts martiaux")).toBe(1);
+    expect(xpFloor(c, "Vie")).toBe(0);
+    expect(xpFloor({ xpLog: [...c.xpLog!, log("Forces 3 → 2", 16, "Remboursement")] }, "Forces")).toBe(2);
   });
 });

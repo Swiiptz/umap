@@ -1,0 +1,53 @@
+# Améliorations d'interface à faire
+
+Liste vivante des finitions d'interface repérées mais pas encore faites.
+On coche quand c'est livré, on ajoute dès qu'on remarque quelque chose.
+Priorité : **P1** gêne l'usage · **P2** se remarque · **P3** finition.
+
+## Mouvement et transitions
+
+- [ ] **P2 — Passage Atlas → carte.** Aujourd'hui la carte apparaît d'un coup. Faire grandir la vignette cliquée de la fiche du royaume jusqu'à la carte (View Transitions API, repli en fondu simple).
+- [ ] **P2 — Retour carte → Atlas.** Le chemin inverse : la carte se replie dans sa vignette, la fiche du royaume est déjà ouverte.
+- [ ] **P2 — Zoom et déplacement adoucis.** Molette, boutons + / − et « Recentrer » sautent d'une valeur à l'autre. Interpoler l'échelle et la position sur ~180 ms avec la courbe `--ease-out` ; garder le suivi direct pendant un glisser ou un pincement.
+- [ ] **P2 — Inertie au glisser.** Lâcher la carte en mouvement la laisse glisser un peu, puis s'arrêter (décélération exponentielle, coupée par `prefers-reduced-motion`).
+- [ ] **P3 — Pose d'un modèle 3D.** Le modèle tombe de quelques pixels et se pose avec un léger rebond d'échelle (≤ 200 ms). Même chose, en sens inverse, à la suppression.
+- [ ] **P3 — Pose d'un point ou d'un texte.** Petit fondu + translation de 4 px au lieu d'une apparition sèche.
+- [ ] **P3 — Fiche d'un élément.** Le panneau de détail remplace la page du lieu sans transition ; faire un glissement horizontal court entre les deux vues du carnet.
+- [ ] **P3 — Brouillard.** Le dévoilement est instantané. Faire « fondre » la brume sur le tracé (masque animé en opacité, ~300 ms).
+- [ ] **P3 — Survol des vignettes de modèles.** Faire tourner lentement l'aperçu du modèle survolé (ou passer en mini-vue 3D) au lieu d'une image fixe.
+- [ ] **P3 — Ouverture des panneaux d'outils.** Uniformiser les durées et courbes de toutes les apparitions (rail, palette, dialogues, fiche du royaume) dans des jetons `--dur-1/2/3` documentés dans DESIGN.md.
+
+## Carte des lieux
+
+- [ ] **P1 — Aperçu avant pose.** En mode modèle, montrer le modèle choisi en transparence sous le curseur avant de cliquer (rotation et taille visibles).
+- [ ] **P2 — Rotation et taille directement sur la carte.** Poignées autour du modèle sélectionné (rotation au cercle, taille au coin), en plus des boutons de la fiche.
+- [ ] **P2 — Recherche dans la palette.** Champ de filtre au-dessus des familles quand la liste dépasse ~100 modèles.
+- [ ] **P2 — Sélection multiple.** Cadre de sélection pour déplacer ou cacher plusieurs éléments à la fois (utile pour préparer une scène).
+- [ ] **P2 — Mini-carte.** Petit aperçu de la carte entière avec le cadre de la vue, en zoom fort.
+- [ ] **P2 — Lisibilité des modèles dézoomés.** En dessous d'une certaine échelle, remplacer les modèles par une pastille d'icône pour garder la carte lisible.
+- [ ] **P3 — Ombres portées réelles** des modèles sur la carte (une seule lumière, ombre douce), si le coût reste faible.
+- [ ] **P3 — Retour visuel de l'annulation.** Faire clignoter brièvement l'élément restauré ou retiré par Ctrl+Z.
+- [ ] **P3 — Curseurs dédiés** par outil (pinceau de brume, gomme, crayon) dessinés dans le style gravure.
+- [ ] **P3 — Mobile : palette en tiroir.** Sur téléphone, la palette pourrait monter en tiroir depuis le bas avec une poignée, plutôt qu'au-dessus du rail.
+
+## Atlas et fiche du royaume
+
+- [ ] **P2 — Défilement des cartes.** Au-delà de 4 cartes par royaume, passer la rangée en carrousel horizontal avec accroche (`scroll-snap`).
+- [ ] **P2 — Réordonner les cartes** d'un royaume (glisser-déposer, MJ).
+- [ ] **P3 — Vignette vivante.** Au survol d'une carte, montrer le nombre de points visibles et un léger zoom de l'image.
+
+## Système et cohérence
+
+- [ ] **P2 — Jetons manquants.** Le détecteur signale des valeurs hors système dans `place-map.css` : tailles 0.75 / 0.8125 / 1.5 / 1.75 rem, `border-radius: 999px`, ombres `rgba(0,0,0,.8)`. Les ramener aux jetons ou les documenter dans DESIGN.md.
+- [ ] **P2 — Un seul composant de dialogue** pour toute l'application (la carte a le sien, `pm-dialog`) ; le partager avec la fiche de personnage et le tableau MJ.
+- [ ] **P3 — Infobulles du rail** : les mêmes partout (Atlas, carte, fiche), avec le raccourci clavier.
+
+## Performance perçue
+
+- [ ] **P2 — Alléger les modèles 3D.** Passer les `.glb` Kenney dans gltf-transform (`optimize --compress meshopt`) pour réduire le poids et le temps d'apparition ; nécessite d'installer l'outil (à valider).
+- [ ] **P2 — Précharger** les modèles de la famille ouverte dans la palette pendant que l'utilisateur hésite.
+- [ ] **P3 — Squelette de chargement** de la carte (cadre + grain) au lieu d'un fond vide pendant le chargement de l'image.
+
+## Hors interface, à ne pas oublier
+
+- [ ] **P1 — Règles Firestore.** Les points cachés, le brouillard et les points privés ne sont masqués que par l'interface. Écrire des règles pour que les joueurs ne puissent ni lire les éléments `hidden`, ni écrire dans `info/fog` et `shared/maps`.

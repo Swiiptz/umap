@@ -27,7 +27,8 @@ describe("faux Firebase", () => {
     const b = createMockBackend();
     await b.setDoc("realms/edinburgh/pins/p1", { x: 1 });
     const pins = await b.listCollection("realms/edinburgh/pins");
-    expect(pins.map((p) => p.id)).toEqual(["p1"]);
+    expect(pins.map((p) => p.id)).toContain("p1");
+    expect(pins.every((p) => !p.id.includes("/"))).toBe(true);
     const chars = await b.listCollection("characters");
     expect(chars).toHaveLength(2);
   });

@@ -48,9 +48,10 @@ export function AppShell() {
   const { pathname } = useLocation();
   const items = NAV.filter((item) => item.roles.includes(role));
   const onAtlas = pathname === "/";
+  const onMap = /^\/lieux\/[^/]+/.test(pathname);
 
   return (
-    <div className={`shell${onAtlas ? " shell-atlas" : ""}`} data-sphere={currentSphere(pathname)}>
+    <div className={`shell${onAtlas ? " shell-atlas" : ""}${onMap ? " shell-map" : ""}`} data-sphere={currentSphere(pathname)}>
       <header className="shell-head">
         <NavLink to="/" className="shell-brand" aria-label="Atlas de l'Umbra, accueil">
           <AtlasSeal size={34} />

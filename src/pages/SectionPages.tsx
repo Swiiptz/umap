@@ -5,6 +5,9 @@ import { useSession } from "../auth/SessionProvider";
 import type { DocSnapshot } from "../data/backend";
 import { useBackend, useDoc } from "../data/BackendProvider";
 import { ComingNext, PageFrame } from "./PageFrame";
+import { PIN_COLORS, mapImage, paths, pinIcon, type Favorites, type Pin, type PlaceMap } from "../data/places";
+import { useMaps } from "../data/usePlaces";
+import { PinGlyph } from "../ui/PinGlyph";
 
 function useCollection<T>(path: string): DocSnapshot<T>[] | undefined {
   const backend = useBackend();
@@ -14,22 +17,54 @@ function useCollection<T>(path: string): DocSnapshot<T>[] | undefined {
 }
 
 export function LieuxPage() {
-  const description = useDoc<{ text?: string }>("realms/edinburgh/info/description");
+  const { user, role } = useSession();
+  const favorites = useDoc<Favorites>(paths.favorites(user.uid));
+  const { maps: allMaps } = useMaps();
+  if (favorites === undefined) return <PageFrame sphere="matiere" title="Lieux" />;
+  const maps = allMaps.filter((m) => favorites?.maps?.includes(m.key) || favorites?.pins?.some((p) => p.startsWith(m.key + "/")));
   return (
-    <PageFrame sphere="matiere" title="Lieux" intro="Les villes et les lieux découverts, avec leurs cartes, leurs points d'intérêt et vos notes.">
-      <ul className="list">
-        <li>
-          <span>
-            <span className="list-title">Édimbourg</span>
-            <span className="list-meta">{description?.text ?? "Chargement de la description…"}</span>
-          </span>
-          <span className="tag">Saison 1</span>
-        </li>
-      </ul>
-      <ComingNext step="À venir, étape 4">
-        La carte interactive (points, surligneur, notes, contenu MJ caché) arrive à l'étape 4.
-      </ComingNext>
+    <PageFrame sphere="matiere" title="Lieux">
+      {maps.length === 0 ? (
+        <div className="list places-empty">
+          <p>Aucun lieu favori.</p>
+          <Link to="/" className="btn">
+            Ouvrir l'Atlas
+          </Link>
+        </div>
+      ) : (
+        <ul className="list places-list">
+          {maps.map((m) => (
+            <FavoritePlace key={m.key} map={m} pinIds={(favorites?.pins ?? []).filter((p) => p.startsWith(m.key + "/")).map((p) => p.slice(m.key.length + 1))} isMj={role === "mj"} />
+          ))}
+        </ul>
+      )}
     </PageFrame>
+  );
+}
+
+function FavoritePlace({ map, pinIds, isMj }: { map: PlaceMap; pinIds: string[]; isMj: boolean }) {
+  const pins = useCollection<Pin>(paths.pins(map.key));
+  const favPins = (pins ?? []).filter((p) => pinIds.includes(p.id) && (isMj || !p.data.hidden));
+  return (
+    <li className="places-item">
+      <Link to={`/lieux/${map.key}`} className="places-map">
+        <img src={mapImage(map)} alt="" width={120} height={90} loading="lazy" />
+        <span>
+          <span className="list-title">{map.name}</span>
+          <span className="list-meta">{map.subtitle}</span>
+        </span>
+      </Link>
+      {favPins.length > 0 && (
+        <ul className="places-pins">
+          {favPins.map(({ id, data }) => (
+            <li key={id} style={{ ["--pin" as string]: data.color ?? PIN_COLORS[0] }}>
+              <PinGlyph icon={pinIcon(data.icon)} size={16} />
+              {data.name}
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }
 

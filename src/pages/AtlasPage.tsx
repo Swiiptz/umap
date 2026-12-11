@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useDoc } from "../data/BackendProvider";
+import { RealmMaps } from "./map/RealmMaps";
 import { REALMS, type Strate } from "../data/cosmology";
 import { RealmSheet, StrataNav } from "../proto/ProtoPage";
 import "./atlas.css";
@@ -19,7 +21,9 @@ export function AtlasPage() {
   const doc = useDoc<Unlocked>("shared/unlocked");
   const unlocked = useMemo(() => new Set(doc?.list ?? []), [doc]);
   const [reveal, setReveal] = useState<{ id: string; at: number } | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  // retour d'une carte de lieu : la fiche du royaume se rouvre
+  const back = (useLocation().state as { realm?: string } | null)?.realm ?? null;
+  const [selected, setSelected] = useState<string | null>(back);
   const [focus, setFocus] = useState<Strate | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
 
@@ -60,7 +64,13 @@ export function AtlasPage() {
           setFocus(f);
         }}
       />
-      {realm && <RealmSheet realm={realm} onClose={() => setSelected(null)} />}
+      {realm && (
+        <RealmSheet
+          realm={realm}
+          onClose={() => setSelected(null)}
+          actions={<RealmMaps realm={realm} />}
+        />
+      )}
     </div>
   );
 }

@@ -378,3 +378,20 @@ export function creationBudget(c: Character): CreationBudget {
   if (bonusUsed > CREATION.bonus) issues.push(`Points de bonus : ${bonusUsed} dépensés sur ${CREATION.bonus}.`);
   return { lines, bonusUsed, bonusBudget: CREATION.bonus, issues };
 }
+
+/**
+ * Valeur plancher qu'un joueur ne peut pas descendre : le niveau atteint par ses achats en XP,
+ * diminué des remboursements du MJ. Lu dans le journal (« Nom 2 → 3 »).
+ */
+export function xpFloor(c: Character, name: string): number {
+  let floor = 0;
+  for (const e of c.xpLog ?? []) {
+    if (!e.trait || !e.trait.startsWith(name + " ")) continue;
+    const m = /^(\d+) → (\d+)$/.exec(e.trait.slice(name.length + 1));
+    if (!m) continue;
+    const to = Number(m[2]);
+    if (e.category === REFUND) floor = Math.min(floor, to);
+    else if (e.delta < 0) floor = Math.max(floor, to);
+  }
+  return floor;
+}

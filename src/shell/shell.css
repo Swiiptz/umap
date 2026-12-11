@@ -240,3 +240,6 @@
     display: none;
   }
 }
+/* La carte d'un lieu prend toute la planche sur grand écran ; sur petit écran la page défile */
+.shell-map .shell-main { overflow: hidden; }
+@media (max-width: 900px) { .shell-map .shell-main { overflow: auto; } }

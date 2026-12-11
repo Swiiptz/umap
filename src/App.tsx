@@ -5,6 +5,7 @@ import { SessionProvider, useSessionState } from "./auth/SessionProvider";
 import { BackendProvider } from "./data/BackendProvider";
 import { CharacterPage, ChroniquePage, LieuxPage, MjPage, NotFoundPage, PersonnagesPage } from "./pages/SectionPages";
 import { RulesPage } from "./pages/RulesPage";
+import { PlaceMapPage } from "./pages/PlaceMapPage";
 import { AppShell } from "./shell/AppShell";
 
 // La scène 3D est lourde : chargée seulement quand on ouvre l'Atlas.
@@ -51,6 +52,7 @@ function Gate() {
           }
         />
         <Route path="lieux" element={<LieuxPage />} />
+        <Route path="lieux/:place" element={<PlaceMapPage />} />
         <Route path="personnages" element={<PersonnagesPage />} />
         <Route path="personnages/:uid" element={<CharacterPage />} />
         <Route path="regles/:article?" element={<RulesPage />} />
