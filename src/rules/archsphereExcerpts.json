@@ -1,0 +1,312 @@
+{
+  "Correspondance": [
+    {
+      "rank": 6,
+      "title": "Plier l’espace / Créer de l’espace",
+      "text": "Plier ou créer de l’espace est presque toujours une action très complexe (10 réussites ou plus). Plier un Motif est un effet combiné et constitue également une action complexe.",
+      "englishTitle": "Fold Space/Create Space",
+      "english": "Folding or creating space is almost always a very complex (10+ successes) action. Folding a Pattern is a conjunctional Effect, and is also a complex action.",
+      "context": [
+        {
+          "english": "Rarely used inside the Horizon, this power allows the Archmage to reduce or increase the distance between any two objects. If the Archmage is not working in empty space, then he must use other Spheres to manipulate the intervening Patterns (or Spirit, in the Umbra).",
+          "text": "Rarement utilisé à l’intérieur de l’Horizon, ce pouvoir permet à l’archimage de réduire ou d’augmenter la distance entre deux objets. En dehors de l’espace vide, il doit utiliser d’autres Sphères pour manipuler les Motifs interposés, ou l’Esprit dans l’Umbra."
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "title": "Franchir les protections",
+      "text": "Pour contourner une protection de cette manière, on ajoute généralement sa puissance au nombre de réussites exigé pour les autres opérations de Correspondance. Le mage peut simplement passer la main dans la zone ou saisir un objet protégé. Neutraliser temporairement une protection exige de vaincre sa puissance, comme pour un effet magique en opposition. Des réussites supplémentaires permettent à d’autres de la franchir avec l’aide du mage.",
+      "englishTitle": "No Warding",
+      "english": "Bypassing a ward in this fashion typically adds the ward’s strength to the required success total on other Correspondence functions. Naturally, the mage need not even step completely into a warded area; she could simply reach inside or even grab a warded object, with no trouble whatsoever. Temporarily breaking a ward requires defeating the ward’s strength, as with usual contested magic, and additional successes allow others to bypass the ward with the mage’s help."
+    },
+    {
+      "rank": 8,
+      "title": "Les limites de l’Esprit",
+      "text": "Le mage doit obtenir assez de réussites pour maintenir le champ pendant toute la durée de son voyage en territoire hostile. Créer une poche d’espace délimitée demande un rituel étendu de complexité moyenne (généralement 10 à 15 réussites), selon sa superficie et la durée prévue.",
+      "englishTitle": "Limits of Spirit",
+      "english": "The mage must score enough successes to maintain the field for the duration of her trip into hostile territory. Building a pocket of bounded space requires an extended ritual of moderate complexity (generally ten to fifteen successes) depending upon the area built and the duration that the space is supposed to exist.",
+      "context": [
+        {
+          "english": "The mage carries some of the characteristics of Earthly space with him when he travels. Even though he does not technically co-locate with Earth, he need not suffer from the harsh environment of his physical location(s).",
+          "text": "Le mage emporte avec lui certaines caractéristiques de l’espace terrestre. Même s’il ne se trouve pas simultanément sur Terre, il peut ainsi échapper à certaines des conditions hostiles des lieux qu’il visite."
+        },
+        {
+          "english": "If he travels outside the Horizon, he does not carry this material aspect with him, as that region rejects the separation of spiritual and material. Mastery of Spirit is required to survive here. Thus, this power does not protect against the invasion of outside environmental forces, but allows the mage to draw upon safe Earthly reserves, breathing normally, walk on (non-existent) ground and so on.",
+          "text": "Au-delà de l’Horizon, le mage ne conserve pas cet aspect matériel : cette région rejette la séparation entre spirituel et matériel. La maîtrise de l’Esprit y est indispensable à sa survie. Le pouvoir lui donne accès aux conditions terrestres qui lui permettent de respirer ou de marcher sur un sol inexistant, tout en le laissant exposé aux forces du milieu extérieur."
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "title": "Sans limites",
+      "text": "Atteindre n’importe quel endroit sur Terre demande une réussite, deux si le lieu est protégé. Voyager depuis le côté matériel du Goulet terrestre jusqu’à une destination à l’intérieur de l’Horizon demande 2 à 5 réussites. Aller de la Terre à un lieu au-delà de l’Horizon en demande 7 à 10. Pour y survivre, il faut toujours la maîtrise de l’Esprit.",
+      "englishTitle": "No Limits",
+      "english": "To reach any place on Earth requires only one success, two if the place is warded. Traveling within the Horizon from the material side of the Earth’s Gauntlet takes two to five successes and travel from the Earth to any place outside the Horizon takes seven to ten successes. Survival beyond the Horizon still requires a Mastery of Spirit, however."
+    }
+  ],
+  "Entropie": [
+    {
+      "rank": 6,
+      "title": "Ordre immuable / Chaos absolu",
+      "text": "À ce niveau d’Entropie, le mage peut former ou détruire des Motifs. Pour que ces effets durent, il faut généralement les combiner avec d’autres magyes du Motif. Créatures et objets peuvent être réduits à leurs constituants et subir des dégâts d’Entropie, ou devenir des automates entièrement figés, incapables d’apprendre, de croître ou de changer pendant la durée de l’effet.",
+      "englishTitle": "Stultifying Order/Utter Chaos",
+      "english": "Although a mage can build or destroy Patterns with this level of Entropy, such Effects are usually conjunctional with other Pattern magic if they’re to be lasting. Creatures and objects can be reduced to their component parts (suffering Entropy damage) or they can be turned into totally static automata for the duration of an Effect, rendered unable to learn, grow or change."
+    },
+    {
+      "rank": 7,
+      "title": "Destinée de l’espèce",
+      "text": "Affecter un grand nombre de créatures est une entreprise considérable. Le mage devrait répéter son effet au cours d’un rituel étendu pour toucher suffisamment d’individus. L’inertie de tant de Motifs rend cette application de l’Entropie plus progressive. En la combinant avec le Temps et la Correspondance, on pourrait théoriquement faire disparaître une espèce en un jour ou accélérer prodigieusement son évolution. Mieux vaut réserver ces actes incroyablement vulgaires aux univers de poche et aux expériences personnelles.",
+      "englishTitle": "Destiny of the Species",
+      "english": "Naturally, affecting a number of creatures is a huge undertaking. The mage should cast the Effect consistently several times as an extended ritual in order to affect enough creatures. This use of Entropy is a bit more gradual than lesser levels; the inertia stored in so many Patterns takes some effort to change. Used conjunctionally with Time and Correspondence, a mage could theoretically reduce a species to extinction in a day or hyper-evolve it, though such incredibly vulgar actions are best left for pocket universes and personal experiments.",
+      "context": [
+        {
+          "english": "At this stage of Entropy, the mage can control the evolution of a species.",
+          "text": "À ce stade, le mage peut contrôler l’évolution d’une espèce."
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "title": "Percer le Linceul / Refuser la fin",
+      "text": "En infléchissant le cours du Néant, le mage peut ralentir ou arrêter la mort, la maladie et la progression des blessures. Il peut empêcher les esprits des morts de se dissoudre ou détourner les tempêtes du monde des morts. Ces effets sont relativement simples, mais un échec critique peut être désastreux. Pénétrer en personne dans le monde des morts ou ressusciter un mort est un exploit digne d’Orphée. Le mage doit entreprendre une quête pour réaliser l’effet, reconstituer littéralement le sujet et déchirer la frontière entre la vie et la mort. Ces tâches sont très difficiles et d’une grande complexité (20 réussites ou plus).",
+      "englishTitle": "Breach Shroud/Deny the End",
+      "english": "By twisting the progress of Oblivion, the mage can slow or halt the processes of death, disease and injury. Archmasters with this level of Entropy can keep spirits of the dead from dissolving into the nothingness of the afterlife or channel the storms of the Underworld in different directions. Such Effects are fairly trivial, though a botch can be disastrous. Actually stepping into the Underworld or raising the dead is, of course, a feat worthy of Orpheus. The mage must undertake a quest to perform the appropriate Effect, literally piecing the subject back together by tearing the barrier between life and death, thus destroying the distinctions between chaos and order. Such feats are tasks of great complexity (20+ successes) and difficulty."
+    },
+    {
+      "rank": 9,
+      "title": "Véritable destinée",
+      "text": "Le mage peut augmenter ou diminuer l’historique Destinée, voire changer la destinée elle-même. La divination lui révèle celle d’une créature et seules les magyes les plus puissantes peuvent faire obstacle à cette perception. Il comprend les issues possibles et celles qui se réaliseront sans intervention extraordinaire. Changer une destinée est une action complexe (10 réussites ou plus). Modifier le score de Destinée d’un mage exige de reconstruire les interactions du hasard et du destin dans son Motif, pour 5 réussites et 10 points de Quintessence par point modifié.",
+      "englishTitle": "True Destiny",
+      "english": "The mage can alter the Destiny Background freely, raising or lowering it, or even change the actual destiny. Scrying with this level of Entropy lets a mage determine a creature’s Destiny as well, and only the most potent magics can bar such perceptions. Although the mage does not necessarily see through time, he immediately understands all possible outcomes, and comprehends the ones that will come to pass unless phenomenal forces are brought to bear. Changing Destiny is a complex (10+ successes) action, while modifying a mage’s Destiny rating means rebuilding the interaction of chance and fate within her Pattern, requiring five successes and ten points of Quintessence per dot changed."
+    }
+  ],
+  "Forces": [
+    {
+      "rank": 6,
+      "title": "Économie de force / Percevoir la force universelle",
+      "text": "La perception des forces universelles rend les autres effets de Forces du mage beaucoup plus efficaces. Il peut remonter un Motif de Forces jusqu’à son origine ou en prévoir les conséquences probables. Si la perception universelle est déjà activée, diriger d’autres manifestations de Forces ne lui demande que la moitié des réussites habituelles.",
+      "englishTitle": "Economy of Force/Sense Universal Force",
+      "english": "With the ability to sense universal forces, the mage’s other Forces Effects become much more efficient. Perceiving Forces lets the mage trace a Force Pattern back to its origin or extrapolate its likely results. The mage can also direct other manifestations of Forces with half the usual required successes, as long as the mage has already activated universal perception."
+    },
+    {
+      "rank": 7,
+      "title": "Tectonique des plaques",
+      "text": "Le mage peut déplacer des continents entiers. Il rassemble en un seul vecteur toutes les forces qui agissent sur un objet et les modifie à volonté. Il peut étendre ses Motifs de Forces sur toute la superficie couverte par les réussites de son effet, avec des conséquences dévastatrices et manifestement vulgaires.",
+      "englishTitle": "Plate Tectonics",
+      "english": "Simply put, the mage can move entire continents with Forces. Instead of grabbing or creating individual Forces, the mage collects all forces acting on an object into a single vector and modifies them at whim. Though the consequences of this manipulation are phenomenally devastating, the mage can extend her Force Patterns to affect as much area as she can score successes for on her Effect. The vulgar consequences are best not contemplated."
+    },
+    {
+      "rank": 8,
+      "title": "Déplacer les Royaumes",
+      "text": "Le mage peut déplacer des Royaumes de l’Umbra pour en faciliter ou en compliquer l’accès. Un petit Royaume de poche ou un domaine peut ne demander que 10 ou 15 réussites. Un Royaume du Fragment de pleine taille exige le travail conjoint de plusieurs mages et au moins 30 réussites. Livrés à eux-mêmes, ces Royaumes tendent à reprendre leur état initial sous l’effet de l’inertie historique.",
+      "englishTitle": "Toss Around Realms",
+      "english": "Use your imagination — the mage at this level of power can move Umbral Realms, making access easier or harder. Small pocket Realms and Steadings may only take 10 or 15 successes to move, while a full-sized Shard Realm would require the work of several mages acting together for 30 or more successes. Remember, too, that historical inertia means that Realms tend to move back to their original states if unattended."
+    },
+    {
+      "rank": 9,
+      "title": "Altérer les forces universelles",
+      "text": "Un jet d’effet exceptionnel permet de transformer la nature d’une force universelle, par exemple le fonctionnement du magnétisme ou de la force nucléaire forte. L’inertie historique s’y oppose et le changement échappe vite au mage, en quelques tours au plus. Il peut aussi créer brièvement une force universelle, puis utiliser une magye des Forces plus ordinaire pour la susciter ou la modifier. Les deux opérations sont très complexes (15 réussites ou plus). Une fois introduite dans la Tellurie, une nouvelle force peut subsister quelque temps.",
+      "englishTitle": "Alter Universal Forces",
+      "english": "By making a phenomenal Effect roll, a mage can transmute the nature of a universal force — altering how magnetism works, for instance, or changing the strong nuclear force. This sort of Effect rapidly cascades out of the mage’s control, as historical inertia resists; such a change lasts only a few turns at most. Still, changing the gravitational constant of the universe has its uses. Also, a mage can briefly create a new universal force and then use more mundane Forces magic to conjure or modify forces of that new type. Either is a very complex (15+ successes) task, though once added to the Tellurian, a universal force may last for some time."
+    }
+  ],
+  "Vie": [
+    {
+      "rank": 6,
+      "title": "Transformation parfaite d’autrui / Vie nouvelle",
+      "text": "Le mage peut créer d’étranges Motifs de Vie et définir leurs interactions avec d’autres Motifs. Il peut transformer d’autres êtres presque aussi librement que lui-même avec la maîtrise de la Vie, en préservant leur intelligence d’origine. Un seul effet peut porter sur des groupes entiers, par exemple soigner tous les êtres d’une zone ou transformer un groupe d’animaux. Il suffit de couvrir la zone voulue, quel que soit le nombre de sujets.",
+      "englishTitle": "Perfect Transformation of Others/New Life",
+      "english": "Strange new Patterns of Life can be created just like other life forms are made with lesser Life magic, and the mage can specify how they interact with other Patterns. Similarly, the mage can transform other life forms just as she could transform herself with her own Life Mastery, into nearly any form of creature with no loss of native intellect. Furthermore, massive Pattern manipulations are easier. The mage can affect whole groups of Patterns without difficulty, attaching a single Effect to all of them — healing everyone in an area or transforming a group of animals — just as easily as she could change a single creature. For such mass manipulation, the mage need only affect the desired area, without worrying about the number of subjects."
+    },
+    {
+      "rank": 7,
+      "title": "Échelle du vivant / Infection",
+      "text": "Modifier le méta-Motif de la Vie fait subir une même altération générale à tous les Motifs du type choisi. On peut faire pousser des ailes à tous les humains d’une zone ou permettre à tous ses poissons de respirer l’air, quelles que soient leurs différences physiques. Le joueur lance les dés comme pour un seul Motif, celui qui sous-tend ces formes de vie et leurs liens de Quintessence. Le mage peut aussi créer un effet qui passe d’un Motif à un autre lorsque les créatures interagissent. Sa durée dépend des réussites. Un effet permanent est théoriquement possible, mais les Motifs de Vie s’adaptent avec le temps.",
+      "englishTitle": "Scale of Life/Infection",
+      "english": "When performing a meta-Pattern alteration to Life, the mage causes all Patterns of a specified sort to undergo the same general alteration. Instead of requiring a specific change, though, this change can be generalized according to the general Pattern properties involved. “Cause all people in the area to sprout wings” is possible without rewriting each individual Pattern, as is “cause all fish to become able to breathe air, regardless of other differences in their physical structures.” The player need only roll as if affecting a single Pattern — in this case, the underlying fundamentals of the Life Patterns involved and their Quintessential ties. Furthermore, the mage can build an Effect that jumps from Pattern to Pattern as creatures interact. This Effect lasts according to the duration scored by the mage; permanent Effects are theoretically possible, but Life Patterns have a way of adapting to changes over time. Still, this is an insidious way to deal with enemies, assist allies or even spread a message."
+    },
+    {
+      "rank": 8,
+      "title": "Créer un métamorphe / Virus",
+      "text": "En introduisant des éléments flexibles dans un Motif de Vie, le mage permet à la créature de changer sa propre nature, en prenant des formes prédéterminées ou en suivant une succession de transformations aléatoires. Les règles habituelles de transformation s’appliquent. Ce mutant physique ne reçoit aucun des pouvoirs spirituels des métamorphes surnaturels. Le mage peut aussi créer des Motifs dont la Quintessence ne circule qu’au contact de Motifs de Vie actifs. Inertes le reste du temps, ces Motifs à la frontière de la Vie et de la Matière sont à peine détectables par la magye de la Vie.",
+      "englishTitle": "Create Shifter/Virus",
+      "english": "By mutating a Life Pattern to contain flexible elements, the mage can give it the ability to change its own nature — whether through a series of static shapeshifting forms or in a random sequence of bizarre transformations. This follows the normal guidelines for transforming Life Patterns. Note that such a creature is not a true spiritual shifter like a werewolf, but rather a physical mutant. This does not, therefore, grant any of the special spiritual abilities that supernatural shifters possess. Furthermore, the mage can build Life Patterns that only develop Quintessential flow in contact with other active Life Patterns. Otherwise, these Patterns are inert, their Quintessential flow locked into an inward spiral. Such Patterns straddle the edge of Life and Matter; a viral Pattern like this is barely detectable with Life magics, and may interact with other Life Patterns as a combination of Life and Matter. It is thought that the beginnings of Technocratic cybernetics came from such Patterns."
+    },
+    {
+      "rank": 9,
+      "title": "Immortalité parfaite",
+      "text": "À ce degré de perfection, le mage est pratiquement immortel. Il peut survivre à la disparition complète de son corps physique, car son Motif de Vie existe indépendamment de sa masse corporelle. Sur Terre, survivre à des blessures extrêmes ou aux effets de l’âge est profondément paradoxal. Dans la Tellurie, seul un autre Exemplaire ou un dieu est véritablement en mesure de mettre fin à son existence.",
+      "englishTitle": "Perfect Immortality",
+      "english": "A mage who reaches this level of perfection is functionally immortal. She can suffer the complete discorporation of her physical form; her Life Pattern itself is no longer tied to the simplicity of her gross physical mass. Of course, surviving extreme injury or age is quite Paradoxical on Earth, but in the Tellurian the mage is essentially immortal in the face of anything less than another Exemplar or a god."
+    }
+  ],
+  "Matière": [
+    {
+      "rank": 6,
+      "title": "Changer d’état",
+      "text": "Le mage modifie toutes les propriétés nécessaires au changement d’état (solide, liquide, gaz, plasma, éther). Il faut une réussite par changement d’état. Le passage au plasma nécessite Forces 3 et le passage à l’éther, ou Quintessence, nécessite Prime 2. Tout Motif de Matière à portée des sens peut être affecté. Le plasma ainsi produit est froid et constitue un état intermédiaire entre un Motif de Matière et un Motif de Forces.",
+      "englishTitle": "Alter State",
+      "english": "All necessary properties are altered to induce a change in state (solid, liquid, gas, plasma, ether), requiring one success per state shift. A change to plasma technically requires Forces 3, and ether (or Quintessence) requires Prime 2. This change can be accomplished with any Matter Pattern in the mage’s sensory range. It is important to note that plasma created in this manner is not hot. Rather, it is more a state between a Matter and a Forces Pattern."
+    },
+    {
+      "rank": 7,
+      "title": "Transformer un Motif",
+      "text": "Chaque modification de propriété demande généralement une réussite. Chaque réussite permet donc de modifier une propriété fondamentale, comme la dureté, la densité, le poids ou l’absorption de la lumière. Le mage saisit le méta-Motif d’un mur entier au lieu d’en manipuler les briques une à une. Transformé en beurre avec une seule réussite, un château reste aussi dur que la pierre, mais a meilleur goût.",
+      "englishTitle": "Transform Pattern",
+      "english": "Generally, every change in property requires a single success. Thus, each success lets the mage alter one fundamental property — hardness, density, weight, light absorption and so on. Instead of working with individual bricks in a wall, the mage just grabs the meta-Pattern of the wall and twists it appropriately. A castle turned into butter with one success is still hard as stone, but tastier."
+    },
+    {
+      "rank": 8,
+      "title": "Créer un Motif",
+      "text": "À portée de ses sens, l’archimage peut tisser un Motif aussi grand et complexe qu’il le souhaite s’il possède les connaissances de Prime et la Quintessence nécessaires. Il peut ainsi créer le Motif d’un château entier et le remplir de briques à partir de ce modèle. La difficulté est la même que pour créer toute autre matière. L’effet est plus délicat à lancer correctement, mais produit des objets plus vastes et complexes.",
+      "englishTitle": "Create Pattern",
+      "english": "The Archmage can, within sensory range, weave as large and intricate a Pattern as he likes, assuming, of course, that he has both the Prime knowledge and the Quintessence to fuel it. For instance, instead of just creating a brick, the mage builds a Pattern for a Pattern, using a template of a castle and recursively filling it with bricks. The difficulty is no greater than creating any other sort of Matter, so although it’s harder to cast this Effect correctly, it allows the mage build larger, more complex objects."
+    },
+    {
+      "rank": 9,
+      "title": "Réalité subjective",
+      "text": "La maîtrise de la Matière est telle que les créations de l’archimage se présentent différemment selon la personne qui les observe. Une substance peut ainsi être toxique uniquement pour certaines Natures ou Essences. Un Motif de Matière peut également être conçu pour réagir à certains effets d’Esprit ou à des émanations de Prime.",
+      "englishTitle": "Subjective Reality",
+      "english": "The supreme Archmaster’s command of Matter is so great that her creations appear differently to those who view them. She can have material properties, for instance, that are poisonous to specific Natures or Essences. The Matter Patterns can be keyed to respond to certain Spirit Effects or emanations of Prime, as desired."
+    }
+  ],
+  "Psyché": [
+    {
+      "rank": 6,
+      "title": "Revivre ses vies antérieures / Percevoir la psyché universelle",
+      "text": "Par un effet simple, le mage plonge dans les profondeurs du Rêve au-delà de ses réserves ordinaires. En dépensant 1 point de Quintessence, il parcourt les pensées sans limites que reflète son Avatar et en retire des fragments de vies passées ou de la sagesse d’autres Avatars. Chaque réussite donne accès à un point supplémentaire de Vies antérieures pour un seul jet. Cet effet ne peut être ni étendu ni cumulé. Seul compte le résultat du jet d’Arété.",
+      "englishTitle": "Relive Past Lives/Sense the Universal Mind",
+      "english": "With a simple Effect, a mage can easily delve into the recesses of Dream, even beyond her normal reserves. By spending a point of Quintessence, the mage can fuel her mind to traverse the limitless thoughts mirrored in her Avatar, pulling out bits of former lives or reflections of wisdom from other Avatars. Each success on such a roll allows the mage to tap into an extra dot of Past Life for a single roll. Such an Effect cannot be extended and is not cumulative — whatever the mage scores on the Arete roll is what she gets."
+    },
+    {
+      "rank": 7,
+      "title": "Subconscient universel / Reprogrammer l’Avatar",
+      "text": "Le mage peut inscrire des pensées, des souvenirs et des impulsions directement dans son Avatar. Celui-ci emporte ces images et les rejoue dans des vies et des Quêtes ultérieures. Un archimage qui a compris les limites de la seule maîtrise des Sphères dans sa recherche de l’Ascension peut y trouver son dernier espoir.",
+      "englishTitle": "Universal Subconscious/Reprogram Avatar",
+      "english": "Just as a mage could sense the Avatar’s past thoughts through the earliest applications of Mind, this power enables a mage to imprint thoughts, memories and impulses specifically onto his Avatar. The Avatar carries these images, playing them out in later lives and Seekings. Though this would seem to be of limited utility, it is perhaps the last hope for an Archmage who has realized the futility of attempting to reach Ascension through Mastery of the Spheres alone."
+    },
+    {
+      "rank": 8,
+      "title": "Conscience de soi",
+      "text": "Une fois cette conscience de soi atteinte, le mage échappe aux turbulences émotionnelles. Il peut écarter les barrières et les faiblesses mentales qui subsistent, sans pour autant forcer l’illumination. Un rituel étendu peut retirer certains handicaps mentaux au mage ou à un sujet précis. Il peut aussi renforcer son Motif de Psyché et récupérer de la Volonté à raison de 1 point par point de Quintessence dépensé, dans la limite des réussites obtenues au jet d’effet.",
+      "englishTitle": "Self-Awareness",
+      "english": "Once a mage achieves this total self-awareness, she is no longer subject to states of emotional turbulence. Though she cannot necessarily force enlightenment, she can cast aside any remaining mental barriers and weaknesses with ease. An extended ritual can remove specific mental Flaws from the mage or a specific subject. Similarly, the mage can expend Quintessence to refresh her Willpower by fortifying her mental Pattern on a one-for-one basis limited by the number of successes scored on the Effect roll."
+    },
+    {
+      "rank": 9,
+      "title": "Une seule psyché",
+      "text": "Le mage peut désormais se passer de corps. Même si sa forme physique est tuée ou détruite, son Motif de Psyché reste intact et peut parcourir tout royaume de la conscience. Il perçoit les émotions, les intentions et les pensées de presque toute créature, ainsi que le mouvement d’ensemble de plusieurs Motifs de Psyché. Un effet simple limité à une zone révèle le courant émotionnel d’un groupe entier, la conscience collective d’une foule, d’une espèce ou d’une communauté.",
+      "englishTitle": "One Mind",
+      "english": "The mage at this level of Archmastery no longer requires a body. Even if his physical form is killed or his body destroyed, his Mind Pattern remains intact and able to float through any realm of consciousness. The mage can sense the emotions, intents and thoughts of nearly any creature, as with the lesser levels of Mind magic, but can also determine the general flow of multiple Mind Patterns. Thus, with a simple Effect bounded by an area, the mage can identify the tide of emotion over an entire group, the “gestalt mind” of a mob, species or collective."
+    }
+  ],
+  "Prime": [
+    {
+      "rank": 6,
+      "title": "Percevoir le Paradoxe",
+      "text": "Un simple jet de perception magique révèle l’origine et la nature des énergies du Paradoxe. Le mage ne peut canaliser la Quintessence qu’une seule fois pour une source de Paradoxe donnée. Ses réussites limitent la quantité de Quintessence utilisable pour neutraliser cette énergie. Le Paradoxe ainsi annulé a tendance à exploser en infligeant des dégâts aggravés. Le Paradoxe permanent reste hors de portée de ce pouvoir.",
+      "englishTitle": "Paradox senses",
+      "english": "With a simple sensory roll, the Archmage can determine the source and nature of Paradox energies. Channeling Quintessence can only be done once on any given source of Paradox, and the number of successes scored limits the Quintessence that may be used to negate Paradox energy. Paradox nullified in this way has a tendency to explode, doing aggravated damage, so it’s a dangerous way to help other mages. Note that permanent Paradox is beyond the ministrations of this power.",
+      "context": [
+        {
+          "english": "Furthermore, the Archmage can channel Quintessence into this Paradox, canceling both. This last effect is coincidental.",
+          "text": "L’archimage peut aussi canaliser de la Quintessence dans ce Paradoxe, ce qui annule l’un et l’autre. Ce dernier effet est coïncident."
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "title": "Tisser le Paradoxe odyllique / Violer un Motif",
+      "text": "Une attaque de Prime permet à l’archimage de puiser dans la réserve de Quintessence d’un autre mage. Chaque réussite qui échappe à l’esquive ou à la contremagye vole 1 point de Quintessence. Un effet rapide, ni cumulatif ni étendu, peut aussi ajouter ses réussites au groupement de Paradoxe d’un contrecoup. L’archimage peut même rediriger le Paradoxe vers une autre cible selon les règles de modification des Forces. S’il rate son effet, il risque d’être lui-même frappé.",
+      "englishTitle": "Weave Odyllic Paradox/Violate Pattern",
+      "english": "An Archmage can access another mage’s stores of Quintessence by making a Prime attack. He need only use his Prime as a directed Effect. Each success that isn’t dodged or countered steals one point of Quintessence. Furthermore, the mage can amplify the severity of Paradox backlashes, using a fast (non-cumulative, non-extended) Effect to add his successes to the Paradox Pool of a backlash. The mage can even cause Paradox to turn and strike a different target, using the guidelines for altering Forces. Of course, if the mage screws up the Effect, the Paradox is likely to strike him instead. Do not botch."
+    },
+    {
+      "rank": 8,
+      "title": "Canaliser le Paradoxe",
+      "text": "Chaque réussite au jet d’effet permet de détourner 1 point de Paradoxe appartenant à quelqu’un d’autre, de provoquer immédiatement un contrecoup ou de projeter ce point sur une victime qui échoue à esquiver ou à contrer l’effet. Pour le Paradoxe de l’archimage lui-même, il faut 2 réussites par point transféré à autrui ou immédiatement libéré en contrecoup.",
+      "englishTitle": "Channel Paradox",
+      "english": "For each success scored on an Effect roll, the Archmage can channel one point of Paradox away from someone else, causing it to immediately burst into a backlash or even throwing it at a victim who fails to dodge or counter the Effect. Every two successes scored can be used to move a point of Paradox from the Archmage’s pool to someone else or cause it to immediately backlash."
+    },
+    {
+      "rank": 9,
+      "title": "Expulser le Paradoxe fondamental / Créer un univers",
+      "text": "Il faut 3 réussites par point de Paradoxe pour expulser cette énergie dans le vide. C’est tout ou rien : l’archimage doit obtenir assez de réussites pour éliminer tout son Paradoxe. En cas d’échec, il en gagne davantage. Créer un univers relève de l’imagination du conteur. Les Motifs primordiaux diffèrent : les objets issus de cet univers ne survivent dans l’univers parent que comme des ombres inconsistantes. En revanche, le créateur et les êtres ou objets de sa réalité fonctionnent normalement dans cet univers de poche, sauf s’il a délibérément prévu autre chose.",
+      "englishTitle": "Expel Base Paradox/Create Universe",
+      "english": "By scoring three successes per point of Paradox, the mage can expel his Paradox energy into the void. This is an all-or-nothing affair — the mage must score enough successes to eliminate all of his Paradox, or the Effect fails (with the consequential gain of additional Paradox). Creating a universe is best left to the Storyteller’s imagination. Due to the differences in primal Patterns, objects from a created universe cannot survive in the parent universe (the Tellurian of the creating mage). They are, at best, insubstantial shadows of that higher reality. The reverse is not true; the creating mage (and other creatures or objects of his reality) are quite functional in such a pocket universe, unless the creating mage specifically builds its Pattern otherwise. This can be a unique way to explore some very bizarre stories."
+    }
+  ],
+  "Esprit": [
+    {
+      "rank": 6,
+      "title": "Éveiller l’évanescence",
+      "text": "Presque tout objet ou toute créature dotée d’un Motif peut posséder son propre esprit d’évanescence. L’éveiller est relativement simple (environ 5 réussites). L’esprit éveillé peut souvent agir sur son hôte physique et posséder des pouvoirs associés à ses propriétés mythiques. Son amitié est loin d’être acquise. Ce pouvoir est sans effet sur les êtres intelligents.",
+      "englishTitle": "Awaken Ephemera",
+      "english": "Just about any sort of Pattern object or creature can have its own Ephemera spirit. Rousing such a spirit is a fairly simple task (5 successes or so) — a testament to the powers of Spirit over the complexity of the other Spheres. Once awakened, such a spirit can often exert control over its physical host, and may have powers associated with its mythical properties. The spirit is not automatically friendly to the Archmage, but an Archmaster of Spirit is probably no stranger to dealing with spirits. This power does not function on intelligent beings."
+    },
+    {
+      "rank": 7,
+      "title": "Créer un Royaume",
+      "text": "Le lieu reste dans le monde physique, mais le mage l’entoure d’une membrane spirituelle. Quiconque veut pénétrer dans la zone doit en franchir le Péricarpe. Chaque réussite donne 1 point à la valeur effective du Goulet de cette frontière ou peut servir à étendre la portée et la durée selon les règles habituelles. Pour les créatures incapables de pénétrer dans le monde des esprits, ce Péricarpe forme une barrière infranchissable, brumeuse et légèrement réfléchissante.",
+      "englishTitle": "Create Realm",
+      "english": "Although the mage does not actually shift the locale into the spirit world, he does create a membrane of spirit around it. People wishing to cross into the delineated area must pass through the pericarp in some fashion. Each success scored translates into a level of effective Gauntlet rating for the pericarp, or can be used to extend duration and range as usual. Creatures with no ability to enter the spirit world find the pericarp to be an impassable, hazy, slightly reflective barrier."
+    },
+    {
+      "rank": 8,
+      "title": "Se souvenir de l’Un",
+      "text": "À raison de 3 réussites par point du Goulet, le mage peut réunir des Royaumes qui se superposent. Les réussites supplémentaires prolongent la durée au tiers du rythme habituel. Les Royaumes demeurent intacts et leurs habitants peuvent interagir. La zone est généralement réduite : utilisez le tiers des valeurs habituelles du tableau de portée. Lorsque les Royaumes se séparent, chaque créature revient sur son plan d’origine, même si elle avait déjà traversé auparavant.",
+      "englishTitle": "Remember the One",
+      "english": "By scoring three successes for each point of the Gauntlet, the mage can pull together overlapping Realms. Additional successes add to the duration at one-third the usual rate. Realms pulled together this way are not harmed and are treated as whole and complete locations where their inhabitants may interact. Typically, this functions only over a small area — use the range chart with one-third the normal values. When the Realms split apart again, creatures return to their native planes, even if they had somehow crossed over beforehand."
+    },
+    {
+      "rank": 9,
+      "title": "Éveiller un Avatar",
+      "text": "Éveiller l’Avatar d’un mortel est une tâche extraordinairement difficile (généralement 20 réussites ou plus). Le traumatisme lui fait aussitôt perdre 1 point de Volonté permanente, puis il fait un jet de Volonté. Un échec entraîne un dérangement et endommage son Avatar, ce qui peut se traduire par une incompétence dans une Sphère ou un score d’Avatar nul. Un échec critique tue le sujet. Ce pouvoir est sans effet sur les créatures surnaturelles ou déjà éveillées. Même en cas de réussite, le sujet peut être hostile ou incapable d’agir après l’expérience.",
+      "englishTitle": "Awaken Avatar",
+      "english": "Awakening a mortal’s Avatar is no mean feat; it typically counts as an extraordinarily difficult (20+ successes) task. The subject immediately loses a permanent point of Willpower from the trauma, and must then make a Willpower roll. Failure indicates that the subject gains a derangement and suffers some sort of damage to her Avatar (manifested as Sphere Incompetence, no Avatar rating or a similar handicap), while a botch kills the target. This power has no effect on supernatural or already-Awakened creatures. Even if the Awakening is successful, the individual might not be friendly to the mage or even able to act after the sudden, terrifying experience."
+    }
+  ],
+  "Temps": [
+    {
+      "rank": 6,
+      "title": "Porter secours dans le passé",
+      "text": "Envoyer des objets dans le passé requiert généralement le Prime, la Matière ou la Vie. Les réussites doivent couvrir à la fois la taille de l’objet et l’ampleur du changement apporté au présent. L’envoi fait basculer le mage dans un nouveau cours du temps. Plus cette chronologie diverge, plus l’effet demande de réussites pour s’imposer.",
+      "englishTitle": "Aid the Past",
+      "english": "Prime, Matter, or Life are generally required to send items back through time. Successes must be spent for both the size of the item and the degree of alteration to the present. The object sent to the past literally shunts the mage into a new time stream; the more divergent the time line, the more successes required for the Effect to take hold.",
+      "context": [
+        {
+          "english": "This power allows an Archmage to send objects, or even Quintessence, back in time. When an Archmage changes the past, the alteration is greatest at the moment of interference. Thus, Paradox may backlash on the Archmage not only when he sends the materials back, but also at the receiving end.",
+          "text": "L’archimage peut envoyer des objets et même de la Quintessence dans le passé. Le changement est le plus marqué à l’instant de l’intervention. Un contrecoup peut donc frapper l’archimage au départ comme à la réception."
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "title": "Se rendre dans le passé",
+      "text": "Toute magye utilisée dans le passé attire le Paradoxe comme si le mage employait les Sphères d’archimage, même pour des effets simples et subtils. Le Paradoxe normalement produit par l’effet est acquis comme d’habitude. Tout le reste s’accumule dans le « présent ». Si le contrecoup dans le présent atteint 20 points, tous les changements sont annulés à la fin du voyage, en plus des dégâts du contrecoup. À partir de 30 points, il est temps d’effacer rétroactivement le mage de la chronique.",
+      "englishTitle": "Go to the Past",
+      "english": "Any magic used in the past draws Paradox as if the mage were using Arch-Spheres, even if she is only doing subtle, simple Effects. Paradox that would normally be gained from the Effect is gained as normal, but all other Paradox becomes stacked in the “present.” If the backlash in the “present” is large enough (20+ points), then ALL of the changes made by the mage revert to normal upon the cessation of her time trip. This is in addition to whatever damage the backlash causes her. If the backlash hits 30+, it’s time to retroactively write the mage out of the chronicle."
+    },
+    {
+      "rank": 8,
+      "title": "Porte temporelle",
+      "text": "On pourrait aussi bien les appeler portes de l’intrigue. Leur métaphysique peut atteindre une complexité vertigineuse. Mieux vaut en faire des portails qui remplissent un rôle précis dans l’histoire. Si un mage construit une porte temporelle et modifie son passé, il se retrouve dans une autre chronologie où ses actes ont produit les changements correspondants.",
+      "englishTitle": "Time Door",
+      "english": "Time Doors could be better named Plot Doors. The metaphysics of Time Doors can be staggering in their complexity, so it’s best just to leave them as portals built to fulfill a specific role in the story. Remember, if a mage builds a Time Door and alters his past, he winds up in an alternative time line where his actions have spawned the appropriate changes.",
+      "context": [
+        {
+          "english": "All doors with a non-moving end — like those used to visit a specific point in time — collapse as soon as somebody steps through. If the two ends of the doors move in different directions through time, they can either converge or diverge. Converging doors collapse when they meet. Diverging doors and doors with both ends going in the same direction exist until collapsed at either end.",
+          "text": "Toute porte dont une extrémité reste fixe dans le temps s’effondre dès que quelqu’un la franchit. Si les deux extrémités se déplacent en sens opposés, elles peuvent converger ou diverger. Une porte qui converge s’effondre quand ses extrémités se rejoignent. Une porte qui diverge, ou dont les extrémités vont dans le même sens, demeure ouverte jusqu’à ce qu’on la ferme à l’une des extrémités."
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "title": "Exister hors du temps",
+      "text": "Le mage cesse d’exister en un instant fixe du présent. Toute l’existence de son Motif fusionne en un seul « instant » qui embrasse l’ère entière. Il peut se condenser en une seconde et agir à n’importe quel point de la chronologie. Comme à l’ordinaire, la modifier le place dans un autre cours du temps. Dès qu’il agit, il se retrouve dans un flux temporel perpétuel où le déterminisme perd presque tout sens. À ce stade, l’une des rares choses qu’il puisse encore faire est de créer des portes temporelles pour autrui.",
+      "englishTitle": "Exist Apart from Time",
+      "english": "After achieving this Archmastery of Time, the mage no longer exists as a static moment in the present. Instead, his Pattern’s entire span of existence is fused into a single “moment” that encompasses the whole age. The mage can “coalesce” to a second and decide to work within the time line at any point. As usual, modifying the time line places the mage in an alternate time stream. This is annoying, since determinism is pretty much meaningless and the mage finds himself constantly in time flux if he takes any actions at all. About the only thing that the mage can do at this point is create Time Doors for others."
+    }
+  ]
+}

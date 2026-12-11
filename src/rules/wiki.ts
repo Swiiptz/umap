@@ -4,16 +4,57 @@
  * vers *Mage : l'Ascension, édition 20e anniversaire* (VF).
  */
 
+import archsphereExcerpts from "./archsphereExcerpts.json";
+import originals from "./bookExcerpts.json";
+import { ADVANCED_RULES } from "./advancedRules";
+import { CAMPAIGN_BRIEF, SYSTEM_GUIDE } from "./systemGuide";
 import { BACKGROUND_ALIASES } from "./m20";
+import { enrichRules, enrichSheetRules, enrichBackgroundRules } from "./wikiDetails";
+
+export interface ArchsphereRank {
+  rank: number;
+  title: string;
+  englishTitle: string;
+  text: string;
+  english: string;
+  context?: { english: string; text: string }[];
+}
 
 export interface RuleEntry {
+  archsphere?: ArchsphereRank[];
   /** Rubrique affichée sous le titre. */
+  original?: { paragraphs: string[]; ranks?: string[]; sphereRanks?: { title: string; text: string }[]; archmastery?: string };
   kind: string;
   page: number;
   text: string;
   /** Ce que représentent 1 à 5 points, quand c'est propre au trait. */
   levels?: string[];
+  /** Mécanique de jet à afficher : tableau par rang de Sphère, ou marche du jet de magie. */
+  roll?: "sphere" | "magic";
+  /** Compléments avec leur propre page imprimée M20 VF. */
+  sections?: { title: string; text: string; page: number }[];
+  sourceNote?: string;
 }
+
+/** Jet de magie : difficulté selon la Sphère la plus haute de l'effet. */
+export const MAGIC_DIFFICULTY = [
+  { label: "Coïncident", offset: 3 },
+  { label: "Vulgaire sans témoins", offset: 4 },
+  { label: "Vulgaire avec témoins", offset: 5 },
+] as const;
+
+/** Paradoxe gagné sur un échec critique, selon le rang de la Sphère la plus haute. */
+export const botchParadox = (rank: number) => [rank, 1 + rank, 2 + 2 * rank];
+
+export const MAGIC_SUCCESSES = [
+  { n: "1", what: "Action simple : affiner ses sens, allumer une bougie." },
+  { n: "2", what: "Action normale : se soigner, changer d'apparence, toucher l'humeur d'autrui." },
+  { n: "3", what: "Action difficile : guérir l'aggravé, boule de feu, lire les pensées." },
+  { n: "4", what: "Action impressionnante : régénérer un membre, transformer autrui, contrôler un esprit." },
+  { n: "5–10", what: "Action puissante : créer une vie simple, abattre un mur, contrôler une foule." },
+  { n: "10–20", what: "Action incroyable : créer une vie complexe, faire sauter un bâtiment." },
+  { n: "20+", what: "Action quasi divine : changer son propre Motif pour de bon, raser une ville." },
+];
 
 export const ATTRIBUTE_LEVELS = ["Faible", "Moyen", "Bon", "Exceptionnel", "Hors du commun"];
 export const ABILITY_LEVELS = ["Novice", "Entraîné", "Compétent", "Expert", "Maître"];
@@ -23,9 +64,16 @@ const tal = (page: number, text: string): RuleEntry => ({ kind: "Talent", page, 
 const comp = (page: number, text: string): RuleEntry => ({ kind: "Compétence", page, text });
 const conn = (page: number, text: string): RuleEntry => ({ kind: "Connaissance", page, text });
 const bg = (page: number, text: string, levels?: string[]): RuleEntry => ({ kind: "Historique", page, text, levels });
-const sph = (page: number, text: string, levels: string[]): RuleEntry => ({ kind: "Sphère", page, text, levels });
+const sph = (page: number, text: string, levels: string[]): RuleEntry => ({ kind: "Sphère", page, text, levels, roll: "sphere" });
+
+/** Prodiges : p. 319 et 656, faits numériques vérifiés dans le livre local. */
+export const WONDER_RULES = { fetishDifficulty: 7, quintessencePerAmuletDot: 5, amuletPrime: 2, minimumCreationQuintessencePerDot: 5 } as const;
 
 export const RULES: Record<string, RuleEntry> = {
+  Inventaire: {
+    kind: "Équipement", page: 655,
+    text: "Un Prodige porte des pouvoirs définis avec le MJ. Les Appareils et Talismans disposent généralement de leur propre Arété pour leurs effets. Un Fétiche dépend de l'esprit qui l'habite : le MJ peut demander Volonté, difficulté 7, contre sa Gnose ; cette dernière fournit les dés de ses pouvoirs. Une Amulette ou Matrice conserve jusqu'à 5 points de Quintessence par point de Prodige ; Prime 2 et au moins un tour de concentration permettent les échanges d'énergie. La fabrication demande au minimum 5 points de Quintessence par point de Prodige. L'utilisation peut produire du Paradoxe pour le porteur.",
+  },
   // Attributs
   Force: {
     ...attr(273, "La puissance musculaire brute : soulever, déplacer, frapper à mains nues. Elle compte dans les dégâts au contact."),
@@ -181,6 +229,7 @@ export const RULES: Record<string, RuleEntry> = {
     kind: "Avantage",
     page: 328,
     text: "La maîtrise de la magie et de la réalité. On lance son Arété pour réaliser un effet, et aucune Sphère ne peut la dépasser. Elle commence à 1, et 3 au plus à la création.",
+    roll: "magic",
     levels: ["Initié", "Talentueux", "Instruit", "Discipliné", "Autorité", "Maître", "Clairvoyant", "Sage", "Illuminé", "Transcendant"],
   },
   Volonté: {
@@ -351,7 +400,7 @@ export const RULES: Record<string, RuleEntry> = {
     "Un parti puissant vous favorise.",
     "Un mage ou un Technocrate de haut rang veille sur vous.",
   ]),
-  Prodige: bg(319, "Un objet magique ou hypertechnologique d'exception (Fétiche, Appareil, talisman). Règles détaillées en annexe, p. 655.", [
+  Prodige: bg(319, "Un objet magique ou hypertechnologique d'exception (Fétiche, Appareil, talisman).", [
     "Un pouvoir mineur (1 à 3 points).",
     "Un ou deux pouvoirs, souvent avec Quintessence et Arété (4 à 6 points).",
     "Plusieurs pouvoirs intéressants ou un pouvoir majeur (7 à 9 points).",
@@ -492,7 +541,16 @@ Object.assign(RULES, {
   "Wu Lung": disp(222, "Mages de la tradition impériale chinoise, gardiens de l'ordre céleste et des dragons."),
 } satisfies Record<string, RuleEntry>);
 
+enrichRules(RULES);
+enrichSheetRules(RULES);
+enrichBackgroundRules(RULES);
+Object.assign(RULES, { "Campagne de Mage en bref": CAMPAIGN_BRIEF, "Système de Mage": SYSTEM_GUIDE, ...ADVANCED_RULES });
+
+for (const [name, ranks] of Object.entries(archsphereExcerpts)) RULES[name].archsphere = ranks;
+for (const [name, original] of Object.entries(originals)) RULES[name].original = original;
+
 export function ruleFor(name: string): RuleEntry | undefined {
   const n = BACKGROUND_ALIASES[name] ?? name;
-  return RULES[n] ?? RULES[n.split("/")[0]];
+  const key = Object.hasOwn(RULES, n) ? n : n.split("/")[0];
+  return Object.hasOwn(RULES, key) ? RULES[key] : undefined;
 }

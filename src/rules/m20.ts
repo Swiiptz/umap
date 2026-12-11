@@ -1,3 +1,4 @@
+import type { InventoryItem } from "./inventory";
 /**
  * Règles de la fiche Mage 20e anniversaire (VF), résumées dans docs/regles-fiche-m20.md.
  * Ce module ne contient que des faits de jeu (listes, chiffres, barèmes) et des fonctions pures :
@@ -198,6 +199,7 @@ export interface Character {
   /** Ancienne fiche : focus en texte libre. */
   foci?: string;
   notes?: string;
+  inventory?: InventoryItem[];
   xp?: number;
   xpLog?: XpEntry[];
   creationMode?: boolean;

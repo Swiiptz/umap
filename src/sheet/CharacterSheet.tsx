@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useSession } from "../auth/SessionProvider";
 import {
@@ -12,6 +13,7 @@ import {
   HEALTH_LEVELS,
   MAX,
   SECTS,
+  SPHERES,
   WHEEL_SIZE,
   XP_SESSION,
   XP_STORY,
@@ -29,18 +31,17 @@ import {
   type XpEntry,
 } from "../rules/m20";
 import { Rune, SPHERES as SPHERE_IDS } from "../ui/runes";
+import { bonusesFor, type InventoryItem } from "../rules/inventory";
+import { Inventory, InventoryContext, TraitBonus } from "./Inventory";
 import { Dots } from "./Dots";
+import { ruleFor } from "../rules/wiki";
 import { RuleName, RuleProvider, useRule, type RuleTarget } from "./RulePanel";
 import { SphereWheel, sphereId } from "./SphereWheel";
 import { affinityChoices, blockOf, costOf, purchasePatch, refundPatch, traitPatch, useCharacter, type Trait } from "./useCharacter";
 import "./sheet.css";
 
 export function CharacterSheet({ uid }: { uid: string }) {
-  return (
-    <RuleProvider>
-      <SheetBody uid={uid} />
-    </RuleProvider>
-  );
+  return <RuleProvider key={uid}><SheetBody uid={uid} /></RuleProvider>;
 }
 
 function SheetBody({ uid }: { uid: string }) {
@@ -94,7 +95,7 @@ function SheetBody({ uid }: { uid: string }) {
   const affinity = (id.affinitySphere && SPHERE_IDS.find((x) => x === sphereId(id.affinitySphere!))) || "prime";
 
   return (
-    <article className="sheet-page">
+    <InventoryContext value={c.inventory ?? []}><article className="sheet-page">
       <header className="cs-head">
         <span className="cs-seal" style={{ ["--sphere" as string]: `var(--s-${affinity})` }} aria-hidden="true">
           <Rune name={affinity} size={30} />
@@ -130,7 +131,12 @@ function SheetBody({ uid }: { uid: string }) {
         </details>
       ) : null}
 
-      <Section title="Attributs">
+      <nav className="cs-rules-links" aria-label="Aide de jeu">
+        <RuleName target={{ name: "Système de Mage" }}>Comprendre le système de Mage</RuleName>
+        <Link to="/regles">Toutes les règles</Link>
+      </nav>
+
+      <Section title="Attributs" rule>
         <div className="cs-cols">
           {ATTRIBUTE_GROUPS.map((g) => (
             <div key={g} className="cs-col">
@@ -146,7 +152,7 @@ function SheetBody({ uid }: { uid: string }) {
         </div>
       </Section>
 
-      <Section title="Capacités">
+      <Section title="Capacités" rule>
         <div className="cs-cols">
           {ABILITY_GROUPS.map((g) => {
             const values = c[g.id] ?? {};
@@ -154,7 +160,7 @@ function SheetBody({ uid }: { uid: string }) {
             const hidden = g.secondary.filter((n) => !(values[n] > 0));
             const row = (n: string) => {
               const t = trait("ability", n, values[n] ?? 0, { field: g.id });
-              return <TraitRow key={n} t={t} {...control(t)} />;
+              return <TraitRow key={n} t={t} secondary={g.secondary.includes(n)} {...control(t)} />;
             };
             return (
               <div key={g.id} className="cs-col">
@@ -176,7 +182,7 @@ function SheetBody({ uid }: { uid: string }) {
       </Section>
 
       <div className="cs-arcana">
-        <Section title="Sphères" className="cs-wheel-section">
+        <Section title="Sphères" rule className="cs-wheel-section">
           <SphereWheel
             spheres={c.spheres ?? {}}
             arete={c.arete ?? 1}
@@ -202,10 +208,13 @@ function SheetBody({ uid }: { uid: string }) {
               else k.onSet(value);
             }}
           />
+          <ul className="cs-sphere-bonuses">
+            {SPHERES.map(name => <SphereBonus key={name} name={name} items={c.inventory ?? []} />)}
+          </ul>
           <ul className="cs-legend">
-            <li className="is-q">Quintessence</li>
-            <li className="is-p">Paradoxe</li>
-            <li className="is-pp">Paradoxe permanent</li>
+            <li className="is-q"><RuleName target={{ name: "Quintessence" }} /></li>
+            <li className="is-p"><RuleName target={{ name: "Paradoxe" }} /></li>
+            <li className="is-pp"><RuleName target={{ name: "Paradoxe permanent" }} /></li>
           </ul>
         </Section>
 
@@ -243,15 +252,19 @@ function SheetBody({ uid }: { uid: string }) {
       </div>
 
       <div className="cs-pair">
-        <Section title="Historiques">
+        <Section title="Historiques" rule>
           <Backgrounds c={c} editable={editable} canAdd={creation || isMj} control={control} trait={trait} save={save} />
         </Section>
-        <Section title="Focus">
+        <Section title="Focus" rule>
           <FocusFields c={c} editable={editable} save={save} />
         </Section>
       </div>
 
-      <Section title="Expérience">
+      <Section title="Inventaire" rule>
+        <Inventory c={c} editable={editable} save={save} />
+      </Section>
+
+      <Section title="Expérience" rule>
         <XpJournal c={c} isMj={isMj} save={save} />
       </Section>
 
@@ -271,8 +284,13 @@ function SheetBody({ uid }: { uid: string }) {
           }}
         />
       )}
-    </article>
+    </article></InventoryContext>
   );
+}
+
+function SphereBonus({ name, items }: { name: string; items: InventoryItem[] }) {
+  const b = bonusesFor(items, name);
+  return b.dice || b.difficulty ? <li><RuleName target={{ name }} /> <TraitBonus name={name} /></li> : null;
 }
 
 function Section({ title, rule, className, children }: { title: string; rule?: boolean; className?: string; children: ReactNode }) {
@@ -285,10 +303,11 @@ function Section({ title, rule, className, children }: { title: string; rule?: b
   );
 }
 
-function TraitRow({ t, rule, ...k }: { t: Trait; rule?: RuleTarget } & Omit<Parameters<typeof Dots>[0], "label" | "value" | "max" | "base">) {
+function TraitRow({ t, rule, secondary, ...k }: { t: Trait; rule?: RuleTarget; secondary?: boolean } & Omit<Parameters<typeof Dots>[0], "label" | "value" | "max" | "base">) {
   return (
     <li className={`cs-trait${t.current === 0 ? " is-zero" : ""}`}>
-      <RuleName target={rule ?? { name: t.name, value: t.current, max: t.max }} />
+      <span className="cs-trait-label"><RuleName target={rule ?? { name: t.name, value: t.current, max: t.max }} />{secondary && <span className="cs-secondary" title="Capacité secondaire" aria-label="Capacité secondaire">S</span>}</span>
+      <TraitBonus name={t.name} />
       <span className="cs-trait-value">
         <Dots label={t.name} value={t.current} max={t.max} base={t.base} {...k} />
         <span className="cs-trait-num num" aria-hidden="true">
@@ -328,20 +347,29 @@ function IdentityFields({ c, editable, isMj, save }: { c: Character; editable: b
   );
 }
 
+function FieldLabel({ label, inputId }: { label: string; inputId: string }) {
+  return <span className="field-label field-label-help">
+    <label htmlFor={inputId}>{label}</label>
+    {ruleFor(label) && <RuleName target={{ name: label }}><span aria-hidden="true">?</span><span className="visually-hidden">Règle : {label}</span></RuleName>}
+  </span>;
+}
+
 function TextField({ label, value, editable, onSave, wide }: { label: string; value: string; editable: boolean; onSave(v: string): void; wide?: boolean }) {
+  const inputId = useId();
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
   return (
-    <label className={`field${wide ? " is-wide" : ""}`}>
-      <span className="field-label">{label}</span>
+    <div className={`field${wide ? " is-wide" : ""}`}>
+      <FieldLabel label={label} inputId={inputId} />
       <input
+        id={inputId}
         value={draft}
         readOnly={!editable}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => draft !== value && onSave(draft.trim())}
         onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
       />
-    </label>
+    </div>
   );
 }
 
@@ -357,11 +385,12 @@ function TextArea({ label, value, editable, onSave, rows }: { label: string; val
 }
 
 function Select({ label, value, options, editable, onChange }: { label: string; value?: string; options: string[]; editable: boolean; onChange(v: string): void }) {
+  const inputId = useId();
   const list = value && !options.includes(value) ? [value, ...options] : options;
   return (
-    <label className="field">
-      <span className="field-label">{label}</span>
-      <select value={value ?? ""} disabled={!editable} onChange={(e) => onChange(e.target.value)}>
+    <div className="field">
+      <FieldLabel label={label} inputId={inputId} />
+      <select id={inputId} value={value ?? ""} disabled={!editable} onChange={(e) => onChange(e.target.value)}>
         <option value="">—</option>
         {list.map((o) => (
           <option key={o} value={o}>
@@ -369,7 +398,7 @@ function Select({ label, value, options, editable, onChange }: { label: string; 
           </option>
         ))}
       </select>
-    </label>
+    </div>
   );
 }
 
@@ -475,7 +504,7 @@ function Health({ c, editable, save }: { c: Character; editable: boolean; save(p
       <ol className="health-track">
         {HEALTH_LEVELS.map((lvl, i) => (
           <li key={lvl.label} className={h[i] ? "is-hit" : undefined}>
-            <span className="health-name">{lvl.label}</span>
+            <span className="health-name"><RuleName target={{ name: lvl.label }} /></span>
             <span className="num health-penalty">{lvl.penalty === null ? "—" : lvl.penalty === 0 ? "0" : lvl.penalty}</span>
             <span className={`health-box${h[i] ? ` is-${h[i]}` : ""}`} aria-label={h[i] ? `Dégât ${LABEL[h[i] as Exclude<Damage, "">]}` : "Indemne"}>
               {h[i] ? DAMAGE_MARK[h[i] as Exclude<Damage, "">] : ""}
@@ -577,7 +606,7 @@ function FocusFields({ c, editable, save }: { c: Character; editable: boolean; s
       <TextField label="Pratique" value={f.practice ?? ""} editable={editable} onSave={(practice) => put({ practice })} wide />
       <div className="field is-wide">
         <span className="field-label">
-          Instruments <span className={`num${instruments.length < 7 ? " is-short" : ""}`}>{instruments.length}/7</span>
+          <RuleName target={{ name: "Instruments" }} /> <span className={`num${instruments.length < 7 ? " is-short" : ""}`}>{instruments.length}/7</span>
         </span>
         {instruments.length > 0 && (
           <ul className="chips">
@@ -637,7 +666,7 @@ function XpGauge({ totals, creation, onToggle }: { totals: ReturnType<typeof xpT
         </div>
       </dl>
       <div className="xp-bar" role="img" aria-label={`${available} XP sur ${earned} restent à dépenser`}>
-        <span style={{ width: `${pct}%` }} />
+        <span style={{ width: "100%", ["--xp-fill" as string]: pct / 100, transform: `scaleX(${pct / 100})` }} />
       </div>
       <span className="xp-mode">
         {creation ? "En création" : "En campagne"}

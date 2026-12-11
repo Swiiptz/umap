@@ -58,12 +58,14 @@ export function SphereWheel({
 }) {
   const step = 360 / WHEEL_SIZE;
   return (
-    <svg className="wheel" viewBox="0 0 440 440" role="group" aria-label="Roue des Sphères">
+    <svg className={`wheel${paradox >= WHEEL_SIZE ? " is-critical" : ""}`} viewBox="0 0 440 440" role="group" aria-label="Roue des Sphères">
       {/* astrolabe : double filet extérieur, cercle des runes, rayons */}
       <circle cx={C} cy={C} r={212} className="wheel-ring" />
       <circle cx={C} cy={C} r={208} className="wheel-ring" />
       <circle cx={C} cy={C} r={150} className="wheel-ring is-faint" />
       <circle cx={C} cy={C} r={96} className="wheel-ring is-faint" />
+      <g className="wheel-decoration" aria-hidden="true">
+        <circle cx={C} cy={C} r={204} className="wheel-ring is-faint" strokeDasharray="1 9" />
       {SPHERES.map((_, i) => {
         const deg = -90 + i * 40 + 20;
         const [x0, y0] = polar(96, deg);
@@ -71,6 +73,7 @@ export function SphereWheel({
         return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} className="wheel-spoke" />;
       })}
 
+      </g>
       {/* roue Quintessence / Paradoxe */}
       <g aria-hidden="true">
         {Array.from({ length: WHEEL_SIZE }, (_, i) => {
@@ -78,7 +81,7 @@ export function SphereWheel({
           const a1 = -90 + (i + 1) * step - 1.5;
           const fromEnd = WHEEL_SIZE - 1 - i;
           const state = i < quintessence ? "q" : fromEnd < paradoxPermanent ? "pp" : fromEnd < paradox ? "p" : "";
-          return <path key={i} d={arcCell(70, 86, a0, a1)} className={`wheel-cell${state ? ` is-${state}` : ""}`} />;
+          return <path key={i} d={arcCell(70, 86, a0, a1)} style={{ transitionDelay: `${(state === "q" ? i : fromEnd) * 25}ms` }} className={`wheel-cell${state ? ` is-${state}` : ""}`} />;
         })}
       </g>
       <text x={C} y={C + 8} className="wheel-arete" textAnchor="middle">
@@ -101,8 +104,8 @@ export function SphereWheel({
             <g
               className="wheel-open"
               role="button"
-              tabIndex={0}
               aria-haspopup="dialog"
+              tabIndex={0}
               aria-label={`${s} : ${value} sur 5`}
               onClick={() => onRule(s)}
               onKeyDown={(e) => {

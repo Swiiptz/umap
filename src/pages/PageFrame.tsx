@@ -11,14 +11,16 @@ export function PageFrame({
   intro,
   sphere,
   children,
+  className,
 }: {
   title: string;
   intro?: string;
   sphere: SphereId;
   children?: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="page" data-sphere={sphere}>
+    <div className={className ? `page ${className}` : "page"} data-sphere={sphere}>
       <header className="page-head">
         <h1 className="page-title">{title}</h1>
         {intro && <p className="page-intro">{intro}</p>}

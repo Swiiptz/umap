@@ -45,7 +45,7 @@ export function createDemoDatabase(): Record<string, unknown> {
         affinitySphere: "Forces",
       },
       attributes: attributes([1, 2, 2, 2, 1, 2, 4, 4, 3]),
-      talents: { Vigilance: 2, Intuition: 2, Expression: 1 },
+      talents: { Vigilance: 2, Intuition: 2, Expression: 1, "Rêve éveillé": 2 },
       skills: { Recherche: 3, Méditation: 2, Étiquette: 1 },
       knowledges: { Occultisme: 3, Érudition: 2, Énigmes: 2, Cosmologie: 1 },
       spheres: { Forces: 2, Correspondance: 1, Prime: 1 },

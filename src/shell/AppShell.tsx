@@ -17,6 +17,7 @@ export const NAV: NavItem[] = [
   { to: "/lieux", label: "Lieux", sphere: "matiere", roles: ["mj", "joueur"] },
   { to: "/personnages", label: "Personnages", sphere: "psyche", roles: ["mj", "joueur"] },
   { to: "/chronique", label: "Chronique", sphere: "temps", roles: ["mj", "joueur"] },
+  { to: "/regles", label: "Règles", sphere: "esprit", roles: ["mj", "joueur"] },
   { to: "/mj", label: "MJ", sphere: "prime", roles: ["mj"] },
 ];
 

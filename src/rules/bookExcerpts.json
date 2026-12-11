@@ -1,0 +1,1955 @@
+{
+  "Acrobaties": {
+    "paragraphs": [
+      "Vous accomplissez des exploits athlétiques d’une grâce stupéfiante. En dépit des limites imposées par les lois de la physique et de la biologie, vous défiez la gravité avec une facilité déconcertante. Naturellement, vos exploits sont le résultat d’un entraînement intensif et exigeant."
+    ],
+    "ranks": [
+      "Novice : acrobate débutant.",
+      "Entraîné : jeune gymnaste prometteur.",
+      "Compétent : acrobate professionnel.",
+      "Expert : athlète de niveau olympique.",
+      "Maître : artiste du Cirque du Soleil."
+    ]
+  },
+  "Animaux": {
+    "paragraphs": [
+      "Vous possédez une affinité particulière avec le monde animal, au point que vous avez l’impression d’en être un peu un vous-même. Vous avez peut-être appris des techniques ancestrales de communion avec les esprits animaux, ou vous pourriez être un métamorphe au cœur de bête. Quelle que soit l’origine de ce talent, il vous permet d’établir un lien avec les autres espèces, qui semble parfois purement et simplement…"
+    ],
+    "ranks": [
+      "Novice : les animaux domestiques vous aiment bien.",
+      "Entraîné : les bêtes nerveuses vous font naturellement confiance.",
+      "Compétent : les animaux sauvages vous respectent.",
+      "Expert : les gens vous surnomment « celui qui murmure à l’oreille des bêtes ».",
+      "Maître : vous semblez plus proche des animaux que de vos congénères humains."
+    ]
+  },
+  "Aplomb": {
+    "paragraphs": [
+      "Grâce à votre sens de la mise en scène, un examen minutieux de votre public et une audace irrésistible, vous arrivez à faire passer les effets de la magye pour des événements normaux. Vous usez généralement de tactiques d’esquive éprouvées, en trouvant des justifications comme « On tourne un film », « Ce n’est qu’une illusion » ou encore « Vous n’avez jamais vu de flash mob ? » Vous devez bien sûr avoir des preuves pour étayer votre explication (dans les exemples cités, une équipe de cameramen, du matériel de spectacle de magie ou un groupe de complices)."
+    ],
+    "ranks": [
+      "Novice : « Non, sérieux, on fait une vidéo. »",
+      "Entraîné : « Ça paraît facile, mais en réalité il m’a fallu des années pour maîtriser ce tour. »",
+      "Compétent : « Les autorisations et les explications nécessaires se trouvent toutes sur notre site internet. »",
+      "Expert : « Nous avons déjà réalisé ce tour dans l’émission Mythbusters. »",
+      "Maître : « Circulez, y’a rien à voir. »"
+    ]
+  },
+  "Apparence": {
+    "paragraphs": [
+      "Ne sous-estimez jamais le pouvoir d’un joli minois ! Ce trait mesure l’attirance exercée par la seule beauté physique… ou sa douloureuse absence."
+    ],
+    "ranks": [
+      "Faible : « Bof… »",
+      "Moyen : « Ouais, ça va. »",
+      "Bon : « Vous êtes mannequin ? »",
+      "Exceptionnel : « Voilà mon numéro. »",
+      "Hors du commun : « Fais de moi ta chose ! »"
+    ]
+  },
+  "Armes à énergie": {
+    "paragraphs": [
+      "Lorsque vous serez tout seul, et que vous n’aurez qu’un blaster pour protéger des innocents face à un Déviant de la Réalité enragé, vous ne manquerez pas de mettre à profit cette compétence. Les fusils laser, les accélérateurs de particules, les canons plasma à main, les disrupteurs ectoplasmiques et autre équipement de pointe exigent une bonne maîtrise pour être employés correctement. N’importe quel singe peut tirer avec un revolver, mais seul un personnel spécialisé est capable d’utiliser l’armement hypertechnologique."
+    ],
+    "ranks": [
+      "Novice : stormtrooper impérial.",
+      "Entraîné : utilisateur compétent.",
+      "Compétent : agent de terrain de la Technocratie.",
+      "Expert : agent d’élite.",
+      "Maître : « Le fusil plasma réglé sur une fréquence de 40 Watts… »"
+    ]
+  },
+  "Armes à feu": {
+    "paragraphs": [
+      "Vous kiffez les armes à feu. Vous n’êtes peut-être pas un tireur d’élite, mais vous savez au moins comment entretenir votre arme et vous en servir. Un personnage qui possède un score au moins égal à 2 dans cette compétence sait reconnaître les calibres et les types de munitions."
+    ],
+    "ranks": [
+      "Novice : c’est nouveau pour vous.",
+      "Entraîné : chasseur.",
+      "Compétent : flic ou soldat.",
+      "Expert : tireur d’élite.",
+      "Maître : le Punisher."
+    ]
+  },
+  "Art": {
+    "paragraphs": [
+      "Également connu sous le nom d’expression artistique, ce talent représente votre maîtrise de l’art sous une forme ou une autre : dessin, chant, comédie, littérature, peinture, danse, sculpture, etc. Grâce à ce don, vous produisez des œuvres à la puissance surprenante. Choisissez votre style pour donner vie à des représentations réalistes, des hyperboles captivantes ou des créations avant-gardistes expérimentales."
+    ],
+    "ranks": [
+      "Novice : vous avez des idées, mais vous manquez de technique.",
+      "Entraîné : vous avez consacré du temps et des efforts à votre discipline.",
+      "Compétent : vous devriez envisager de faire carrière.",
+      "Expert : vous êtes un professionnel et vos œuvres exercent une attraction fascinante et démontrent votre talent.",
+      "Maître : vous êtes un maître reconnu dans votre domaine."
+    ]
+  },
+  "Artisanats": {
+    "paragraphs": [
+      "Vous savez comment créer et réparer des objets de vos mains."
+    ],
+    "ranks": [
+      "Novice : vous savez à peu près ce que vous faites.",
+      "Entraîné : à force de travail, vous avez acquis des connaissances pratiques.",
+      "Compétent : vous êtes sacrément bon, ma foi !",
+      "Expert : vous êtes un artisan extrêmement respecté dans votre domaine.",
+      "Maître : aucun projet ne vous résiste quand vous décidez de vous y consacrer."
+    ]
+  },
+  "Arts martiaux": {
+    "paragraphs": [
+      "Pratiqué depuis la nuit des temps, l’art complexe du combat à mains nues se décline en centaines de disciplines, du brutal pancrace grec au sublime tai-chi. Vous pratiquez une ou plusieurs d’entre elles, et vos techniques de combat sont bien plus efficaces. En termes de jeu, la compétence Arts martiaux reflète une maîtrise durement acquise dans une forme de combat."
+    ],
+    "ranks": [
+      "Novice : complet débutant.",
+      "Entraîné : étudiant expérimenté.",
+      "Compétent : pratiquant assidu.",
+      "Expert : combattant accompli.",
+      "Maître : un maître formidable."
+    ]
+  },
+  "Astuce": {
+    "paragraphs": [
+      "Même l’esprit le plus affûté peut être imperméable au changement. Toutefois, pour survivre, mieux vaut savoir s’adapter, et vite. Ce trait représente les réflexes mentaux."
+    ],
+    "ranks": [
+      "Faible : confus et étourdi.",
+      "Moyen : maître des évidences.",
+      "Bon : on vous appelle monsieur ou madame Multi-tâche.",
+      "Exceptionnel : vous comprenez si vite que vous battez tout le monde.",
+      "Hors du commun : on pourrait surnommer votre esprit Shiva ou Kali."
+    ]
+  },
+  "Athlétisme": {
+    "paragraphs": [
+      "Le sport est votre passion. Pendant que les autres restent assis sur la touche, vous courez des marathons et marquez des essais, vous enfourchez votre vélo pour aller au travail et en revenir. Vous vous entraînez souvent pour améliorer vos performances."
+    ],
+    "ranks": [
+      "Novice : vous n’étiez pas trop mauvais en cours de sport.",
+      "Entraîné : les exercices physiques font partie de votre quotidien.",
+      "Compétent : vous avez une forme olympique !",
+      "Expert : les mordus de sport et les athlètes professionnels vous remarquent.",
+      "Maître : vous pourriez vous qualifier pour les Jeux olympiques, et peut-être même y participer !"
+    ]
+  },
+  "Bagarre": {
+    "paragraphs": [
+      "Vous bottez des fondements. La vie vous a endurci et rendu vicieux, ou bien vous connaissez les bases de l’autodéfense. Quoi qu’il en soit, vos poings et vos pieds sont des armes, pas nécessairement mortelles, mais bien plus efficaces que les coups hasardeux des petites brutes incompétentes."
+    ],
+    "ranks": [
+      "Novice : vous avez eu une enfance difficile.",
+      "Entraîné : vous avez vécu dans les quartiers chauds.",
+      "Compétent : quand les coups se mettent à pleuvoir, vous êtes toujours le dernier à rester debout.",
+      "Expert : les champions de combat extrême tremblent quand vous montez sur le ring.",
+      "Maître : « Si je t’en colle une, je t’allonge pour le compte. »"
+    ]
+  },
+  "Biotechnologie": {
+    "paragraphs": [
+      "La technologie invente sans cesse de nouvelles machines pour compléter le corps, la machine originelle. En comprenant les liens qui existent entre les systèmes organiques et mécaniques, vous travaillez à améliorer leurs connexions. Cette compétence est indispensable pour les cyborgs, les ingénieurs cybernétiques de l’Itération X, les Progéniteurs, les Adeptes du Virtuel et certaines factions éthéristes."
+    ],
+    "ranks": [
+      "Novice : vous connaissez les bases des principes de la biotechnologie, et vous avez déjà assisté à la conception et à l’implantation de ce genre de technologie. Malgré votre manque d’expérience, vous êtes capable d’effectuer des réparations basiques.",
+      "Entraîné : vous pouvez faire des réparations un peu plus poussées, mais également concevoir et implanter des appareils biotechnologiques simples.",
+      "Compétent : à force d’étude, de travail sur le terrain et d’expérimentation en laboratoire, vous avez perfectionné vos techniques dans le domaine cybernétique.",
+      "Expert : vous possédez un niveau suffisant pour créer, implanter et assurer la maintenance de conceptions plus avancées, ainsi que pour améliorer significativement des technologies existantes. Vous pouvez mettre en œuvre n’importe quel Appareil ou Procédure appartenant à votre champ de connaissance. (Le matériel bizarre conçu par ces fous d’Éthéristes demeure néanmoins hors de votre portée. Mais qui donc est vraiment capable de comprendre ces tarés ?)",
+      "Maître : vous pourriez comparer vos notes à celles de Tony Stark."
+    ]
+  },
+  "Charisme": {
+    "paragraphs": [
+      "Le Charisme (dont l’étymologie grecque signifie grâce et faveur) représente ce petit quelque chose qui vous démarque des autres. En termes de jeu, il mesure l’attrait que vous exercez sur les autres et votre présence. Vous n’êtes pas forcément beau gosse, mais bon sang, tout le monde vous remarque !"
+    ],
+    "ranks": [
+      "Faible : une fleur passée sur un papier peint défraîchi.",
+      "Moyen : vous semblez assez sympathique.",
+      "Bon : les gens se sentent attirés vers vous.",
+      "Exceptionnel : vous resplendissez !",
+      "Hors du commun : votre simple présence inspire confiance, désir et dévouement."
+    ]
+  },
+  "Commandement": {
+    "paragraphs": [
+      "Ce talent permet de contrôler les gens plus subtilement. Votre aura d’autorité, vos ordres persuasifs, votre détermination sans faille, ou simplement le bon mot au bon moment, les poussent à vous suivre. Dès que vous aboyez, tout le monde obéit."
+    ],
+    "ranks": [
+      "Novice : chef des majorettes.",
+      "Entraîné : capitaine de l’équipe.",
+      "Compétent : cadre.",
+      "Expert : gros bonnet.",
+      "Maître : Nick Fury."
+    ]
+  },
+  "Conduite": {
+    "paragraphs": [
+      "Les voitures ? Ça vous connaît. Peut-être que les camions, ça vous connaît aussi."
+    ],
+    "ranks": [
+      "Novice : conducteur du dimanche.",
+      "Entraîné : vous êtes dans la norme.",
+      "Compétent : chauffeur de taxi parisien.",
+      "Expert : pilote professionnel.",
+      "Maître : je m’appelle Bond. James Bond."
+    ]
+  },
+  "Connaissance locale": {
+    "paragraphs": [
+      "Vous connaissez un coin précis comme votre poche. Choisissez une zone dont votre personnage est familier et dont la taille ne peut pas excéder celle d’une ville. Un jet de Connaissance locale réussi lui permet de s’orienter, de trouver des raccourcis et de saisir les subtilités des coutumes ou des anecdotes comme personne."
+    ],
+    "ranks": [
+      "Lycéen : vous avez étudié le lieu en question.",
+      "Étudiant : vous avez vécu ici pendant plusieurs années.",
+      "Professeur : vous avez passé du temps à dénicher les secrets de l’endroit.",
+      "Docteur : il n’y a pas grand-chose que vous ignorez.",
+      "Savant : « Ma ville m’appelle, et je lui réponds… »"
+    ]
+  },
+  "Cosmologie": {
+    "paragraphs": [
+      "Connu par les Technocrates et les mystiques hypertechnologiques sous l’appellation Sous-dimensions, ce trait représente une connaissance avérée des énigmatiques Mondes mystiques, au-delà du plan terrestre. Grâce à lui, vous avez de bonnes chances d’y trouver votre chemin et de vous en tirer vivant (sans lui, vous êtes vraiment mal barré). Votre perception des Mondes mystiques dépend énormément de l’image que vous vous en faites."
+    ],
+    "ranks": [
+      "Lycéen : vous étudiez les mystères de ces mondes.",
+      "Étudiant : voyageur occasionnel.",
+      "Professeur : voyageur expérimenté.",
+      "Docteur : explorateur aguerri.",
+      "Savant : argonaute des mondes mystiques."
+    ]
+  },
+  "Cryptographie": {
+    "paragraphs": [
+      "Au royaume des secrets, les codes sont rois. Vous comprenez leur fonctionnement, ce qui vous permet de les déchiffrer et d’en créer de nouveaux. Votre esprit emprunte instinctivement le bon fil de raisonnement quand vous cherchez à déchiffrer un langage codé."
+    ],
+    "ranks": [
+      "Novice : amateur de romans d’espionnage.",
+      "Étudiant : ingénieur chargé des signaux militaires.",
+      "Professeur : agent du renseignement.",
+      "Savant : spécialistes des messages codés.",
+      "Maître : suprême pourfendeur de codes."
+    ]
+  },
+  "Démolition": {
+    "paragraphs": [
+      "Vous savez tout faire exploser, en général sans vous faire exploser par la même occasion. Cette spécialité dangereuse a pris beaucoup d’importance dans ce nouveau millénaire, où les explosifs improvisés sont devenus monnaie courante et permettent de frapper partout, à tout moment. La connaissance Démolition est la preuve que vous avez l’habitude de manipuler des composés chimiques et de la technique des explosifs, que vous savez reconnaître les conceptions courantes et que vous pouvez prévoir le rayon d’action et les effets de ce genre d’arme."
+    ],
+    "ranks": [
+      "Novice : des maquettes, des feux d’artifice et vous.",
+      "Étudiant : vive l’anarchie !",
+      "Professeur : vous vous êtes entraîné à manipuler des engins et des composants explosifs, et les précautions qui vont avec.",
+      "Savant : « Reculez, c’est mon boulot. »",
+      "Maître : un véritable seigneur des catastrophes, capable de désamorcer et de créer une myriade d’engins explosifs."
+    ]
+  },
+  "Dextérité": {
+    "paragraphs": [
+      "Ce trait est un attribut vital pour les conjurateurs, les danseurs, les pratiquants d’arts martiaux et ceux qui survivent dans la rue. Il mesure l’agilité, la coordination, les réflexes et la grâce physique d’un individu. Les personnages ayant une Dextérité élevée semblent toujours souples et élégants, même quand ils ne font rien, tandis que les moins lestes n’ont besoin de l’aide de personne pour trébucher."
+    ],
+    "ranks": [
+      "Faible : vous avez deux mains gauches !",
+      "Moyen : coordination suffisante pour la vie quotidienne.",
+      "Bon : vous êtes adroit et avez le pied sûr.",
+      "Exceptionnel : vous avez une démarche souple et possédez une grâce féline.",
+      "Hors du commun : les chats sont jaloux de vous."
+    ]
+  },
+  "Do": {
+    "paragraphs": [
+      "Le Do est souvent considéré, à tort, comme un simple art martial, mais en réalité, le pratiquant dévoue son existence à un mode de vie. Ce secret immémorial de la Fraternité akashite (qui a commencé à le cacher quand des âmes médiocres se sont mises à dévoyer sa philosophie) est un art enseigné à l’occasion à des étrangers pour le préserver de la stagnation. La Voie est un ensemble unique de manœuvres de combats et de techniques magyques, mais elle ne se résume pas à un simple inventaire d’avantages."
+    ],
+    "ranks": [
+      "Insecte (fourmi, sauterelle, mante religieuse, cafard, etc.) : vous avez été initié aux secrets les plus simples du Do. Vous commencez à travailler sur des exercices de méditation, de jeûne et d’entraînement physique.",
+      "Rampant (lézard, serpent, crapaud, etc.) : telles les bêtes qui rampent sur la terre, vous entrevoyez le chemin qui mène à l’élévation. Votre corps, votre psyché et votre esprit sont entrés en symbiose. Ce savoir vous permet de réaliser des actes incroyables.",
+      "Quadrupède (cheval, chien, chat, etc.) : comme les animaux de grande taille, vous avez libéré la puissance de l’accomplissement naturel. Vos mains deviennent des griffes ou des sabots, votre corps est doté d’une force qu’on pourrait qualifier de surhumaine. C’est le rang le plus élevé de la majorité des adeptes, celui d’un tao-shih accompli.",
+      "Bipède (singe, ours, primate, etc.) : à force d’efforts et de réflexion, vous avez brisé les chaînes qui retiennent les êtres inférieurs prisonniers de cette distraction perpétuelle. Votre corps, votre psyché et votre esprit accomplissent des miracles. Vous avez gagné le droit d’être considéré comme un héritier légitime du Do, un sihing. Si vous voulez atteindre le stade ultime, vous devrez vous y dévouer corps et âme et c’est généralement l’œuvre d’une vie.",
+      "Véritable humanité : votre abnégation vous a permis de retrouver l’état de grâce originel. À partir de maintenant, vous ne vous souciez plus de ce qui peut être fait, mais simplement de ce qui devrait être accompli. Vous êtes devenu un sifu, un maître de la Voie."
+    ]
+  },
+  "Droit": {
+    "paragraphs": [
+      "La loi, ce n’est sans doute pas vous, mais vous connaissez ses rouages. Aucun élément du système judiciaire local ne vous échappe ; le rôle du commissariat, les procédures de police, les grades, les vices de procédure… vous maîtrisez."
+    ],
+    "ranks": [
+      "Lycéen : recrue.",
+      "Étudiant : officier de police.",
+      "Professeur : commissaire ou procureur.",
+      "Docteur : agent fédéral.",
+      "Maître : procureur général."
+    ]
+  },
+  "Empathie": {
+    "paragraphs": [
+      "Grâce à ce talent, vous discernez instinctivement les énergies dégagées par les émotions. Votre intuition vous souffle ce que les gens ressentent autour de vous (et parfois avec un peu trop d’acuité). L’avantage, c’est que l’Empathie vous aide à mieux comprendre votre entourage et à apaiser, stimuler ou manipuler son état émotionnel."
+    ],
+    "ranks": [
+      "Novice : vous arrivez à reconnaître les émotions dans votre entourage.",
+      "Entraîné : vous êtes l’épaule sur laquelle vos amis viennent pleurer.",
+      "Compétent : pour vous embobiner, il faut se lever de bonne heure.",
+      "Expert : personne ne parvient à vous dissimuler ses véritables émotions.",
+      "Maître : vous lisez dans l’esprit des gens comme dans un livre ouvert."
+    ]
+  },
+  "Énigmes": {
+    "paragraphs": [
+      "Vous saisissez sans aucun problème des concepts qui donnent la migraine à tout le monde. Les casse-tête, les énigmes, le thème des œuvres d’art, les entités mystérieuses, les secrets ésotériques, les langages codés… Vous n’en saisissez pas encore toutes les subtilités, mais vous en savez suffisamment pour vous débrouiller."
+    ],
+    "ranks": [
+      "Lycéen : les casse-tête vous intriguent.",
+      "Étudiant : vous ne vous énervez pas en lisant un koan zen.",
+      "Professeur : « Taisez-vous, M. Burton, votre mère ne vous a pas mis au monde pour “piger”. »",
+      "Docteur : vous applaudissez d’une seule main dans la boîte de Schrödinger.",
+      "Savant : vous êtes une énigme."
+    ]
+  },
+  "Équitation": {
+    "paragraphs": [
+      "Vous savez prendre soin d’animaux, les seller et les monter. Grâce aux techniques que vous connaissez, aux liens que vous entretenez et à un harnachement approprié, vous avez de bonnes chances d’arriver à destination sans finir projeté à terre, piétiné, voire dévoré par votre monture. Certaines espèces sont bien sûr plus difficiles à apprivoiser que d’autres."
+    ],
+    "ranks": [
+      "Novice : touriste.",
+      "Entraîné : cavalier habile.",
+      "Compétent : cavalier professionnel.",
+      "Expert : dresseur de chevaux sauvages.",
+      "Maître : dompteur de fauves."
+    ]
+  },
+  "Érudition": {
+    "paragraphs": [
+      "Malgré les défauts du système éducatif, les mages ne peuvent pas se permettre de rester ignares. Qu’ils soient autodidactes, particulièrement brillants ou scolarisés dans un établissement prestigieux, la majorité des Éveillés possède un niveau d’étude très élevé. Cette Connaissance dénote votre savoir dans les matières académiques comme les langues étrangères, les mathématiques ou l’histoire."
+    ],
+    "ranks": [
+      "Lycéen : niveau lycée.",
+      "Étudiant : niveau DEUG universitaire.",
+      "Professeur : niveau master universitaire.",
+      "Docteur : études spécialisées, niveau doctorat universitaire.",
+      "Savant : études de très haut niveau. Vos pairs admirent vos publications."
+    ]
+  },
+  "Ésotérisme": {
+    "paragraphs": [
+      "Le savoir ésotérique englobe des domaines divers et variés comme l’astrologie, l’angélologie, la divination, le yoga, l’herboristerie, la démonologie, la connaissance des pierres, et même le langage énigmatique des sociétés secrètes. Pendant des siècles, ces mystères étaient l’apanage d’une poignée d’initiés, alors que de nos jours, il est facile d’en dénicher les bases dans une bonne librairie ou sur internet. Vous devrez néanmoins vous consacrer entièrement aux études ésotériques pour accéder à des connaissances plus spécifiques, souvent obscures."
+    ],
+    "ranks": [
+      "Lycéen : vous avez lu quelques ouvrages New Age ou suivi des cours sur le sujet.",
+      "Étudiant : vous avez consacré du temps et de l’énergie à cette étude.",
+      "Professeur : l’ésotérisme est votre passion, et vous avez passé des années à accumuler des connaissances avérées dans des domaines étranges.",
+      "Docteur : vous êtes en mesure de comprendre les interconnexions entre les différentes disciplines ésotériques, ce qui vous permet d’accroître vos connaissances dans divers domaines plus rapidement.",
+      "Savant : vous êtes une véritable encyclopédie de l’ésotérisme et de ses applications pratiques."
+    ]
+  },
+  "Étiquette": {
+    "paragraphs": [
+      "Les conventions sociales sont votre fort. Vous savez faire bonne impression grâce à vos manières civilisées et à votre sens du contact. Étant donné les stratagèmes élaborés et les attentes extravagantes de certains milieux (sans compter les coutumes locales des cultures étrangères), vous disposez d’un avantage précieux quand il s’agit de négocier, séduire ou faire preuve de diplomatie."
+    ],
+    "ranks": [
+      "Novice : vous pouvez dîner dans un restaurant chic sans faire honte à personne.",
+      "Entraîné : vous êtes extrêmement bien élevé et trouvez toujours le mot juste.",
+      "Compétent : incroyablement cultivé, vous êtes comme un poisson dans l’eau dans un dîner, une fête ou une conversation.",
+      "Expert : vous êtes un véritable caméléon social et mettez vos interlocuteurs à l’aise presque n’importe où.",
+      "Maître : vous êtes un invité de choix, en (presque) toute circonstance."
+    ]
+  },
+  "Expérience de la rue": {
+    "paragraphs": [
+      "La rue, c’est chez vous, et vous connaissez bien votre famille. Les gens qui ne parlent à personne en temps normal s’ouvrent à vous. Vous avez certainement grandi dans ce milieu, aussi comprenez-vous les codes et les règles en vigueur dans cet univers en marge de la loi."
+    ],
+    "ranks": [
+      "Novice : musicien de rock.",
+      "Entraîné : dealer de banlieue.",
+      "Compétent : rappeur.",
+      "Expert : chef de gang.",
+      "Maître : baron de la mafia."
+    ]
+  },
+  "Expression": {
+    "paragraphs": [
+      "La vie est une immense tapisserie dont vous tissez les fils. Grâce à votre sens de la mise en scène et à votre connaissance de la psychologie du public, vous êtes capable de susciter des émotions et de manipuler l’opinion et d’attirer l’attention en société. Bien qu’on puisse utiliser ce trait pour n’importe quelle interaction humaine, il sert surtout à marquer son auditoire."
+    ],
+    "ranks": [
+      "Novice : quand vous parlez, les gens le remarquent.",
+      "Entraîné : vos discours passionnés captivent votre public.",
+      "Compétent : votre voix puissante enflamme la foule.",
+      "Expert : dans un monde où les médias sont rois, vous arrivez encore à vous distinguer.",
+      "Maître : les poètes, les prophètes et les politiciens voudraient tellement être comme vous."
+    ]
+  },
+  "Finance": {
+    "paragraphs": [
+      "L’argent est le meilleur tour de magie jamais créé par l’humanité. Vous savez justement comment il fonctionne ! Les échanges, les tendances, les investissements, les marchés et les risques sont autant d’éléments qui stimulent votre cerveau."
+    ],
+    "ranks": [
+      "Novice : investisseur malin.",
+      "Étudiant : employé de banque.",
+      "Professeur : agent de change chevronné.",
+      "Savant : magicien de Wall Street.",
+      "Maître : le pouvoir derrière le trône."
+    ]
+  },
+  "Folklore": {
+    "paragraphs": [
+      "Vous en savez beaucoup sur le Peuple de la Nuit, ce qu’il ne goûte guère. Les opinions de votre faction déforment bien sûr vos connaissances, qui surpassent quand même celles de la majorité des gens et des mages. Les mystiques considèrent que cette culture fait partie du Folklore : ce sont les mystérieux secrets des vampires, des garous et d’autres créatures."
+    ],
+    "ranks": [
+      "Novice : je sais qu’ils sont là, quelque part…",
+      "Étudiant : vous connaissez des noms et quelques légendes à leur sujet.",
+      "Professeur : ces entités possèdent des structures sociales différentes, et vous commencez à les comprendre.",
+      "Savant : même si vos connaissances sont biaisées, vous savez distinguer un Ventrue d’un Sétite et expliquer ce qui les différencie.",
+      "Maître : vous n’êtes pas censé en savoir autant sur eux. Pourtant, c’est le cas."
+    ]
+  },
+  "Force": {
+    "paragraphs": [
+      "La Force est la puissance brute d’un personnage. Elle indique son aptitude à déplacer des obstacles, soulever des objets et infliger des dégâts à l’aide de ses seuls pieds et poings. Les personnages forts sont souvent massifs et bien bâtis."
+    ],
+    "ranks": [
+      "Faible : vous soulevez 20 kg.",
+      "Moyen : vous soulevez 50 kg.",
+      "Bon : vous soulevez 100 kg.",
+      "Exceptionnel : vous soulevez 200 kg.",
+      "Hors du commun : vous soulevez 300 kg."
+    ]
+  },
+  "Fouilles": {
+    "paragraphs": [
+      "Vous savez comment passer une pièce ou les sous-bois au peigne fin, pourvu que vous ayez le temps et un brin de motivation. Votre œil sait repérer les indices, vous connaissez toutes les cachettes classiques (vous en avez même trouvé de nouvelles), et vous avez appris à écouter votre instinct. S’il y a quelque chose à trouver, vous allez à coup sûr mettre la main dessus."
+    ],
+    "ranks": [
+      "Novice : vous retrouvez facilement les objets égarés.",
+      "Entraîné : les indices semblent vous sauter aux yeux.",
+      "Compétent : vous commencez toujours par fouiller les cachettes soi-disant improbables.",
+      "Expert : des professionnels viennent vous consulter quand ils ont besoin de retrouver quelqu’un ou quelque chose.",
+      "Maître : votre don semble tenir du surnaturel… et c’est probablement le cas."
+    ]
+  },
+  "Furtivité": {
+    "paragraphs": [
+      "La Furtivité est atout vital pour ceux qui veulent fureter sans se faire remarquer. Elle vous permet de vous déplacer en silence, de tirer parti de votre environnement et de repérer les dangers potentiels avant qu’ils ne fassent sauter votre couverture."
+    ],
+    "ranks": [
+      "Novice : avec des vêtements sombres, on ne vous remarquera peut-être pas dans l’obscurité.",
+      "Entraîné : vous arrivez à vous faufiler dans le dos de vos parents.",
+      "Compétent : dissimuler votre présence au commun des mortels est un vrai jeu d’enfant.",
+      "Expert : une affaire de ninja…",
+      "Maître : Batman devrait en prendre de la graine."
+    ]
+  },
+  "Haut rituel": {
+    "paragraphs": [
+      "Exécuter correctement un rituel est à la fois une affaire d’art et de science. Vous avez étudié les techniques et le décorum propres aux pratiques rituelles, mais aussi les principes symboliques, psychologiques et métaphysiques dissimulés derrière la représentation finale. En règle générale, ce talent prouve votre familiarité avec des cérémonies liées à vos pratiques spirituelles et magyques."
+    ],
+    "ranks": [
+      "Novice : vous pouvez organiser un mariage, appeler les énergies élémentaires dans le cercle d’invocation, et vous connaissez les étapes de la cérémonie du Chemin de croix.",
+      "Entraîné : votre communauté respecte les rites et les festivités que vous organisez.",
+      "Compétent : en plus de bien connaître les rituels de votre culture, vous avez commencé à vous intéresser à d’autres pratiques.",
+      "Expert : vous êtes un prêtre ou une prêtresse renommé. Vous avez un don pour organiser des cérémonies puissantes et vous connaissez parfaitement les techniques spécifiques des différents rituels.",
+      "Maître : vous maîtrisez les rites de votre culture, mais aussi nombre de rituels étrangers. Votre savoir est une force qui peut transformer les athées convaincus en croyants fervents."
+    ]
+  },
+  "Hypertechnologie": {
+    "paragraphs": [
+      "Il y a la technologie ordinaire, et puis il y a l’équipement utilisé par les technomages. Il n’est pas « magyque » pour autant, sortez-vous tout de suite cette idée de la tête ! Ses principes transcendent cependant bel et bien les limites de la compréhension des Masses, coincées dans leur petit monde bien commode."
+    ],
+    "ranks": [
+      "Novice : vous comprenez les théories de base des sciences alternatives.",
+      "Entraîné : « ésotérique » est un synonyme d’évident.",
+      "Compétent : vous saisissez les concepts qui se cachent derrière les aberrations technologiques d’autres factions.",
+      "Expert : les technologies mises au point par vos ennemis et vos rivaux sont des jouets entre vos mains.",
+      "Maître : votre connaissance de l’univers est si vaste que peu de technologies échappent à votre contrôle."
+    ]
+  },
+  "Informatique": {
+    "paragraphs": [
+      "En 1993, l’ordinateur était encore un appareil des plus étranges. Il est par la suite devenu la pierre angulaire du monde tel que nous le connaissons, si bien que tous les habitants des pays industrialisés âgés de moins de 50 ans (et beaucoup plus vieux aussi) se servent de cet outil au travail et à la maison. Les programmes sont également plus accessibles qu’ils ne l’étaient dans les années 90."
+    ],
+    "ranks": [
+      "Lycéen : vous possédez les compétences de base en informatique du lieu et de l’époque à laquelle vous vivez.",
+      "Étudiant : vous avez étudié les systèmes informatiques et êtes capable de faire un peu de programmation simple.",
+      "Professeur : à force d’étude et de pratique, vous vous débrouillez plutôt bien avec les systèmes essentiels.",
+      "Docteur : vous êtes un professionnel respecté dans le domaine informatique.",
+      "Savant : quand vous n’êtes pas occupé à faire joujou avec les systèmes existants, vous inventez de nouveaux programmes et améliorez votre matériel. Vous êtes un maître absolu dans votre domaine."
+    ]
+  },
+  "Intelligence": {
+    "paragraphs": [
+      "Voilà l’outil le plus important d’un mage. Ce trait mesure son aptitude à traiter des informations, à retenir des impressions, à envisager les possibilités et à penser de façon originale en s’affranchissant des conventions. Un personnage doté d’une faible Intelligence n’est pas idiot à proprement parler, il aura simplement du mal à appréhender les problèmes complexes."
+    ],
+    "ranks": [
+      "Faible : une petite bougie à côté d’un halogène.",
+      "Moyen : comme la majorité des gens.",
+      "Bon : vous êtes suffisamment intelligent pour vous asseoir à la table des grands.",
+      "Exceptionnel : tout à fait brillant.",
+      "Hors du commun : vous êtes un véritable génie."
+    ]
+  },
+  "Intimidation": {
+    "paragraphs": [
+      "Votre seule présence fait peur aux gens et vos menaces (si tant est que vous ayez besoin d’en faire) n’arrangent rien. Quand vous le voulez, vous dominez presque toujours la situation, car vous savez inconsciemment comment prendre l’ascendant, ou appuyer là où ça fait mal. À moins que vous ne soyez simplement assez grand, assez mauvais ou assez « rien à secouer » pour pousser les autres à se soumettre."
+    ],
+    "ranks": [
+      "Novice : terreur de la cour de récré.",
+      "Entraîné : chef de bande.",
+      "Compétent : tyran professionnel.",
+      "Expert : loup alpha.",
+      "Maître : roi ou reine en votre royaume."
+    ]
+  },
+  "Intuition": {
+    "paragraphs": [
+      "Vous possédez des sens exacerbés. Les personnes vigilantes perçoivent des éléments du quotidien, mais votre instinct vous signale les manifestations du surnaturel. Ce n’est peut-être qu’un pressentiment — certains individus en ont, et ils ne sont pas Éveillés pour autant."
+    ],
+    "ranks": [
+      "Novice : vous avez le don de repérer des vérités cachées.",
+      "Entraîné : la magie existe et vous sentez souvent sa présence.",
+      "Compétent : vous percevez les auras et comprenez la signification de leurs couleurs.",
+      "Expert : vous discernez le monde surnaturel avec une précision troublante.",
+      "Maître : votre conscience du royaume mystique est telle que les gens vous prennent pour un fou."
+    ]
+  },
+  "Investigation": {
+    "paragraphs": [
+      "Vous levez le voile sur les mystères du monde quotidien. Que vous soyez spécialisé en criminologie, expert dans la recherche d’informations sensibles ou versé dans les intrigues politiques, vous savez quoi chercher, où le trouver et comment reconstituer le puzzle quand ces données commencent à avoir un sens. Votre méthode n’est peut-être pas très académique (disons que vous avez un goût prononcé pour les romans policiers), mais quoi qu’il en soit, vous maîtrisez le raisonnement déductif et des techniques de criminologie parfois avancées."
+    ],
+    "ranks": [
+      "Lycéen : vous passez beaucoup de temps dans le rayon polar de votre librairie préférée.",
+      "Étudiant : vous connaissez les bases de la criminologie.",
+      "Professeur : le métier de détective vous passionne.",
+      "Docteur : Clarice Starling vient vous demander conseil.",
+      "Maître : Batman."
+    ]
+  },
+  "Manipulation": {
+    "paragraphs": [
+      "Dans la vie, il y a les pions et ceux qui les manipulent. Un personnage ayant un score de Manipulation élevé sait évoluer sur l’échiquier de la société pour en tirer un avantage maximal. Alors que le Charisme mesure votre aura et l’Apparence votre aspect extérieur, cet attribut évalue votre ruse sociale et votre finesse d’esprit."
+    ],
+    "ranks": [
+      "Faible : personne ne croit à vos salades.",
+      "Moyen : on se fie en général à ce que vous dites.",
+      "Bon : vous savez manipuler les gens en douceur.",
+      "Exceptionnel : quand vous parlez, les gens écoutent.",
+      "Hors du commun : « Dansez mes petites marionnettes, dansez ! »"
+    ]
+  },
+  "Médecine": {
+    "paragraphs": [
+      "Quand les gens s’esquintent, vous savez plus ou moins comment les rafistoler. Avec un score de 1 ou 2 dans cette capacité, vous connaissez les gestes de premiers secours, alors qu’à plus haut niveau, vous avez quelques années de formation et de pratique (qui ne sont pas nécessairement le résultat d’une formation officielle et autorisée…). Vous en savez assez sur les corps humains et humanoïdes pour traiter les blessures et les affections après avoir établi un diagnostic."
+    ],
+    "ranks": [
+      "Lycéen : vous avez obtenu votre diplôme de secourisme et êtes capable de faire un massage cardiaque.",
+      "Étudiant : vous savez traiter les blessures et les maladies mineures.",
+      "Professeur : vous avez acquis suffisamment d’expérience pour soigner des cas plus graves.",
+      "Docteur : vous avez le niveau professionnel d’un médecin ou d’un chirurgien expérimenté.",
+      "Maître : comme vous êtes un médecin reconnu, on vous sollicite souvent pour participer à des expertises médicales."
+    ]
+  },
+  "Médias": {
+    "paragraphs": [
+      "Les médias de masse sont synonymes de réalité de masse, et vous savez manipuler les deux. Vous maîtrisez l’art et la science de façonner la perception du public. Vous savez comment interpeller votre auditoire et quel message lui faire passer."
+    ],
+    "ranks": [
+      "Novice : diplômé en communication de masse.",
+      "Étudiant : pigiste.",
+      "Professeur : journaliste de carrière.",
+      "Savant : patron d’une chaîne médiatique.",
+      "Maître : Rupert Murdoch."
+    ]
+  },
+  "Méditation": {
+    "paragraphs": [
+      "Concentration, respiration, relaxation. Cette compétence vous permet d’ignorer le brouhaha de la vie quotidienne et de trouver la paix intérieure. Les pratiques varient d’un individu à l’autre selon son style favori, son passé et le but de ses séances méditatives."
+    ],
+    "ranks": [
+      "Novice : vous arrivez à vous concentrer sur de courtes périodes.",
+      "Entraîné : une pratique régulière vous a permis d’approfondir et d’étendre vos capacités.",
+      "Compétent : vous parvenez à trouver votre centre même dans des conditions difficiles.",
+      "Expert : « Luke, utilise la Force… »",
+      "Maître : dès que vous en avez envie ou besoin, vous plongez au cœur d’un océan de calme."
+    ]
+  },
+  "Mêlée": {
+    "paragraphs": [
+      "Les armes sont des extensions de votre corps et vous savez les utiliser avec efficacité. Quand vos poings ne suffisent pas, cette compétence vous donne l’avantage… ou l’instrument brutal dont vous avez besoin, puisqu’elle offre à votre personnage une connaissance pratique des armes blanches et de leurs effets en combat."
+    ],
+    "ranks": [
+      "Novice : vous pouvez faire tournoyer un gourdin ou une épée sans (trop) vous faire mal.",
+      "Entraîné : vous connaissez des trucs, peut-être assez pour vous défendre dans un vrai combat.",
+      "Compétent : vous avez la classe.",
+      "Expert : vous avez carrément la classe.",
+      "Maître : vos talents font peur aux plus coriaces."
+    ]
+  },
+  "Occultisme": {
+    "paragraphs": [
+      "Les mages ne sont-ils pas occultes par nature ? Oui et non. Cette connaissance représente le degré de compréhension d’un individu quant à la nature du monde mystique au sens où les Dormeurs l’entendent."
+    ],
+    "ranks": [
+      "Lycéen : vous pensez savoir qui était Aleister Crowley et possédez quelques ouvrages New Age dans votre bibliothèque.",
+      "Étudiant : vous savez qu’une partie de ce que vous avez lu ou entendu est vraie.",
+      "Professeur : vous avez vu le monde des ombres de vos propres yeux.",
+      "Docteur : vos études et vos expériences vous ont permis d’acquérir une bonne quantité de connaissances fiables.",
+      "Maître : ceux qui sont versés dans l’occultisme respectent vos travaux et vous êtes à leurs yeux une autorité en la matière."
+    ]
+  },
+  "Perception": {
+    "paragraphs": [
+      "La pratique de la magye exige de la lucidité, c’est pourquoi un mage doté d’une grande Perception y excelle. Cet attribut évalue l’attention que vous portez aux détails, la conscience de l’espace que vous occupez, l’acuité de vos sens, et ce mystérieux instinct qui repère les éléments que vous n’a pas encore consciemment identifiés. Reflet de votre intuition, la Perception vous permet de déceler des indices et non d’analyser des causes."
+    ],
+    "ranks": [
+      "Faible : « Hein ? Que se passe-t-il ? »",
+      "Moyen : vous repérez ce qui est évident.",
+      "Bon : vous êtes particulièrement sensible à votre environnement.",
+      "Exceptionnel : vous avez une conscience aiguë de ce qui vous entoure.",
+      "Hors du commun : vous tenez plus de l’animal que de l’homme."
+    ]
+  },
+  "Pharmacopée": {
+    "paragraphs": [
+      "Les substances médicamenteuses sont votre spécialité. Vous connaissez les drogues qu’on vend dans la rue, les remèdes à base de plante, les médications expérimentales, les substances psychoactives ou encore les décoctions hypertechnologiques. Vous comprenez les effets des divers composants chimiques sur l’organisme humain et animal."
+    ],
+    "ranks": [
+      "Novice : dealer de quartier.",
+      "Étudiant : élève en pharmacie ou herboriste autodidacte.",
+      "Professeur : docteur Timothy Leary.",
+      "Savant : vous connaissez bien des recettes mystiques, ésotériques et hypertechnologiques.",
+      "Maître : apothicaire renommé."
+    ]
+  },
+  "Picoler": {
+    "paragraphs": [
+      "Vous êtes très fort quand il s’agit de passer un bon moment. Ça ne tourne pas nécessairement au stupre et à la luxure… mais ça tourne souvent à ça."
+    ],
+    "ranks": [
+      "Novice : « On n’a qu’une vie ! »",
+      "Entraîné : « Une petite danse/Un petit peu l’amour/Et au lit… »",
+      "Compétent : « Pèche, et tu auras quelque chose à te faire pardonner. »",
+      "Expert : « Le seul véritable blasphème, c’est de refuser la joie. »",
+      "Maître : « Fais ce qu’il te plaît : c’est la seule loi qui devrait exister. »"
+    ]
+  },
+  "Politique": {
+    "paragraphs": [
+      "Le pouvoir politique a l’air parfois magique. En glissant quelques mots à l’oreille de la bonne personne ou en remplissant correctement un formulaire, vous pouvez faire disparaître quelqu’un, changer une identité ou provoquer des scandales. Vous faites et défaites les rois."
+    ],
+    "ranks": [
+      "Lycéen : manipulateur amateur.",
+      "Étudiant : vous pratiquez assidûment cet art subtil.",
+      "Professeur : vous manipulez avec brio les institutions civiles.",
+      "Docteur : ordure magnifique.",
+      "Maître : le fantôme de Machiavel vient vous prodiguer des conseils."
+    ]
+  },
+  "Réacteur dorsal": {
+    "paragraphs": [
+      "Vous êtes passionné par les outils technologiques qui permettent de voler. Grâce à cette compétence, vous savez contrôler les appareils qui se fixent sur le corps. Comme la plupart des capacités qui se focalisent sur la technologie, votre réussite dépend énormément de votre connaissance, ou votre ignorance, de l’appareil utilisé."
+    ],
+    "ranks": [
+      "Novice : « Oooooooooh, meeeeeeeerde ! »",
+      "Entraîné : vous ne volez pas, vous vous écrasez avec grâce.",
+      "Compétent : vous savez dorénavant contrôler votre trajectoire.",
+      "Expert : vous pouvez voler, vous battre et retourner sur le plancher des vaches intact.",
+      "Maître : « Vers l’infini et AU-DELÀ ! »"
+    ]
+  },
+  "Recherche": {
+    "paragraphs": [
+      "Même si ce n’est pas glamour, en tant que mage, vous devez apprendre à trouver des renseignements."
+    ],
+    "ranks": [
+      "Novice : Buffy.",
+      "Entraîné : Anya.",
+      "Compétent : Willow.",
+      "Expert : Giles.",
+      "Maître : Fred."
+    ]
+  },
+  "Rêve éveillé": {
+    "paragraphs": [
+      "La majorité des gens navigue dans le monde des rêves sans rien contrôler, mais ce n’est pas votre cas. Quand vous choisissez de vous imposer dans cet univers, vous pouvez changer son atmosphère ou son lieu, le bâtir de A à Z ou affronter des cauchemars face à face. Vous êtes capable d’utiliser l’essence de la Maya à votre avantage."
+    ],
+    "ranks": [
+      "Novice : vous avez conscience de vos rêves et arrivez à vous en souvenir si vous le voulez.",
+      "Entraîné : vous pouvez essayer de rêver d’un sujet particulier.",
+      "Compétent : vous exercez un certain contrôle sur votre univers onirique.",
+      "Expert : vous savez comment influencer et interpréter vos rêves afin de mieux vous comprendre.",
+      "Maître : vous savez reconnaître et manipuler les éléments métaphysiques qui constituent les rêves, vous en rappeler, les inspirer et les partager à votre guise."
+    ]
+  },
+  "Sciences": {
+    "paragraphs": [
+      "Ce petit mot qui regroupe tant d’idées est issu du verbe latin signifiant « savoir ». En termes de jeu, le trait reflète la compréhension des principes scientifiques, ainsi que la connaissance de l’histoire scientifique, de l’avancée des recherches et de leurs applications. Tous les Technocrates et les technomanciens doivent y investir quelques points."
+    ],
+    "ranks": [
+      "Lycéen : connaissances niveau bac. Vous comprenez les principes de base de votre domaine scientifique de prédilection.",
+      "Étudiant : connaissances niveau universitaire. Vous comprenez les théories, les principes et les concepts majeurs de votre champ d’études favori.",
+      "Professeur : vous avez dédié votre vie à la recherche scientifique et possédez une connaissance approfondie de votre discipline.",
+      "Docteur : votre parcours universitaire est brillant, de même que les études et les recherches approfondies que vous menez dans le domaine dont vous êtes devenu un expert. Vous maîtrisez les sciences de manière générale.",
+      "Maître : peu de gens vous arrivent à la cheville dans votre domaine de prédilection."
+    ]
+  },
+  "Séduction": {
+    "paragraphs": [
+      "Le rôle du mauvais garçon vous va si bien. Vous êtes un maître de la séduction, capable d’attirer dans vos filets des gens qui vous ignoreraient ou vous éviteraient en temps normal. Ce n’est pas simplement une affaire de chimie, même si vous pouvez certainement améliorer la vôtre avec une petite touche de Vie ou de Psyché."
+    ],
+    "ranks": [
+      "Novice : vous attirez les ivrognes désespérés.",
+      "Entraîné : vous pouvez séduire presque n’importe qui.",
+      "Compétent : vous arrivez à pousser les gens à agir contre leurs principes.",
+      "Expert : apparition du sourire, extinction des neurones…",
+      "Maîtres : vous brisez les cœurs, les vœux, les familles et les mariages en claquant des doigts."
+    ]
+  },
+  "Subterfuge": {
+    "paragraphs": [
+      "Vous savez comment gagner la confiance des gens et en profiter. En outre, vous repérez aisément ceux qui tentent de vous faire la même chose (au passage, cet aspect vient remplacer l’ancienne capacité Sentir la trahison). Vous utilisez vos pouvoirs pour faire le bien…"
+    ],
+    "ranks": [
+      "Novice : gueule d’ange.",
+      "Entraîné : escroc du dimanche.",
+      "Compétent : avocat réputé.",
+      "Expert : politique de carrière.",
+      "Maître : maître-espion."
+    ]
+  },
+  "Survie": {
+    "paragraphs": [
+      "À l’ère de la consommation de masse, peu de gens pourraient se débrouiller sans un supermarché à proximité. Ce n’est pas votre cas. Vos connaissances et votre instinct animal vous aident à trouver de l’eau, de la nourriture, un abri, et une relative sécurité."
+    ],
+    "ranks": [
+      "Novice : vous avez déjà fait des randonnées sur des sentiers balisés.",
+      "Entraîné : à force de passer du temps au grand air, vous avez parfait vos connaissances.",
+      "Compétent : vous pouvez vivre de ce qu’offre la terre, fabriquer des pièges et repérer les dangers les plus évidents.",
+      "Expert : vous pourriez sans doute survivre aux Hunger Games.",
+      "Maître : dans la nature, vous êtes chez vous."
+    ]
+  },
+  "Systèmes de pensée": {
+    "paragraphs": [
+      "Vous avez étudié les croyances des gens. Vous en avez analysé les raisons, les pratiques et surtout, vous avez passé en revue celles auxquelles ils sont particulièrement attachés. Pourquoi est-ce important ?"
+    ],
+    "ranks": [
+      "Novice : vous avez récolté des informations sur Wikipédia.",
+      "Étudiant : vous connaissez plutôt bien les croyances religieuses actuelles.",
+      "Professeur : vous savez énormément de choses sur les systèmes de pensée qui dominent le monde.",
+      "Savant : vous êtes devenu une autorité dans le domaine des religions et des philosophies politiques comparées.",
+      "Maître : Karen Armstrong vous demande de relire ses livres."
+    ]
+  },
+  "Technologie": {
+    "paragraphs": [
+      "Dans notre monde de nouvelles technologies, cette compétence est souvent indispensable."
+    ],
+    "ranks": [
+      "Novice : vous maîtrisez les appareils qu’on trouve dans toutes les maisons.",
+      "Entraîné : vous vous en sortez avec les appareils ménagers et l’informatique de base, ainsi que l’entretien et la réparation des voitures. Vous savez bricoler l’électronique simple.",
+      "Compétent : vos connaissances mécaniques vous permettent de réparer la plupart des objets du quotidien et d’employer une forme simple de technomagye en utilisant les biens à votre disposition.",
+      "Expert : vous êtes un as des technologies courantes, capable d’inventer du matériel assez complexe et de bricoler des gadgets qui dépassent de loin ceux créés par les Dormeurs.",
+      "Maître : vous êtes un véritable artiste de la technologie. Vos capacités vous permettent de concevoir, fabriquer et réparer des appareils uniques et des inventions stupéfiantes. Grâce à la technomagye, vos créations dépassent de très loin celles des Dormeurs."
+    ]
+  },
+  "Tir à l'arc": {
+    "paragraphs": [
+      "Vous savez manier l’arme de tir la plus vénérable dans l’histoire de l’humanité : l’arc. Au-delà de ses applications pratiques, cette compétence est parfois associée à l’art de la méditation, notamment chez les archers zen. Comme un arc projette des fûts en bois, c’est une arme de choix pour chasser les vampires."
+    ],
+    "ranks": [
+      "Novice : première année de pratique.",
+      "Entraîné : archerie médiévale.",
+      "Compétent : chasseur à l’arc.",
+      "Expert : Katniss Everdeen.",
+      "Maître : Legolas."
+    ]
+  },
+  "Torture": {
+    "paragraphs": [
+      "Vous pouvez appeler cela « interrogatoire musclé » si vous préférez, mais nous savons tous ce que vous faites en réalité : vous brutalisez les gens. Vous ne faites peut-être que « suivre les ordres ». Ou alors, vous vous êtes rendu compte que l’usage d’instruments contondants pouvait vous aider à obtenir des informations."
+    ],
+    "ranks": [
+      "Novice : terreur de la cour de récré.",
+      "Entraîné : mauvais flic.",
+      "Compétent : meneur des interrogatoires d’agents sous couverture.",
+      "Expert : dominateur professionnel.",
+      "Maître : médecin nazi, inquisiteur espagnol ou tueur en série."
+    ]
+  },
+  "Vigilance": {
+    "paragraphs": [
+      "Votre sixième sens vous permet de sentir ce qui ne va pas bien avant tout le monde. Cette combinaison d’instinct naturel et de vivacité d’esprit vous aide à évaluer les situations et à y réagir convenablement. Les métamorphes, les survivants, les courtisans talentueux et les vétérans de guerre possèdent une Vigilance élevée."
+    ],
+    "ranks": [
+      "Novice : « J’ai un mauvais pressentiment… »",
+      "Entraîné : vos poils se hérissent au moindre signe de danger.",
+      "Compétent : vous savez reconnaître la menace qui se cache sous un discours mielleux.",
+      "Expert : vous avez déjà remarqué trois agresseurs et repéré quatre itinéraires de fuite possibles.",
+      "Maître : ces ninjas pourraient tout aussi bien porter du rose fluo."
+    ]
+  },
+  "Vigueur": {
+    "paragraphs": [
+      "La Vigueur est un trait utile pour les mages en permanence sur la brèche. Elle reflète l’endurance, la résistance, et la tolérance à la douleur et à la fatigue. On s’imagine souvent que les individus les plus robustes sont forcément trapus, mais les gens secs et nerveux se révèlent parfois incroyablement coriaces."
+    ],
+    "ranks": [
+      "Faible : fragile et maladif.",
+      "Moyen : santé normale.",
+      "Bon : endurant et tenace.",
+      "Exceptionnel : vous tenez la distance.",
+      "Hors du commun : rien ne semble pouvoir vous abattre."
+    ]
+  },
+  "Vol": {
+    "paragraphs": [
+      "Les gens normaux ne peuvent pas voler. Vous si. Que vous ayez (ou puissiez vous faire pousser) des ailes et sachiez vous en servir, ou que vous soyez passé maître dans l’art délicat d’évoluer dans les airs, vous vous sentez aussi bien dans le ciel que sur la terre ferme."
+    ],
+    "ranks": [
+      "Novice : suicidaire.",
+      "Entraîné : ange… gauche.",
+      "Compétent : joueur de Quidditch.",
+      "Expert : vengeur ailé.",
+      "Maître : danseur aérien."
+    ]
+  },
+  "Accréditations": {
+    "paragraphs": [
+      "À une époque où il faut des permis pour tout et n’importe quoi, avoir le bon tampon peut vous épargner bien des problèmes. Grâce à cet historique, le personnage bénéficie de papiers officiels qui lui permettent d’exercer des activités réglementées comme la chasse, la conduite de véhicules ou d’engins de chantier, l’exercice de la médecine ou encore la possession de certaines armes à feu. Autant de pratiques qui comportent des risques, exigent une formation spécifique ou ont un impact sur l’ensemble de la société."
+    ],
+    "ranks": [
+      "Permis de chasse, extrait d’immatriculation d’une entreprise, passeport…",
+      "Diplôme d’enseignant ou d’infirmier, moniteur de plongée, diplôme d’expert-comptable, permis poids lourds ou moto, permis de port d’armes…",
+      "Permis de port d’armes dissimulées, autorisation de gestion de matières dangereuses, ordination, brevet de sauveteur, licence de détective privé, brevet de pilote privé…",
+      "Permis de port d’armes de guerre, doctorat de médecine, brevet de pilote professionnel, agent gouvernemental du renseignement…",
+      "Immunité diplomatique, permis de tuer."
+    ]
+  },
+  "Alliés": {
+    "paragraphs": [
+      "Quand vous en avez besoin, vous savez que vous pouvez compter sur des gens, qu’ils soient des amis costauds, des animaux serviables, des personnes avec un bras suffisamment long pour vous faciliter la vie, des coursiers ou encore des esprits mineurs qui vous rendent service quand ils en ont envie."
+    ],
+    "ranks": [
+      "Un allié à la puissance modérée ou deux acolytes.",
+      "Deux alliés modérément importants, quatre acolytes ou un seul individu plus puissant.",
+      "Trois alliés modérément importants, ou une combinaison d’alliés plus ou moins puissants.",
+      "Quatre alliés modérément importants, six acolytes ou une combinaison des deux.",
+      "Cinq alliés modérément importants ou une combinaison d’alliés plus ou moins puissants.",
+      "Six alliés modérément importants, une petite bande d’acolytes, un ou deux amis très puissants.",
+      "Sept alliés modérément importants, une équipe d’acolytes ou une poignée de compagnons puissants.",
+      "Huit alliés modérément importants, une bande de disciples ou quelques amis redoutables.",
+      "Neuf alliés modérément importants, une milice privée ou un groupe d’amis très influents.",
+      "Dix alliés capables, une petite armée ou une bande réellement mortelle."
+    ]
+  },
+  "Arcane/Artifice": {
+    "paragraphs": [
+      "Vous maîtrisez l’art subtil de la disparition soudaine grâce à une technique complexe, le pouvoir de brouiller l’esprit des gens, des perturbateurs sensoriels nanotechnologiques ou encore une étrange capacité à vous dématérialiser. Quoi qu’il en soit, vous avez le chic pour qu’on perde votre trace. À l’ère des téléphones portables, des bases de données mondiales, des traqueurs électroniques, des échantillons d’ADN et des caméras de surveillance à chaque coin de rue, l’Arcane (ou son équivalent technocratique l’Artifice) est indispensable."
+    ],
+    "ranks": [
+      "Vous vous fondez dans une foule.",
+      "Les gens ont du mal à se souvenir de vous.",
+      "On ne se souvient presque jamais de vous.",
+      "Il est difficile et rare de trouver des enregistrements, des photos et des témoignages où vous apparaissez.",
+      "Vous êtes un fantôme dans ce monde. Seuls les gens en qui vous voulez avoir confiance vous connaissent."
+    ]
+  },
+  "Armes secrètes": {
+    "paragraphs": [
+      "En tant que précieux cobaye de la Division Q, vous avez accès à des technologies expérimentales. Quand un nouveau prototype d’Appareil est créé, vos (soi-disant) amis de Q vous expliquent son fonctionnement, puis vous envoient sur le terrain afin de voir ce que ça donne. Cet historique est UNIQUEMENT accessible aux agents de terrain de la Technocratie."
+    ],
+    "ranks": [
+      "Vous pouvez recevoir des gadgets de faible valeur : stylos, lampes, barres protéinées…",
+      "On vous fait parvenir du petit matériel de faible utilité : détecteurs, batteries, pilules énergétiques…",
+      "Vous commencez à récupérer le bon matériel : armes de petit calibre, armures corporelles, matériel médical…",
+      "Vous êtes un agent fiable, vous connaissez à présent les manies de tous les fabricants d’armes de la Division Q. C’est vous qu’ils viennent voir chaque fois qu’ils ont besoin de faire tester leur dernière trouvaille. Ces objets sont souvent utiles, mais pleins de petits défauts, et parfois même de bugs dangereux.",
+      "Vous utilisez du matériel très utile et onéreux : armures, armes, véhicules de transport dernier cri… Maintenant, faites bien attention, 007 !"
+    ]
+  },
+  "Avatar/Génie": {
+    "paragraphs": [
+      "L’Éveil est ce qui définit le mage. Il perçoit son Avatar ou son Génie comme une divinité intérieure, ou bien un phénomène rationnel d’Illumination qui lui a permis d’accéder à une conscience supérieure. Dans tous les cas, c’est lui qui permet à l’agent de la Volonté de faire ce qu’il fait."
+    ],
+    "ranks": [
+      "Une présence notable qui vous permet d’absorber ou de dépenser 1 point de Quintessence.",
+      "Une force dynamique qui vous permet d’absorber ou de dépenser 2 points de Quintessence.",
+      "Une entité remarquable qui vous permet d’absorber ou de dépenser 3 points de Quintessence.",
+      "Un esprit redoutable qui vous permet d’absorber ou de dépenser 4 points de Quintessence.",
+      "Une formidable puissance d’Illumination qui vous permet d’absorber ou de dépenser 5 points de Quintessence."
+    ]
+  },
+  "Bénédiction": {
+    "paragraphs": [
+      "Une entité supérieure a laissé son empreinte sur vous, ce qui vous est généralement bénéfique, mais peut avoir des effets secondaires déconcertants. Par exemple, vous trouvez toujours l’argent qu’il vous manque quand vous en avez besoin, toutefois c’est toujours à vous de régler la note quand vous allez boire avec des filles. Vous trouvez facilement quelqu’un pour passer la nuit, mais vous ne parvenez pas à établir de relation durable."
+    ],
+    "ranks": [
+      "La vie vous a doté de menues faveurs : vos vêtements ont toujours l’air propres et repassés, votre cuisine est toujours impeccable, vous trouvez des billets dans la rue…",
+      "La chance vous sourit souvent. Vous trouvez facilement une place pour vous garer, vous gagnez toujours de petites sommes quand vous jouez au loto, vous n’avez qu’à demander pour obtenir le numéro de téléphone de quelqu’un…",
+      "Vous possédez un don étrange : les plats que vous préparez sont toujours excellents, vous ne perdez jamais vos clefs ou votre chemin, les bébés s’endorment dès que vous commencez à les bercer…",
+      "Votre talent est on ne peut plus mystérieux : les enfants se taisent dès que vous leur en donnez l’ordre, vos suggestions paraissent toujours raisonnables, vous avez systématiquement une touche avec les gens qui vous plaisent…",
+      "Vous êtes vraiment béni des dieux : il reste toujours un euro dans votre porte-monnaie ou sur votre compte bancaire, le chargeur de votre arme contient toujours une balle, vous connaissez des secrets que tout le monde ignore…"
+    ]
+  },
+  "Bibliothèque": {
+    "paragraphs": [
+      "Quoi ? Des gens ont encore besoin de livres à l’ère d’internet ? Eh bien, en fait oui."
+    ],
+    "ranks": [
+      "Vous avez quelques livres de poche New Age.",
+      "Beaucoup d’œuvres de fictions, très peu de substance.",
+      "Quelques ouvrages intéressants que vous consultez souvent.",
+      "Votre collection de livres mystiques est respectable.",
+      "Vous avez une très jolie collection d’ouvrages spécialisés en tout genre.",
+      "Vos archives personnelles sont considérables.",
+      "Votre base de données contient énormément d’informations conservées sous forme imprimée, enregistrée ou numérique.",
+      "Vous avez accès à tous les documents des archives nationales.",
+      "Vous avez un accès total à des bases de données personnelles, nationales et confidentielles.",
+      "En prenant le temps, et avec un peu d’aide, vous pouvez retrouver à peu près n’importe quel document qui a déjà été enregistré sous une forme ou une autre. Cela ne signifie pas que vous pourrez le comprendre (foutus codes, et puis toutes ces langues mortes et étrangères !), mais vous l’aurez probablement trouvé."
+    ]
+  },
+  "Contacts": {
+    "paragraphs": [
+      "Vous connaissez des gens qui savent des choses, et même s’ils ne sont pas aussi fiables que des Alliés, ils vous aident à dénicher des informations, faire passer des messages, tirer les ficelles et rendre de petits services (par exemple, des billets pour un concert déjà complet, un appartement au loyer imbattable ou un rendez-vous avec le chef de la police locale). Ces gens s’attendent naturellement à ce que vous leur renvoyiez l’ascenseur. Tant que tout le monde profite de ces échanges de bons procédés, vos contacts sont très utiles."
+    ],
+    "ranks": [
+      "Un contact.",
+      "Deux contacts.",
+      "Trois contacts.",
+      "Quatre contacts.",
+      "Cinq contacts.",
+      "Six contacts.",
+      "Sept contacts.",
+      "Huit contacts.",
+      "Neuf contacts.",
+      "Dix contacts."
+    ]
+  },
+  "Culte": {
+    "paragraphs": [
+      "N’importe quel mage doté d’un minimum de charisme a des amis. Mais les liens des membres d’un Culte sont d’une tout autre nature. Vos fidèles vous font confiance et vous admirent tellement que, lorsque vous les rassemblez et exercez votre autorité sur eux, ils peuvent investir vos rituels de leurs croyances."
+    ],
+    "ranks": [
+      "Culte confidentiel : 3-7 membres. Ajoutez un dé à votre groupement pour lancer un rituel quand le groupe entier est réuni.",
+      "Petit culte : 8-12 membres. Ajoutez deux dés à votre groupement pour lancer un rituel quand le groupe entier est réuni.",
+      "Culte moyen : 13-17 membres. Ajoutez trois dés à votre groupement pour lancer un rituel quand le groupe entier est réuni.",
+      "Culte important : 18-22 membres. Ajoutez quatre dés à votre groupement pour lancer un rituel quand le groupe entier est réuni.",
+      "Culte imposant : 23-30 membres. Ajoutez cinq dés à votre groupement pour lancer un rituel quand le groupe entier est réuni."
+    ]
+  },
+  "Destinée": {
+    "paragraphs": [
+      "Vous êtes un Élu, destiné à jouer un rôle primordial dans le drame cosmique de l’univers. Les prophéties annoncent l’éveil de vos pouvoirs et les analyses statistiques confirment votre importance. Et surtout, vous avez conscience de votre singularité."
+    ],
+    "ranks": [
+      "Une destinée mineure. Lancez un dé.",
+      "Vous êtes remarquable. Lancez deux dés.",
+      "Vous êtes important. Lancez trois dés.",
+      "Vous êtes destiné à accomplir de grandes choses. Lancez quatre dés.",
+      "Un jour, vous deviendrez une légende. Lancez cinq dés."
+    ]
+  },
+  "Espions": {
+    "paragraphs": [
+      "Vos oisillons qui nichent ici et là vous tiennent au courant d’un tas de choses. Ces informateurs ne sont pas nécessairement vos amis. Au contraire, certains vous haïssent peut-être avec la fureur d’un millier de soleils brûlants."
+    ],
+    "ranks": [
+      "Un ou deux espions dans des milieux intéressants : la police, la mafia, Wall Street…",
+      "Quatre et six informateurs dans des milieux intéressants.",
+      "Une poignée d’espions dans des lieux intéressants, plus quelques-uns dans des lieux difficiles à infiltrer (le Pentagone, la CIA, l’ONU, etc.), ou bien un ou deux dans des organisations étroitement surveillées (un Symposium technocratique, la Fondation d’une Tradition, un service secret défense d’un gouvernement, etc.).",
+      "Des espions infiltrés dans toute une sphère d’influence (la pègre, un gouvernement national, les marchés boursiers internationaux…) ou une poignée d’informateurs présents dans un Canevas, une Fondation, un clan vampirique, une tribu de loups-garous, etc.",
+      "Des yeux et des oreilles partout dans le monde des Dormeurs, ou bien plusieurs contacts dans le royaume du surnaturel.",
+      "Vous employez un groupe de presse ou une agence de renseignements de petite taille, qui s’occupe aussi un peu d’affaires surnaturelles.",
+      "Vous avez beaucoup « d’amis » un peu partout dans l’univers du surnaturel, sans compter les centaines de contacts que vous avez dans le monde des mortels.",
+      "Une grande agence de renseignements récolte et traite des informations pour votre compte.",
+      "Big Brother…",
+      "Big Brother à l’échelle mondiale."
+    ]
+  },
+  "Familier/Compagnon": {
+    "paragraphs": [
+      "Les alliés animaux font toujours partie de l’arsenal mystique classique du mage. Qui n’a jamais entendu parler du chat de la sorcière, de la monture télépathe, du frère loup ou encore de l’assistant de laboratoire créé avec un peu d’ingéniosité et quelques pièces détachées ? On appelle en général ces entités des familiers, un mot qu’emploient également les Neuf Traditions."
+    ],
+    "ranks": [
+      "Votre Compagnon a quelques informations utiles. Nécessite 1 point de Quintessence par semaine et peut absorber jusqu’à 5 points de Paradoxe.",
+      "Votre Compagnon est plutôt cool. Nécessite 2 points de Quintessence par semaine et peut absorber jusqu’à 10 points de Paradoxe.",
+      "Un Compagnon magnifique et loyal vous offre de précieux conseils. Nécessite 3 points de Quintessence par semaine et peut absorber jusqu’à 15 points de Paradoxe.",
+      "Vous avez la chance d’être accompagné par une créature rusée et merveilleuse, même si son comportement n’est pas toujours exemplaire. Nécessite 4 points de Quintessence par semaine et peut absorber jusqu’à 20 points de Paradoxe.",
+      "Votre familier en sait probablement plus que vous. Il est très exigeant et possède une personnalité très affirmée. Autant dire que vous allez en baver ! Nécessite 5 points de Quintessence par semaine et peut absorber jusqu’à 25 points de Paradoxe."
+    ]
+  },
+  "Fausse identité": {
+    "paragraphs": [
+      "On a parfois besoin de pouvoir disparaître en un clin d’œil. Pour les métamorphes, les clones ou les membres de professions à risque comme les espions, les informateurs et les assassins, être capable de changer de nom peut faire la différence entre une nouvelle vie et une tombe anonyme. Grâce à cet historique, vous vous cachez derrière une identité créée de toutes pièces."
+    ],
+    "ranks": [
+      "Un faux permis de conduire. La photo vous ressemble à peu près.",
+      "Une carte d’identité falsifiée médiocre et quelques pièces justificatives.",
+      "Des documents de bonne qualité qui passeront une inspection superficielle.",
+      "Une fausse identité bien établie.",
+      "Une identité complète et une histoire bien détaillée, étayée par des pièces justificatives, des témoignages, de fausses photos de famille, une deuxième maison, et ainsi de suite."
+    ]
+  },
+  "Fondation/Canevas": {
+    "paragraphs": [
+      "Dans l’univers périlleux des Éveillés, il est bon d’avoir des associés toujours prêts à vous soutenir et un refuge un tant soit peu sécurisé. Durant l’Âge d’or de la Sorcellerie, on appelait ces lieux des alliances. Des mages décidaient de s’associer, de construire un refuge pour leur groupe, de revendiquer un territoire, de mettre leurs ressources en commun et de se prêter mutuellement assistance quand la situation l’exigeait."
+    ],
+    "ranks": [
+      "1 point dans la réserve ou membre d’un Squat.",
+      "2 points dans la réserve ou membre d’un Petit sanctuaire.",
+      "3 points dans la réserve ou membre d’une Fondation ou d’un Canevas de taille ordinaire.",
+      "4 points dans la réserve ou membre d’une Forteresse.",
+      "5 points dans la réserve ou membre d’un Centre de pouvoir."
+    ]
+  },
+  "Forteresse mentale": {
+    "paragraphs": [
+      "L’esprit d’un mage est son château. Il lui permet de fuir le monde et de se réfugier dans un univers qu’il a créé de toutes pièces. Des traités de l’Antiquité et de la Renaissance appellent palais de la mémoire le phénomène selon lequel une personne structure son esprit pour faciliter la méditation, l’étude, la réflexion et, bien sûr, la mémorisation."
+    ],
+    "ranks": [
+      "Vous visitez occasionnellement votre forteresse. Vous lui avez trouvé un nom et reconnaissez les détails les plus marquants.",
+      "En tant que visiteur régulier, vous avez parcouru votre domaine en long, en large et en travers.",
+      "Vous connaissez très bien l’univers de vos rêves.",
+      "Vous êtes dans votre royaume. Même si vous ne commandez pas tout, les habitants de votre domaine vous considèrent comme une figure d’autorité.",
+      "Vous êtes le souverain de votre forteresse, et vous commandez comme si cette forteresse était votre royaume… car c’est ce qu’il est."
+    ]
+  },
+  "Influence": {
+    "paragraphs": [
+      "Vous attirez l’attention et imposez le respect dans le monde des Dormeurs. Vous êtes une célébrité, un chef de gang, un politique, le chef d’une secte, ou vous avez simplement beaucoup d’amis puissants. Dans tous les cas, lorsque vous parlez, les gens écoutent et obéissent souvent."
+    ],
+    "ranks": [
+      "Vous êtes connu dans votre profession.",
+      "Vous avez des associés et un peu d’influence.",
+      "Les gens dans votre milieu respectent vos compétences.",
+      "Votre influence ne cesse de grandir.",
+      "Vous êtes une force avec laquelle il faut compter."
+    ]
+  },
+  "Légende": {
+    "paragraphs": [
+      "Vous faites partie de l’imaginaire collectif de l’humanité. Même si vous n’êtes pas la véritable réincarnation du roi Arthur ou de Notorious B.I.G., vous rappelez énormément l’une ou l’autre de ces figures légendaires. Les gens s’attendent donc à ce que vous accomplissiez des exploits."
+    ],
+    "ranks": [
+      "Une légende obscure (Gretel la maligne, Abou Hassan) ou une figure mineure de la culture populaire (Betty Boop, Grumpy Cat).",
+      "Une légende mineure (Sinbad le marin, Don Quichotte) ou une figure importante de la culture populaire (Janis Joplin, le chat du Cheshire).",
+      "Une légende connue (Guy Fawkes, Shaka Zulu) ou une icône de la culture populaire (Batman, Elvis).",
+      "Une légende majeure (George Washington, Geronimo, le Petit Chaperon rouge).",
+      "Une légende populaire universelle (Cendrillon, le roi Arthur, Mona Lisa)."
+    ]
+  },
+  "Mentor": {
+    "paragraphs": [
+      "Un « ancien » s’intéresse à vous. Il se charge de vous entraîner, de vous conseiller, et vient parfois vous prêter main-forte. Le mage en question peut avoir votre âge, voire être plus jeune que vous."
+    ],
+    "ranks": [
+      "Un mentor inexpérimenté ou peu fiable.",
+      "Un guide utile, mais excentrique.",
+      "Un professeur sérieux et important.",
+      "Un ancien sage, respecté et serviable.",
+      "Un puissant mentor qui fait tout son possible pour que vous réussissiez."
+    ]
+  },
+  "Node": {
+    "paragraphs": [
+      "Dans un monde où la magye semble rare, vous avez accès à un véritable miracle de la nature, un node. Vous pouvez y méditer pour restaurer votre Quintessence intérieure ou récolter du Tass, cette énergie solide qui prend de nombreuses formes. Vous devrez vous battre pour garder le contrôle de ce lieu, car les loups-garous, les esprits et les mages rivaux chercheront à s’en emparer."
+    ],
+    "ranks": [
+      "Un site minuscule d’importance mineure. (Cairn de niveau 1.)",
+      "Un petit filet d’énergie métaphysique. (Cairn de niveau 1.)",
+      "Un flot régulier de Quintessence. (Cairn de niveau 2.)",
+      "Une pulsation d’énergie et de généreuses quantités de Tass. (Cairn de niveau 2.)",
+      "Une fontaine puissante et abondante d’énergie. (Cairn de niveau 3.)",
+      "Un épicentre nodal contenant du Tass et de l’énergie ambiante, raffinée par les Arts ou les sciences du Prime. (Cairn de niveau 3.)",
+      "Une source considérable de puissance métaphysique. (Cairn de niveau 4.)",
+      "Un lieu rare et merveilleux qui déborde de Force Primaire. (Cairn de niveau 4.)",
+      "Un des lieux les plus sacrés ou l’une des raffineries les plus puissantes du monde matériel. (Cairn de niveau 5.)",
+      "Un site parmi les plus rares et les plus précieux qui existent sur Terre, et un champ de bataille où s’affrontent tous ceux qui voudraient profiter des énergies qu’il prodigue. (Cairn de niveau 5.)"
+    ]
+  },
+  "Parrain": {
+    "paragraphs": [
+      "Certains joueurs préfèrent garder l’anonymat quand ils déplacent leurs pions sur l’échiquier politique des factions de l’Ascension. L’un d’entre eux a décidé de prendre soin de vous. Du moins pour le moment."
+    ],
+    "ranks": [
+      "Un mystérieux personnage tire les ficelles de temps à autre.",
+      "Un bienfaiteur serviable qui préfère rester anonyme.",
+      "Un supérieur ou un ancien vous aide pour des raisons qui vous échappent.",
+      "Un parti puissant semble vous favoriser.",
+      "Un mage ou un Technocrate de haut rang semble faire grand cas de votre bien-être… du moins pour l’instant."
+    ]
+  },
+  "Rang": {
+    "paragraphs": [
+      "Vous vous démarquez du commun des mortels grâce à la position que vous occupez : officier dans l’armée, ministre du Culte, cadre dans une puissante multinationale, ou une position influente similaire. On vous témoigne une certaine déférence, vous bénéficiez d’avantages en nature directement liés à votre métier, et vous avez probablement des subordonnés qui vous doivent respect et obéissance. Bien évidemment, votre position s’accompagne de responsabilités : un chef d’État ne peut pas délaisser les affaires du pays et partir à l’aventure dès que l’envie lui en prend !"
+    ],
+    "ranks": [
+      "Rang mineur : sergent de l’armée, écuyer, diacre, membre du conseil d’administration d’une école, journaliste novice, cadre débutant, professeur d’université.",
+      "Rang inférieur : officier subalterne, chevalier, prieur, conseiller municipal, reporter, cadre moyen, maître de conférences.",
+      "Rang moyen : capitaine, baron, abbé, maire, chroniqueur du journal local, cadre intermédiaire, titulaire d’une chaire d’université.",
+      "Rang élevé : commandant, comte, évêque, gouverneur, journaliste d’agence de presse, vice-président, chef de département.",
+      "Commandement : général, prince, archevêque, sénateur, correspondant international, vice-président au conseil d’administration, doyen."
+    ]
+  },
+  "Renforts": {
+    "paragraphs": [
+      "La cavalerie vient vous sauver dès que vous l’appelez. Enfin, elle fait ce qu’elle peut. Comme vous faites partie d’une organisation, vous pouvez demander le renfort d’une petite équipe efficace, toujours prête à prendre les choses en main."
+    ],
+    "ranks": [
+      "Deux agents normaux.",
+      "Quatre agents normaux ou deux assistants « temporaires » compétents.",
+      "Six agents.",
+      "Huit agents ou quatre assistants « temporaires » compétents.",
+      "Dix agents.",
+      "Douze agents ou six assistants « temporaires » compétents.",
+      "Quatorze agents.",
+      "Seize agents ou huit assistants « temporaires » compétents.",
+      "Dix-huit agents.",
+      "Vingt agents ou dix assistants « temporaires » compétents."
+    ]
+  },
+  "Renommée": {
+    "paragraphs": [
+      "Votre parcours vous a permis de devenir une personnalité du monde des Dormeurs. Star du hip-hop, politicien, athlète ou encore étoile montante ou déchue de YouTube ou de la télé-réalité, vous êtes considéré comme une célébrité. Plus votre Renommée est importante, plus votre notoriété est grande."
+    ],
+    "ranks": [
+      "Les gens qui s’intéressent à un domaine bien précis connaissent votre nom. Vous étiez peut-être plus connu par le passé, mais cette époque est depuis longtemps révolue.",
+      "Vous êtes une célébrité locale, bien connue des gens de votre communauté.",
+      "Vous avez une certaine envergure et un grand nombre de gens vous reconnaissent sans peine.",
+      "Vous êtes une figure bien connue au niveau national ou international, beaucoup de gens partout dans le monde savent qui vous êtes.",
+      "Vous êtes célèbre où que vous alliez."
+    ]
+  },
+  "Réquisitions": {
+    "paragraphs": [
+      "La domination de l’Union Technocratique n’a rien d’un hasard. On la doit entre autres aux immenses ressources dont bénéficient ses agents. Grâce à cet historique, accessible UNIQUEMENT aux Technocrates en bons termes avec l’Ordre, vous pouvez demander - et souvent obtenir - du matériel spécial à vos supérieurs."
+    ],
+    "ranks": [
+      "Un dé : on ne vous prend pas au sérieux.",
+      "Deux dés : « Je dois avoir quelque chose qui traîne dans le coin… »",
+      "Trois dés : vous avez gagné leur confiance.",
+      "Quatre dés : la Division Q vous aime bien.",
+      "Cinq dés : vous êtes un agent fiable et de valeur.",
+      "Six dés : une escouade d’agents qui a fait ses preuves.",
+      "Sept dés : une équipe fidèle d’agents loyaux.",
+      "Huit dés : une équipe de spécialistes.",
+      "Neuf dés : une force d’élite qui a toute la confiance de ses supérieurs.",
+      "Dix dés : habilitation maximale, vous avez la confiance et les faveurs de vos supérieurs."
+    ]
+  },
+  "Ressources": {
+    "paragraphs": [
+      "N’importe quel représentant du Syndicat vous le dira, on peut se faire beaucoup de fric grâce à la magye - et vraiment beaucoup si vous jouez bien. Évidemment, le Syndicat ne dira pas qu’il fait de la magye, ce n’est que l’Art du Désir érigé en science exacte. Quel que soit le nom qu’on lui donne, cet historique signifie que vous êtes plein aux as…"
+    ],
+    "ranks": [
+      "Vous tirez votre épingle du jeu : vous avez un petit appartement, et peut-être aussi un véhicule modeste. Vous avez les revenus d’un salarié moyen de votre région.",
+      "Classe moyenne : vous habitez dans un appartement plus spacieux et possédez un véhicule. Vous avez quelques économies et de quoi vous faire plaisir de temps en temps.",
+      "Propriétaire de la classe moyenne : vous êtes propriétaire de votre logement ou vous possédez des parts conséquentes dans l’immobilier. Vous avez un véhicule, plusieurs comptes épargnes et de l’argent investi dans divers domaines. Vous pourriez vivre indéfiniment comme si vous aviez un rang de Ressources.",
+      "Aisé : vous possédez un logement spacieux, une résidence secondaire et au moins deux véhicules. Vos comptes épargnes sont bien garnis et vous avez beaucoup investi. Par chez vous, on vous considère comme un millionnaire, et si votre fortune n’est aussi confortable qu’avant, elle n’est en rien négligeable.",
+      "Bienvenue dans le club des 1 % : vous êtes multimillionnaire, ce qui signifie que vous avez plusieurs propriétés, une épargne conséquente et un nombre considérable d’investissements.",
+      "Fortune d’Hollywood : vous pouvez avoir tout ce que vous désirez.",
+      "Club des milliardaires : vous pouvez influencer un pan entier de l’économie ou de l’industrie.",
+      "Riche comme Bruce Wayne : vous êtes propriétaire de plusieurs entreprises.",
+      "Riche comme Tony Stark : vous êtes propriétaire de plusieurs industries.",
+      "Riche comme Bill Gates : vous êtes propriétaire… de gouvernements."
+    ]
+  },
+  "Servants": {
+    "paragraphs": [
+      "« Que puis-je vous offrir ce soir, monsieur ? » Quand le combat est terminé (ou juste avant qu’il ne commence), un serviteur dévoué panse vos blessures, fourbit vos armes, fait disparaître les cadavres et s’assure que vous serez à l’heure pour votre rendez-vous de 8 heures du lendemain. Contrairement aux Alliés ou aux Familiers, les Servants n’ont pas de capacités martiales ou mystiques."
+    ],
+    "ranks": [
+      "Un servant.",
+      "Deux servants.",
+      "Trois servants.",
+      "Quatre servants.",
+      "Cinq servants."
+    ]
+  },
+  "Statut": {
+    "paragraphs": [
+      "Le respect, c’est important. Et ça tombe bien, on vous témoigne un certain respect dans votre organisation. Cet historique représente votre réputation parmi vos pairs Éveillés (Adeptes du Virtuel, Templiers, Progéniteurs, etc.)."
+    ],
+    "ranks": [
+      "Connu. Vos pairs reconnaissent votre nom.",
+      "Réputé. Vous faites partie des gens importants.",
+      "Respecté. Vos paroles ont de l’influence.",
+      "Admiré. La majorité de vos confrères louent vos qualités.",
+      "Vénéré. Vous êtes considéré comme un parangon des principes de votre groupe."
+    ]
+  },
+  "Vies antérieures": {
+    "paragraphs": [
+      "La réincarnation reste sujette à débat, même chez les mages. Les Akashites et les Chakravantis basent toute leur approche de la réalité sur cette idée, alors que leurs alliés Choristes (sans parler de ces mécréants de Technocrates) nient le concept de la survivance des âmes… et certains réfutent l’idée même d’âme !"
+    ],
+    "ranks": [
+      "Vos précédentes incarnations ont laissé quelques traces.",
+      "Beaucoup de sensations de déjà-vu.",
+      "Souvenirs précis de vies passées.",
+      "Vous vous rappelez de manière limpide de vos expériences et de vos incarnations précédentes.",
+      "Redites-moi un peu dans quelle vie on est ?"
+    ]
+  },
+  "Activiste": {
+    "paragraphs": [
+      "Le monde marche sur la tête, à vous d’inverser la tendance. Dites la vérité sur les gens au pouvoir, dévoilez leurs secrets au grand jour, dénoncez les comportements honteux, révélez à qui veut bien l’entendre vos plans pour bâtir une société plus juste. Alors que les lâches apathiques ferment les yeux, confortablement installés dans leur fauteuil, vous vous levez et faites ce qui doit être fait."
+    ]
+  },
+  "Bienfaiteur": {
+    "paragraphs": [
+      "Le monde est cruel, mais vous tentez de l’adoucir. Vous seriez prêt à donner votre chemise et vous distribuez tout ce que vous avez : argent, avis, protection ou simplement une épaule sur laquelle pleurer. Vous ne pouvez pas ignorer la souffrance et le besoin."
+    ]
+  },
+  "Bouffon": {
+    "paragraphs": [
+      "Le monde est votre terrain de jeu. Les gens sont vos jouets. En tant que seigneur ou maîtresse de l’Anarchie, vous êtes l’éternelle arnaque qui contrarie chaque jour l’ennui de la vie quotidienne."
+    ]
+  },
+  "Gamin": {
+    "paragraphs": [
+      "Que vous soyez jeune physiquement ou dans votre tête, vous donnez aux gens plus âgés ou plus sages l’impression que vous avez besoin qu’on s’occupe de vous. Même si ce n’est pas vrai, vous profitez de cette situation. Vous pouvez vraiment être un enfant (quelque part entre la maternelle et la fin du lycée), ou bien un adulte avec une personnalité enfantine."
+    ]
+  },
+  "Hacker": {
+    "paragraphs": [
+      "Tous les systèmes ressemblent à des coffres-forts et vous avez les clés. Si ce n’est pas la bonne, vous en fabriquez une nouvelle. Cela pimente la vie, n’est-ce pas ?"
+    ]
+  },
+  "Hédoniste": {
+    "paragraphs": [
+      "Les sensations sont votre drogue. Vous adorez les montées d’adrénaline qui vous laissent fébrile, la caresse de l’amant de la semaine sur votre peau, le passage difficile de la brosse dans une chevelure en bataille. Même la sourde brûlure d’un cœur brisé."
+    ]
+  },
+  "Idéaliste": {
+    "paragraphs": [
+      "Les lâches acceptent les faits tels qu’ils sont. Vous savez que tout ira mieux une fois que le système aura été débarrassé de tous ses défauts. Guidé par un grand idéal (votre dévotion spirituelle, une philosophie politique ou votre compassion envers l’humanité), vous refusez de succomber au défaitisme."
+    ]
+  },
+  "Individualiste": {
+    "paragraphs": [
+      "Grâce à vous, la rébellion devient séduisante. Plutôt que de montrer un mécontentement brouillon, vous défiez les conventions avec élégance. Le style, c’est votre nom, votre prénom et votre surnom, et la seule étiquette que vous acceptez."
+    ]
+  },
+  "Innovateur": {
+    "paragraphs": [
+      "Vous trouvez toujours le moyen de mieux faire. Vous consacrez votre vie à développer des méthodes et des inventions qui améliorent tout ce qui a été créé auparavant. Les découvertes passées sont bien sûr incroyables, mais si vous ajoutez ce truc, déplacez ce machin et considérez le problème sous cet angle-là…"
+    ]
+  },
+  "Machine": {
+    "paragraphs": [
+      "La chair est faible. Mais pas vous. Cyborg ou non, vous avez la démarche implacable d’un Terminator sous PCP."
+    ]
+  },
+  "Martyr": {
+    "paragraphs": [
+      "Vous sacrifier dans l’intérêt de tous est un honneur pour vous. Ce qu’implique cet intérêt de tous varie en fonction du personnage. Vous obéissez peut-être à une croyance religieuse (qui n’est pas obligatoirement l’islam ou le christianisme), mais rien ne vous empêche de vous dévouer à une cause séculière, comme une idéologie politique ou un idéal philosophique."
+    ]
+  },
+  "Monstre": {
+    "paragraphs": [
+      "Le paradis ne serait auréolé d’aucune gloire, sans l’enfer pour le menacer. Quel noble fardeau que d’être un Agent de l’Infamie ! Si cet archétype, incarnation de la méchanceté pure, convient parfaitement aux mages nephandi, il ne leur est pas exclusivement réservé, loin de là."
+    ]
+  },
+  "Pernicieux": {
+    "paragraphs": [
+      "Le renversement constitue un élément essentiel de l’existence. Chaque règle doit avoir des exceptions. Vous ne vivez que pour tout mettre sens dessus dessous et minez la moindre hypothèse en démontrant la faiblesse des données sur lesquelles elle se fonde."
+    ]
+  },
+  "Prophète": {
+    "paragraphs": [
+      "En révélant la Vérité avec un grand V, vous délivrez un message sacré à un monde blessé. Il n’est pas nécessairement religieux, même s’il en a les accents. Quelle que soit sa nature, il est vraiment Important, plus que n’importe quelle opinion."
+    ]
+  },
+  "Redresseur de torts": {
+    "paragraphs": [
+      "Comme les gens ont besoin d’un héros, vous vous êtes porté volontaire. Vous vous battez pour un monde meilleur au nom d’un idéal, qu’il soit religieux, éthique, moral ou philosophique, en maniant des armes parfois symboliques. En effet, rien n’empêche un scientifique ou un professeur de devenir un redresseur de torts."
+    ]
+  },
+  "Savant fou": {
+    "paragraphs": [
+      "Les idiots et les peureux n’ont pas leur place dans le domaine scientifique. Vous savez que la technologie progresse grâce à des braves dans votre genre, qui osent l’impensable et repoussent les normes établies par des conceptions archaïques. Eh oui, ces imbéciles et ces lâches tremblent quand ils voient l’étendue de votre témérité."
+    ]
+  },
+  "Solitaire": {
+    "paragraphs": [
+      "Rien à foutre, du monde. Tout ce dont vous avez besoin est en vous. Vous êtes seul, même au milieu de la foule…"
+    ]
+  },
+  "Survivant": {
+    "paragraphs": [
+      "Rien ne vous arrête. Endurci par vos épreuves passées, vous avez développé un instinct de survie qui vous pousse à continuer là où les plus faibles jetteraient l’éponge. Vous n’avez ni patience ni sympathie pour les gens qui refusent de suer sang et eau pour surmonter les difficultés."
+    ]
+  },
+  "Traditionaliste": {
+    "paragraphs": [
+      "Amoureux des traditions, vous préservez l’héritage d’une sagesse millénaire. Les idées nouvelles n’ont pas passé l’épreuve du temps, elles sont donc forcément défectueuses. Les Anciennes traditions sont souvent les meilleures."
+    ]
+  },
+  "Visionnaire": {
+    "paragraphs": [
+      "Il y a quelque chose d’autre au-delà de la simple perception. Vous faites partie des rares élus à le voir."
+    ]
+  },
+  "Améliorations": {
+    "paragraphs": [
+      "Les Éclairés hypertechnologiques peuvent accomplir de véritables exploits ; les plus impressionnants (ou les plus impies selon certains) restent l’amélioration des tissus vivants grâce à la puissance des machines. Ces travaux parfont (ou profanent) l’œuvre de la Nature, provoquant des mutations plus ou moins permanentes – des membres cybernétiques ou des biomods d’inGènierie qui confèrent au sujet des capacités bien supérieures à la normale."
+    ],
+    "ranks": [
+      "+1 point d’attribut ou 3 points pour des Appareils ; 1 point de Paradoxe ou un handicap génétique.",
+      "+2 points d’attribut ou 6 points pour des Appareils ; 2 points de Paradoxe ou deux handicaps génétiques.",
+      "+3 points d’attribut ou 9 points pour des Appareils ; 3 points de Paradoxe ou trois handicaps génétiques.",
+      "+4 points d’attribut ou 12 points pour des Appareils ; 4 points de Paradoxe ou quatre handicaps génétiques.",
+      "+5 points d’attribut ou 15 points pour des Appareils ; 5 points de Paradoxe ou cinq handicaps génétiques."
+    ]
+  },
+  "Prodige": {
+    "paragraphs": [
+      "Qu’est-ce qu’un Prodige ? Il peut revêtir bien des formes : Talisman mystique imprégné d’un pouvoir magyque, Fétiche tirant ses étranges propriétés de l’esprit qui y est emprisonné, ou encore Appareil inventé par la Technocratie ou la science étrange, perfectionné par la Science Éclairée en une relique qui transcende la technologie mortelle."
+    ],
+    "ranks": [
+      "Un Prodige doté d’un pouvoir mineur (1-3 points).",
+      "Un Prodige doté d’un ou deux pouvoirs, et possédant probablement de la Quintessence et une valeur d’Arété. (4-6 points.)",
+      "Un Prodige qui recèle plusieurs pouvoirs intéressants, ou bien un seul pouvoir majeur. (7-9 points.)",
+      "Un Prodige possédant plusieurs pouvoirs impressionnants, ou bien un effet puissant. (10-12 points.)",
+      "Un Prodige doté de plusieurs pouvoirs spectaculaires ou d’un seul effet dévastateur. (13-15 points.)"
+    ]
+  },
+  "Rêve/Hyperassimilation": {
+    "paragraphs": [
+      "Après une courte séance de méditation appelée hyperassimilation par les Technocrates et autres agents de la Volonté à l’esprit cartésien, ils peuvent puiser dans tous les savoirs et les expériences qui transitent dans le cosmos. Ils acquièrent ainsi pendant un temps limité des capacités qu’ils ne possèdent pas en temps normal."
+    ],
+    "ranks": [
+      "Vous captez des informations confuses : un dé pour la tâche.",
+      "Lors de votre transe, des intuitions utiles se présentent à vous : deux dés pour la tâche.",
+      "Vos méditations produisent des résultats sérieux : trois dés pour la tâche.",
+      "La quantité de connaissances que vous acquérez temporairement est impressionnante : quatre dés pour la tâche.",
+      "Vous êtes en lien direct avec la conscience collective. Si vous avez assez de temps pour vous concentrer, vous pouvez apprendre des choses phénoménales : cinq dés pour la tâche."
+    ]
+  },
+  "Sanctum/Laboratoire": {
+    "paragraphs": [
+      "Le Laboratoire ou le Sanctum est un lieu de pouvoir et d’intimité, arrangé pour répondre à vos besoins spécifiques et où vous pouvez affiner vos talents dans une certaine sécurité. Un Sanctum peut revêtir bien des formes."
+    ],
+    "ranks": [
+      "Une minuscule réserve de matériel. Pas de diminution de la difficulté des rituels, mais votre magye est coïncidentale. 1 point d’Arcane.",
+      "Un petit stock de matériel. La difficulté des rituels diminue de –1. 2 points d’Arcane.",
+      "Réserve de matériel convenable. La difficulté des rituels diminue de –1. 3 points d’Arcane.",
+      "Réserve de matériel importante. La difficulté des rituels diminue de –2. 4 points d’Arcane.",
+      "Excellente réserve de matériel. La difficulté des rituels diminue de –2. 5 points d’Arcane."
+    ]
+  },
+  "Totem": {
+    "paragraphs": [
+      "Bien avant que la technologie ne nous offre des divinités miniaturisées, les chamanes concluaient des pactes avec des esprits. Les uns recevaient de l’aide quand ils en avaient besoin, les autres avaient un allié humain dans leurs affaires terrestres."
+    ],
+    "ranks": [
+      "Votre totem apparaît dans des rêves et des visions. Il vous confère un dé supplémentaire au groupement d’une capacité (Athlétisme, Furtivité, Survie…) en lien avec sa nature.",
+      "Le totem vous parle et vous prodigue parfois des conseils sibyllins sous forme de présages. Il vous confère deux dés supplémentaires au groupement d’une capacité.",
+      "Votre guide spirituel apparaît même lorsque vous êtes éveillé, mais personne ne peut le voir en dehors de vous et de ceux capables de voir les esprits. Le totem vous donne des conseils, envoie des présages et se manifeste parfois sous la forme d’un esprit animal hors des situations de combat. Il vous confère deux dés supplémentaires au groupement d’une capacité, et 1 point en Cosmologie ou Folklore.",
+      "Un lien puissant permet à votre totem de se montrer sous une forme tangible. Il vous donne régulièrement des conseils et envoie de fréquents présages. Il vous confère trois dés supplémentaires au groupement d’une capacité, et 2 points en Cosmologie ou Folklore. Il peut vous aider lors des combats désespérés (comme le ferait un Allié) en échange d’un énorme service. Aux yeux des esprits et de ceux qui les côtoient, vous avez sans nul doute la faveur de votre totem, et des signes évidents de ce lien transparaissent dans votre comportement et votre apparence.",
+      "Votre totem vous adore ! Il vous tient fréquemment compagnie, et vous apporte son aide dans vos rêves, des visions, des présages et quand il se manifeste sous une forme tangible. Vous ajoutez trois dés supplémentaires au groupement d’une capacité, et 2 points en Cosmologie ET en Folklore (spécialité Esprits). Vous pouvez recevoir de l’aide dans les situations désespérées. Votre lien est palpable aux yeux de tous, vous dégagez une aura étrange, une férocité brute et intimidante."
+    ]
+  },
+  "Adeptes du Virtuel": {
+    "paragraphs": [
+      "Adeptes du Virtuel – des pirates de la réalité qui cherchent à redémarrer leur monde.",
+      "Sphères d’affinité : Correspondance/Données ou Forces"
+    ]
+  },
+  "Ahl-i-Batin": {
+    "paragraphs": [
+      "Ahl-i-Batin – prophètes de l’Unité à travers une connexion au Divin et une subtile influence.",
+      "Sphères d’affinité : Correspondance ou Psyché (jamais l’Entropie)"
+    ]
+  },
+  "Bata'a": {
+    "paragraphs": [
+      "Bata’a – héritiers de la tradition vaudou, ils veulent réparer un monde brisé.",
+      "Sphères d’affinité : Vie ou Esprit"
+    ]
+  },
+  "Chœur Céleste": {
+    "paragraphs": [
+      "Chœur Céleste – chanteurs sacrés qui prêtent une voix humaine au chant divin.",
+      "Sphères d’affinité : Prime, Forces ou Esprit"
+    ]
+  },
+  "Culte de l'Extase": {
+    "paragraphs": [
+      "Culte de l’Extase/Sahajiya – devins visionnaires qui transcendent les limites à travers l’expérience du sacré.",
+      "Sphères d’affinité : Temps, Vie ou Psyché"
+    ]
+  },
+  "Dynamique": {
+    "paragraphs": [
+      "Dynamique – force passionnelle de progrès et de changement."
+    ]
+  },
+  "Enfants du Savoir": {
+    "paragraphs": [
+      "Enfants du Savoir – les Couronnés se consacrent à la perfection alchimique.",
+      "Sphères d’affinité : Forces, Matière, Prime ou Entropie"
+    ]
+  },
+  "Euthanatos": {
+    "paragraphs": [
+      "Euthanatoi/Chakravanti – disciples de la mortalité qui éliminent la corruption et apportent une délivrance miséricordieuse de la souffrance.",
+      "Sphères d’affinité : Entropie, Vie ou Esprit"
+    ]
+  },
+  "Excavés": {
+    "paragraphs": [
+      "Excavés – de sombres romantiques qui se rient de la destruction.",
+      "Sphères d’affinité : n’importe laquelle"
+    ]
+  },
+  "Fils de l'Éther": {
+    "paragraphs": [
+      "Société de l’Éther/Fils de l’Éther – les élégants sauveurs des promesses de la science.",
+      "Sphères d’affinité : Matière, Forces ou Prime"
+    ]
+  },
+  "Fraternité Akashite": {
+    "paragraphs": [
+      "Akashayana/Fraternité Akashite – maîtres du corps, de l’esprit et de la pensée grâce aux Arts de la discipline personnelle.",
+      "Sphères d’affinité : Psyché ou Vie"
+    ]
+  },
+  "Ingénieurs du Vide": {
+    "paragraphs": [
+      "Ingénieurs du Vide – explorateurs et protecteurs des espaces extradimensionnels.",
+      "Sphères d’affinité : Science dimensionnelle, Correspondance ou Forces"
+    ]
+  },
+  "Itération X": {
+    "paragraphs": [
+      "Itération X – ils perfectionnent la biomécanique humaine.",
+      "Sphères d’affinité : Forces, Matière ou Temps"
+    ]
+  },
+  "Kopa Loei": {
+    "paragraphs": [
+      "Kopa Loei – défenseurs de la Nature, des Anciens Dieux et de leur culture.",
+      "Sphères d’affinité : n’importe laquelle"
+    ]
+  },
+  "Motivale": {
+    "paragraphs": [
+      "Motivale – solide partisan de la stabilité et de la sécurité."
+    ]
+  },
+  "Ngoma": {
+    "paragraphs": [
+      "Ngoma – ces Hauts mages africains ont juré de reprendre tout ce qui a été volé à leur peuple et à leur terre natale.",
+      "Sphères d’affinité : Vie, Psyché, Prime ou Esprit"
+    ]
+  },
+  "Nouvel Ordre Mondial": {
+    "paragraphs": [
+      "Nouvel Ordre Mondial – garants de l’ordre social et de la stabilité globale.",
+      "Sphères d’affinité : Psyché ou Correspondance/Données"
+    ]
+  },
+  "Ordre d'Hermès": {
+    "paragraphs": [
+      "Ordre d’Hermès – maîtres rigoureux de la Haute magye et des Arts élémentaires.",
+      "Sphères d’affinité : Forces"
+    ]
+  },
+  "Orphelins": {
+    "paragraphs": [
+      "Orphelins – ces mages se sont Éveillés seuls et survivent dans l’ombre des autres sectes.",
+      "Sphères d’affinité : n’importe laquelle"
+    ]
+  },
+  "Parlesonges": {
+    "paragraphs": [
+      "Parlesonges/Kha’vadi – gardiens et protecteurs des traditions spirituelles et des cultures terriennes pillées, délaissées et opprimées.",
+      "Sphères d’affinité : Esprit, Forces, Vie ou Matière"
+    ]
+  },
+  "Primordiale": {
+    "paragraphs": [
+      "Primordiale – figure évasive des mystères primitifs."
+    ]
+  },
+  "Progéniteurs": {
+    "paragraphs": [
+      "Progéniteurs – des innovateurs qui développent le potentiel de la vie organique.",
+      "Sphères d’affinité : Vie ou Prime"
+    ]
+  },
+  "Questive": {
+    "paragraphs": [
+      "Questive – rêveur en quête de nouveaux horizons."
+    ]
+  },
+  "Sœurs d'Hippolyte": {
+    "paragraphs": [
+      "Sœurs d’Hippolyte – gardiennes du Principe féminin sacré.",
+      "Sphères d’affinité : Vie ou Psyché"
+    ]
+  },
+  "Syndicat": {
+    "paragraphs": [
+      "Syndicat – maîtres de la finance, du statut et du pouvoir conféré par la richesse.",
+      "Sphères d’affinité : Entropie, Psyché ou Utilité primale"
+    ]
+  },
+  "Taftâni": {
+    "paragraphs": [
+      "Taftâni – mystiques du Moyen-Orient qui donnent vie aux dons d’Allah et aux Arts de l’homme.",
+      "Sphères d’affinité : Forces, Matière, Prime ou Esprit"
+    ]
+  },
+  "Templiers": {
+    "paragraphs": [
+      "Templiers – bastion de la chevalerie dans une ère corrompue.",
+      "Sphères d’affinité : Forces, Vie, Psyché ou Prime"
+    ]
+  },
+  "Verbenae": {
+    "paragraphs": [
+      "Verbenae – adeptes antiques de la Nature sauvage et du sang mystique.",
+      "Sphères d’affinité : Vie ou Forces"
+    ]
+  },
+  "Wu Lung": {
+    "paragraphs": [
+      "Wu Lung – ils préservent la sagesse céleste, l’ordre et la noblesse.",
+      "Sphères d’affinité : Esprit, Forces, Matière ou Vie"
+    ]
+  },
+  "Attributs": {
+    "paragraphs": [
+      "Votre personnage commence avec 1 point dans chaque attribut. Classez les trois catégories par ordre décroissant, en définissant les attributs primaires, secondaires et tertiaires : physique, social, mental (7/5/3).",
+      "Pour chaque point possédé dans un trait, vous lancez un dé à dix faces. Le nombre de dés rassemblés pour accomplir une action précise est appelé groupement de dés, il varie selon le score des traits utilisés."
+    ]
+  },
+  "Capacités": {
+    "paragraphs": [
+      "Classez les trois catégories par ordre décroissant : talents, compétences, connaissances (13/9/5). Choisissez les talents, compétences et connaissances, ainsi que leur valeur. Vérifiez les capacités secondaires qui représentent des traits spécialisés."
+    ]
+  },
+  "Historiques": {
+    "paragraphs": [
+      "Les historiques donnent la mesure de vos ressources intérieures (Avatar, Arcane, Rêve…) et extérieures (Alliés, Mentor, Ressources…).",
+      "Choisissez les historiques (7)."
+    ]
+  },
+  "Expérience": {
+    "paragraphs": [
+      "Au fil du jeu, votre personnage gagne des points d’expérience, qui lui permettent d’augmenter la valeur de ses traits ou d’en acquérir de nouveaux, pour refléter tout ce qu’il a appris au cours de sa progression. À la fin de chaque chapitre (l’équivalent d’une session de jeu) de la chronique, le conteur distribue des points d’expérience en fonction de ce que le groupe a accompli au cours de la séance.",
+      "Quand votre personnage utilise ses attributs et ses capacités, il a une chance de les améliorer. En termes de jeu, vous dépensez les points d’expérience gagnés dans les traits concernés."
+    ]
+  },
+  "Arété": {
+    "paragraphs": [
+      "L’Arété reflète la capacité de votre personnage à modifier la réalité pour qu’elle épouse ses intentions. Vous lancez un dé pour chaque point que vous possédez dans ce trait quand vous voulez produire un effet magyque.",
+      "L’Arété définit également votre potentiel magyque. Le niveau de vos sphères ne peut pas excéder votre rang d’Arété.",
+      "La magie exige Illumination et Volonté. Si votre Volonté permanente (et non temporaire) descend, ou reste, en dessous de votre trait d’Arété, votre accès aux sphères et le nombre de dés que vous lancez pour lancer un sort seront déterminés par votre score de Volonté, et non d’Arété.",
+      "Réalisez un jet d’Arété/Illumination contre la difficulté adéquate (difficulté minimale 3).",
+      "Effet coïncidental : difficulté = sphère la plus élevée + 3",
+      "Vulgaire sans témoins : difficulté = sphère la plus élevée + 4",
+      "Vulgaire avec témoins : difficulté = sphère la plus élevée + 5"
+    ],
+    "ranks": [
+      "Initié",
+      "Talentueux",
+      "Instruit",
+      "Discipliné",
+      "Autorité",
+      "Maître",
+      "Clairvoyant",
+      "Sage",
+      "Illuminé",
+      "Transcendant"
+    ]
+  },
+  "Sphères": {
+    "paragraphs": [
+      "Notez les sphères (6, le premier point étant réservé à la sphère d’affinité).",
+      "L’Arété définit également votre potentiel magyque. Le niveau de vos sphères ne peut pas excéder votre rang d’Arété."
+    ],
+    "ranks": [
+      "Perception (en termes de jeu, niveau 1 dans la sphère) : le personnage saisit les principes essentiels de la sphère et commence à entrevoir comment elle se comporte. L’initié de la Correspondance apprend à repérer les connexions et à évaluer les distances. Celui des Forces remarque les phénomènes élémentaires. Celui du Temps perçoit à un degré remarquable les fluctuations du temps. Le mage ne peut encore rien altérer, mais il peut faire bon usage de ce qu’il observe.",
+      "Manipulation (niveau 2 dans la sphère) : le mage est capable d’altérer légèrement sa réalité locale. L’apprenti de la Correspondance peut voir à très grande distance ou faire apparaître des objets de nulle part. Celui des Forces peut allumer ou souffler la flamme d’une bougie. Celui du Temps acquiert des dons de prémonition ou de post-cognition limités. Le personnage n’est pas encore capable de produire des Effets dramatiques, mais il possède un certain contrôle sur les principes de la sphère… et cela suffit amplement pour bien des choses.",
+      "Contrôle (niveau 3 dans la sphère) : le mage atteint un niveau de maîtrise supérieur et peut effectuer des changements notables dans les éléments liés à la sphère. Le disciple de la Correspondance peut se déplacer dans l’espace. Celui des Forces peut conjurer les vents ou diriger le feu. Celui du Temps peut accélérer ou ralentir le temps autour de lui. Le personnage peut accomplir de grands exploits et se rapproche du domaine de la véritable magie.",
+      "Commandement (niveau 4 dans la sphère) : le mage fait montre d’un contrôle impressionnant sur sa sphère, il peut ainsi accomplir des exploits phénoménaux. L’adepte de la Correspondance peut apparaître en plusieurs endroits à la fois, celui des Forces invoquer des tempêtes et celui du Temps littéralement arrêter le cours du temps autour de lui. Même lorsque ses Effets ne sont pas visiblement magyques, le personnage exerce une influence considérable sur les principes associés à la sphère.",
+      "Maîtrise (niveau 5 dans la sphère) : des prouesses remarquables sont à présent à la portée du personnage. Le maître de la Correspondance peut superposer plusieurs lieux dans un même endroit, celui des Forces dirige de vastes phénomènes : tempêtes de flammes, blizzards, voire explosions nucléaires. Celui du Temps peut se libérer du poids des ans et atteindre une immortalité limitée ou encore voyager dans le passé et le futur. Le maître d’une sphère accomplit des miracles quasi divins et la Réalité se plie littéralement à sa volonté."
+    ],
+    "archmastery": "Des rumeurs prétendent qu’il existerait des archimages pour chaque sphère et qu’un tel niveau de puissance confère des pouvoirs abstraits, que même les dieux pourraient envier. En termes de jeu, il s’agirait des niveaux 6 à 10 dans chaque sphère, et ils sont EXTRÊMEMENT optionnels. De tels pouvoirs se situent bien au-delà des capacités de presque tous les mages vivants, il faut des siècles pour les atteindre et ils transforment n’importe quelle chronique en vaste champ de ruines. Pour les groupes qui souhaitent néanmoins utiliser de telles capacités en jeu, elles sont décrites dans le supplément Masters of the Art. Nous ne pouvons cependant qu’insister lourdement sur le potentiel destructeur de ces niveaux de sphère OPTIONNELS. S’ils sont bien conformes aux règles du jeu, ils doivent toutefois être réservés aux chroniques les plus fantastiques de Mage."
+  },
+  "Volonté": {
+    "paragraphs": [
+      "La Volonté se compose de deux éléments : le trait de Volonté permanente (qu’on note dans des cases sur la fiche de personnage) et la réserve de Volonté temporaire (notée dans des cercles). Quand vous dépensez des points de Volonté, vous piochez dans votre réserve temporaire, ce qui diminue progressivement la réserve disponible. Si vous devez faire un jet de Volonté, la valeur de référence est la Volonté permanente.",
+      "En dépensant 1 point de Volonté, vous obtenez une réussite automatique sur une seule action.",
+      "Quand un mage agit selon sa nature, il regagne 1 ou 2 points de Volonté. Ces actions doivent se dérouler en jeu, jamais en dehors."
+    ],
+    "ranks": [
+      "Versatile",
+      "Timide",
+      "Craintif",
+      "Confiant",
+      "Certain",
+      "Déterminé",
+      "Résolu",
+      "Volontaire",
+      "Inébranlable",
+      "Indomptable"
+    ]
+  },
+  "Quintessence": {
+    "paragraphs": [
+      "Vous pouvez dépenser de la Quintessence pour diminuer de –1 la difficulté d’un jet de magye pour chaque point dépensé (maximum –3).",
+      "Le rang d’Avatar de votre mage limite toutefois la quantité de Quintessence que vous pouvez dépenser en une seule fois. Par exemple, un personnage ayant un Avatar de niveau 2 ne peut dépenser ou absorber que 2 points de Quintessence au cours d’un même tour."
+    ]
+  },
+  "Paradoxe": {
+    "paragraphs": [
+      "Les énergies du Paradoxe engendrées par les actions magyques s’accumulent dans le Motif du mage.",
+      "Ces points s’accumulent jusqu’à ce que le conteur décide de faire un jet pour un contrecoup de Paradoxe, c’est-à-dire une décharge brutale d’énergies paradoxales.",
+      "Effet coïncidental : gagnez 1 point de Paradoxe par point dans la plus haute sphère utilisée.",
+      "Vulgaire sans témoins : gagnez 1 point de Paradoxe + 1 par point dans la plus haute sphère utilisée.",
+      "Vulgaire avec témoins : gagnez 2 points de Paradoxe + 2 par point dans la plus haute sphère utilisée."
+    ]
+  },
+  "Paradoxe permanent": {
+    "paragraphs": [
+      "Des ajustements hypertechnologiques ou magyques directement appliqués sur le Motif d’un être vivant confèrent des points de Paradoxe permanent au mage qui en bénéficie. Quand c’est le cas, notez-les sur votre fiche de personnage. Au contraire des points normaux, ils ne disparaissent jamais."
+    ]
+  },
+  "Contrecoups": {
+    "paragraphs": [
+      "Le conteur lance un nombre de dés égal au nombre de points de Paradoxe inscrits sur la roue de Quintessence/Paradoxe (difficulté 6). Chaque réussite relâche 1 point de Paradoxe.",
+      "Les points de Paradoxe qui ne disparaissent pas restent inscrits sur la roue et pourront être déchargés plus tard."
+    ]
+  },
+  "Focus": {
+    "paragraphs": [
+      "Quand son score d’Arété est égal à 1 ou 2, le mage doit canaliser ses Arts au moyen d’un paradigme, d’une pratique et d’au moins sept instruments en lien direct avec son style de magye.",
+      "La croyance correspond à un ensemble de convictions personnelles, tandis que le paradigme reflète les schémas intellectuels qui permettent au mage de les comprendre."
+    ]
+  },
+  "Rituels": {
+    "paragraphs": [
+      "Un rituel est par définition une suite d’actions qui permet d’atteindre un objectif précis.",
+      "Dans l’absolu, un rituel vous permet d’effectuer plusieurs jets à la suite jusqu’à ce que vous obteniez le nombre de réussites nécessaires pour réaliser un effet. En termes de règles, il requiert souvent des jets étendus, plusieurs tours et une série d’actions, et peut-être l’utilisation de différents outils."
+    ]
+  },
+  "Contremagie": {
+    "paragraphs": [
+      "Pour contrer l’effet lancé par un autre personnage, vous devez posséder au moins 1 point dans l’une des sphères qu’il utilise pour vous attaquer. Par exemple, vous ne pouvez pas résister à un assaut basé sur les Forces si vous ne comprenez pas leur fonctionnement.",
+      "Si vous maîtrisez les bases d’une des sphères employées, faites un jet d’Arété.",
+      "Nous vous conseillons de laisser la difficulté à 7.",
+      "Chaque réussite obtenue en soustrait une au jet de l’attaquant. Si le résultat de l’effet était basé sur le tableau des Actions magyques, le sort est moins efficace que prévu (voyez à la place le tableau des Degrés de réussite). Si en revanche il nécessitait un nombre de réussites minimum et que la contremagye en annule suffisamment, l’attaque est totalement dissipée."
+    ]
+  },
+  "Combat": {
+    "paragraphs": [
+      "Pour connaître votre initiative, lancez un dé et ajoutez-y votre score d’initiative, qui est égal à la Dextérité + Astuce de votre personnage.",
+      "En cas d’égalité, l’avantage va au personnage qui possède le meilleur score d’initiative. Quand deux personnages ont un score d’initiative identique, celui qui possède la meilleure Astuce agit en premier."
+    ]
+  },
+  "Santé": {
+    "paragraphs": [
+      "Les barres obliques « / » indiquent les dégâts contondants, les « X » sont synonymes de dégâts létaux et les astérisques « * » signalent les dégâts aggravés. Chaque type de dégâts représente des lésions différentes.",
+      "La majorité des personnages peuvent essayer d’absorber des dégâts contondants grâce à leur Vigueur."
+    ]
+  },
+  "Inventaire": {
+    "paragraphs": [
+      "À l’exception des Fétiches et des Colifichets (décrits ci-dessous), les Prodiges sont des objets utilisant des Effets basés sur les sphères de magye, afin de canaliser les pouvoirs d’altération de la réalité d’un mage.",
+      "Néanmoins, on peut utiliser ces objets sans pour autant être un mage ; les consorts se servent des Prodiges mystiques, et les citoyens extraordinaires manipulent les Appareils basés sur la technologie."
+    ]
+  },
+  "Nature": {
+    "paragraphs": [
+      "L’attitude correspond au visage que votre personnage montre aux autres, tandis que la nature représente son véritable tempérament quand tous les masques tombent.",
+      "En termes de jeu, la nature vous permet de reconstituer votre réserve de Volonté. Chaque fois que vous agissez en accord avec elle, le conteur peut vous autoriser à récupérer un à trois points de Volonté. Cela ne vous permet pas d’augmenter votre niveau de Volonté permanente, seulement de récupérer les points que vous avez dépensés au cours du scénario."
+    ]
+  },
+  "Attitude": {
+    "paragraphs": [
+      "L’attitude correspond au visage que votre personnage montre aux autres, tandis que la nature représente son véritable tempérament quand tous les masques tombent.",
+      "Modifier son attitude est aisé, il suffit pour cela d’agir différemment et de changer ses priorités."
+    ]
+  },
+  "Secte": {
+    "paragraphs": [
+      "Une fois que vous avez établi son affiliation, décidez à quelle secte il appartient. Par exemple, un mage des Traditions peut rejoindre l’Ordre d’Hermès ou les Adeptes du Virtuel, alors qu’un Technocrate aura le choix entre l’Itération X et le Nouvel Ordre Mondial."
+    ]
+  },
+  "Affiliation": {
+    "paragraphs": [
+      "La majorité des mages ont une affiliation, c’est-à-dire qu’ils font partie d’une faction. Vous pouvez choisir parmi les Traditions (les mages appartenant au Conseil des Neuf Traditions mystiques), la Technocratie (les agents de l’Union) ou les Disparates qui refusent de rejoindre les factions soi-disant plus importantes."
+    ]
+  },
+  "Essence": {
+    "paragraphs": [
+      "Plus importante encore est l’essence de l’Avatar du personnage, cette énergie intime qui forge son approche de la magye et de la vie. Ce moi intérieur mystique vous permet de concevoir une ébauche grossière de son caractère."
+    ]
+  },
+  "Sphère d'affinité": {
+    "paragraphs": [
+      "La ligne sphère d’affinité vous indique les sphères par défaut de chaque secte. Vous ne pouvez choisir qu’une seule sphère d’affinité par personnage, même si la liste en cite plusieurs.",
+      "Notez les sphères (6, le premier point étant réservé à la sphère d’affinité)."
+    ]
+  },
+  "Traditions": {
+    "paragraphs": [
+      "Les Traditions cherchent à faire revivre l’époque de la Haute Magye ou l’aube d’une nouvelle ère mystique. Ces ennemis acharnés de la Technocratie semblent avoir perdu le combat pour la réalité."
+    ]
+  },
+  "Union Technocratique": {
+    "paragraphs": [
+      "La Technocratie assure l’ordre mondial et la stabilité sous sa direction et sa protection Éclairée. Elle se dévoue corps et âmes à la destruction des Déviants de la Réalité et a passé plus de 500 ans à faire la guerre aux Traditions mystiques."
+    ]
+  },
+  "Disparates": {
+    "paragraphs": [
+      "Les Disparates protègent leurs coutumes ancestrales, soutiennent ceux de leur camp et méprisent cette guerre qui a causé d’indicibles souffrances. Souvent écartés du combat pour la réalité, ces groupes ont largement vécu dans la clandestinité et commencent à présent à s’allier pour se protéger mutuellement."
+    ]
+  },
+  "Système de Mage": {
+    "paragraphs": [
+      "Pour chaque point possédé dans un trait, vous lancez un dé à dix faces. Le nombre de dés rassemblés pour accomplir une action précise est appelé groupement de dés, il varie selon le score des traits utilisés. Si votre mage possède 4 points en Dextérité et 3 en Furtivité, son groupement compte sept dés quand il essaie de se faufiler discrètement derrière des gardes.",
+      "Les dés que vous lancez doivent obtenir un résultat supérieur ou égal à la valeur de cette difficulté. Si elle est de 7, vous croiserez les doigts pour obtenir des 7, des 8, des 9 ou des 10. Chaque dé dont le résultat est supérieur ou égal à la difficulté est appelé une réussite.",
+      "Pour la plupart des tâches, la difficulté par défaut est égale à 6. Quand elle n’est pas spécifiée, considérez aussi qu’elle est de 6. Le conteur a toujours le dernier mot lorsqu’il s’agit de déterminer la difficulté d’une action.",
+      "Du point de vue des règles, chaque dé donnant un résultat de 1 vous enlève une réussite. C’est ce qu’on appelle « la règle du 1 ».",
+      "Si vous obtenez au moins une réussite avant que les 1 ne l’annulent, le personnage est confronté à un échec simple. Mais si vous n’obtenez aucune réussite et au moins un 1, alors c’est un échec critique."
+    ]
+  },
+  "Correspondance": {
+    "paragraphs": [
+      "Correspondance – compréhension des liens qui unissent les lieux, les espaces et les objets."
+    ],
+    "sphereRanks": [
+      {
+        "title": "Perception spatiale immédiate/Paysage mental",
+        "text": "En acquérant une compréhension sommaire du fonctionnement de l’espace, le mage perçoit des éléments se trouvant à proximité immédiate, et ce même s’il ne peut pas les déceler avec ses sens normaux. Grâce à ce talent, il peut estimer la distance entre deux objets, indiquer instinctivement un point cardinal, localiser des objets ou des personnages cachés et détecter les instabilités spatiales (déformations, anomalies, trous de ver, etc.), en particulier celles causées par d’autres effets de Correspondance."
+      },
+      {
+        "title": "S’affranchir des distances/Détection par la Correspondance",
+        "text": "Le mage peut à présent étendre ses sens dans l’espace et percevoir des choses situées dans d’autres lieux. Néanmoins, ce procédé laisse de petites déchirures dans l’espace… repérables avec le niveau 1 de la Correspondance. Heureusement, il peut aussi rallonger les distances pour couvrir ses traces ; chaque réussite obtenue sur cette action soustrait alors une réussite au jet du personnage qui tente de l’espionner ou de détecter ses effets sensoriels. En combinant le niveau 2 de la Correspondance avec la sphère de la Vie ou de la Matière, le mage peut saisir de petits objets ou des organismes vivants (de la taille d’un chat domestique ou plus petit), puis les ramener à lui en les faisant passer à travers de minuscules trous dans l’espace. Cela lui permet d’attraper des cartes de visite, des armes ou des lapins situés ailleurs, les faisant, semble-t-il, sortir de nulle part."
+      },
+      {
+        "title": "Percer l’espace/Ouvrir ou fermer des portails/Perceptions multiples",
+        "text": "À présent, le mage peut ouvrir dans l’espace des trous suffisamment grands pour passer à travers. Malgré leur taille réduite, ces portails temporaires mineurs permettent au personnage de se déplacer seul d’un lieu à un autre tant qu’il ne transporte pas d’objet encombrant. (Pour téléporter des objets massifs ou acheminer une lourde charge, il faut posséder le niveau 4 de la sphère.) Examiner la destination à l’avance n’est bien sûr jamais inutile. Si la zone est proche ou familière, vous devrez obtenir moins de réussites que si vous désiriez atteindre une région lointaine et peu connue. Avec l’effet Perceptions multiples, le mage peut également observer plusieurs zones à la fois. Les images de ces lieux lui paraîtront comme des peintures fantomatiques se superposant les unes aux autres, comme si elles étaient posées par-dessus l’image de la destination la plus proche. En outre, en combinant le niveau 3 de la Correspondance avec la sphère des Forces, de la Vie ou de la Matière, le mage est capable de déplacer des objets à distance, de les faire léviter, de les manipuler ou de les téléporter sans établir de contact physique."
+      },
+      {
+        "title": "Déchirer l’espace/Protection/Ubiquité",
+        "text": "Comme il parvient à créer des failles de plus en plus grandes dans l’espace, le mage peut ouvrir des portails permanents entre différents lieux (dix réussites minimum) ; isoler des énergies, des zones, des objets ou des gens et les enfermer dans leurs royaumes personnels minuscules (en combinant le niveau 4 de la Correspondance avec les sphères des Forces, de la Vie, de la Psyché ou de la Matière) ; et protéger des régions contre des Motifs spécifiques (même combinaison) ou les énergies de la Résonance précises (en alliant le niveau 4 du Prime à la Correspondance). Ce bouclier peut empêcher les éléments bannis de traverser l’espace visé ou d’en sortir, et même les bloquer. (Vous trouverez des explications exhaustives sur les protections dans le supplément Comment FAITES-vous cela ?) Grâce à l’effet d’Ubiquité, le mage apparaît à plusieurs endroits à la fois. Toutefois, pour que le sort fonctionne, il doit y associer le niveau 1 de la sphère de la Psyché. Chacune de ses apparitions copie le comportement de son corps d’origine, à moins qu’il ne lui combine le niveau 2 de la sphère de la Vie afin que ses clones deviennent indépendants."
+      },
+      {
+        "title": "Mutation de l’espace/Omniprésence",
+        "text": "Les distances et les dimensions deviennent des jouets pour un mage de ce rang. Il peut plier l’espace, modifier la taille, comprimer ou étirer des objets (Matière), des corps (Vie) et des énergies (Forces), ou encore connecter plusieurs Motifs entre eux sans se soucier des distances. Enfin, il peut superposer des lieux ou des objets les uns sur les autres (effet extrêmement vulgaire). En combinant la Correspondance avec le niveau 3 de la sphère de la Vie et le niveau 1 de la sphère de Psyché, le mage peut être tout simplement partout à la fois."
+      }
+    ]
+  },
+  "Entropie": {
+    "paragraphs": [
+      "Entropie – étude de la mortalité, de la probabilité et du chaos."
+    ],
+    "sphereRanks": [
+      {
+        "title": "Percevoir les défauts, le destin et la chance/Anneau de vérité",
+        "text": "Grâce à une compréhension des principes de base de l’Entropie, le mage est capable de voir les flots de probabilités et de déceler les défauts des Motifs. En outre, il peut repérer dans les paroles ou la gestuelle d’une personne les détails qui révèlent si elle croit dire la vérité. Bien qu’il n’ait encore aucun contrôle sur tous ces phénomènes, le mage peut prédire les résultats des dés ou le tirage des cartes. Il peut appliquer ce pouvoir à toutes sortes d’événements apparemment aléatoires. Il détecte les faiblesses des objets, des personnes ou des arguments, et utilise sa perspicacité encore imparfaite, mais déjà importante, à son avantage."
+      },
+      {
+        "title": "Contrôle des probabilités",
+        "text": "À présent, le mage contrôle des facteurs qu’il ne pouvait jusqu’alors que sentir. Il peut influencer des actions et leurs résultats en mani- pulant des épisodes qui semblent être le fruit du hasard ; il oriente la trajectoire des dés ou la manière dont les cartes tombent, frappe à plusieurs reprises des points faibles et entraîne les personnes et les objets vers la conclusion de son choix. Évidemment, il contrôlera plus facilement des événements mineurs (le gagnant d’une course hippique) que les épisodes marquants (provoquer un énorme carambolage) ; en termes de jeu, ils exigeront moins de réussites."
+      },
+      {
+        "title": "Influencer des Motifs prévisibles",
+        "text": "Les choses finissent par se briser. À ce rang, le mage influence la vitesse à laquelle les objets s’abîment. Cet effet est plus simple à réaliser sur les machines complexes (voitures, ordinateurs) que sur les matériaux bruts (murs, pierres). Plus un appareil possède de composants, plus les probabilités qu’il tombe en panne sont élevées. Le mage commence également à contrôler la destinée et la chance des objets et des gens. Il leur accorde une bonne ou une mauvaise fortune en infléchissant le cours des événements. Encore une fois, plus il voudra modifier leur sort de façon radicale, plus il devra obtenir de réussites."
+      },
+      {
+        "title": "Influencer les êtres vivants",
+        "text": "À présent, le mage acquiert l’incroyable pouvoir de bénir, maudire, guérir sur-le-champ ou provoquer le déclin des êtres vivants. Il peut influencer les énergies entropiques qui se trouvent dans un corps en vie pour lui accorder une vitalité hors du commun ou le rendre soudainement malade. Comme nous l’avons vu au début de la section, sa maîtrise lui permet de soigner ou d’infliger des dégâts aggravés, mais aussi d’attirer une chance ou une malchance permanente sur un autre personnage (le conteur décidera alors de la manière dont cela se manifeste en jeu)."
+      },
+      {
+        "title": "Influencer les pensées/Créer des mèmes/Serment",
+        "text": "Les applications les plus ésotériques de l’Entropie consistent à influencer les idées en renforçant ou en discréditant des concepts. Même si ce pouvoir ne touche pas directement les mécanismes de la conscience, il peut entraîner des dysfonctionnements synaptiques et causer des confusions sensorielles et analytiques, ce qui se traduit en jeu par des malus aux jets de dés. Cet effet peut de plus lier des personnages à un serment ou altérer leurs schémas de pensée. C’est de cette façon qu’un maître de l’Entropie fabrique, perpétue, renforce ou détruit des arguments, des croyances et même des souvenirs. Pour y parvenir, il a juste besoin de parler ou de regarder sa cible. Les maîtres du Chaos brouillent les perceptions de leurs victimes à coups d’idées bizarres, tandis que les maîtres de l’Ordre présentent leurs doctrines avec une logique qui semble infaillible. Le mage est capable de créer ou de détruire des mèmes (cf. […]) en utilisant des arguments massue, il influence ainsi des pans entiers de croyances. Dans un autre registre, le destin d’une personne liée à un serment dépend de sa capacité à respecter la parole donnée. Si jamais elle le brise, elle a de fortes chances d’être poursuivie par une très, très grosse poisse. En termes de jeu, ces exploits exigent un certain nombre de réussites. Il faudra compter une ou deux réussites pour faire naître une lubie passagère, et trois réussites pour un caprice plus fantaisiste. Anéantir une conviction ou en imposer une nouvelle nécessite quatre ou cinq réussites, et implanter une obsession exige au moins cinq réussites. Tous ces effets sont en général coïncidentaux et leur difficulté est égale à la valeur de Volonté de la victime (minimum 4)."
+      }
+    ]
+  },
+  "Esprit": {
+    "paragraphs": [
+      "Esprit – contact avec des entités et des dimensions issues des Mondes mystiques ; c’est un Art pour les mystiques, mais une Science par les Technocrates."
+    ],
+    "sphereRanks": [
+      {
+        "title": "Percevoir les esprits",
+        "text": "Pour la majeure partie de l’humanité, le monde des esprits reste invisible, mais il ne l’est pas pour un mage qui connaît la sphère d’Esprit. Même s’il demeure surtout sensible aux créatures spirituelles dont la Résonance se rapproche de la sienne, il est aussi capable de calculer l’épaisseur du Goulet local, de discerner les auras, de percevoir les esprits de toutes sortes, de jeter un œil dans l’Umbra grâce au Vidare (voir Chapitres Trois et Quatre), et de savoir si un objet possède une composante spirituelle (comme c’est le cas des fétiches mystiques). Quand il combine sa connaissance avec d’autres sphères, il peut reconnaître les forces, les lieux et les objets qui entretiennent des liens inhabituels avec le monde des esprits, comme les artefacts Éveillés, les esprits élémentaires, les organismes possédés, les étisies et les nodes."
+      },
+      {
+        "title": "Toucher les esprits/Manipuler le Goulet",
+        "text": "Le mage pouvait percevoir les esprits, il peut maintenant les toucher. Il a la capacité de traverser le Goulet pendant un tour ou deux, de communiquer avec un interlocuteur situé de l’autre côté, de parler aux esprits ou d’établir un bref contact physique avec eux, et enfin d’épaissir ou d’amincir le Goulet de la zone. Dans ce dernier cas, chaque réussite lui permet de diminuer ou d’augmenter la valeur du Goulet de +1 par réussite obtenue. (Avec quatre réussites par exemple, il pourrait lui ajouter ou lui soustraire 4 niveaux.) Cela dit, un mage humain ne peut pas baisser cette valeur en dessous de 4 quand il se trouve dans le monde des mortels. En lui adjoignant d’autres sphères, le mage peut projeter des pensées à travers la barrière (Psyché 4 ou 5), provoquer des perturbations élémentaires dans les Mondes mystiques (Forces 2 ou plus), doter des objets matériels de pouvoirs évanescents (Matière 2), drainer l’Essence d’un esprit (Prime 3), ou aider d’autres créatures vivantes à sentir la présence ou à entrer en contact avec les royaumes spirituels (Vie 2)."
+      },
+      {
+        "title": "Percer le Goulet/Se décaler/Réveiller et endormir les esprits",
+        "text": "Le mage est à présent capable de traverser le Goulet et de transformer son enveloppe physique en évanescence. Il peut emporter quelques biens matériels avec lui, mais leur métamorphose augmente la difficulté du jet pour effectuer le voyage et le nombre de réussites requises. (Les vêtements et les objets courants augmentent ces deux facteurs de +1, tandis que les habits et les accessoires encombrants infligent un malus de +2.) Le mage doit se décaler seul ; emmener d’autres personnes ou du matériel volumineux exige une plus grande maîtrise de la sphère. Toutefois, une fois arrivé à ce niveau, un effet combiné d’Esprit 3/Psyché 2 lui permet de déchiffrer la Résonance, la Synergie et d’autres énergies spirituelles (l’Essence, la place qu’occupe un esprit au sein d’une hiérarchie…). À ce rang, le mage est également capable de blesser les entités de l’Umbra, les effets étant dans ce cas similaires à ceux du niveau 3 de la sphère de la Vie. Le niveau 2 lui permettait de toucher ces créatures, le niveau 3 lui apporte la capacité d’endommager leur Motif évanescent, de la même manière que le niveau 3 de la sphère de la Vie détruit la forme fondamentale des êtres vivants sur Terre. En combinant ce rang de sphère avec le niveau 3 de la Matière et le niveau 2 du Prime, le mage peut créer des objets ayant une durée de vie réduite à partir d’évanescence. Il doit les fabriquer selon les mêmes principes que les objets matériels, puis ils disparaissent une fois l’effet expiré. Enfin, ce rang de sphère permet au mage d’éveiller les esprits qui sommeillent dans des objets et des lieux, ou bien d’endormir des créatures en activité. (Voir Éveiller les substances au Chapitre Neuf […].)"
+      },
+      {
+        "title": "Déchirer le Goulet/Sceller les brèches/Asservir un esprit",
+        "text": "Le mage se rapproche du statut de maître. Il peut à présent déchirer le Goulet et ouvrir des portails suffisamment vastes pour laisser passer des groupes de personnes ou des objets volumineux. Il peut également les sceller. Ces deux effets sont bien sûr on ne peut plus vulgaires. À partir de ce rang, le mage peut contraindre un esprit à apparaître, l’enchaîner à un fétiche ou le lier à une prison ou un endroit précis. Pour des raisons évidentes, cet asservissement est risqué, surtout quand il vise une entité puissante. Un mage de l’Esprit courageux ou fou peut se transformer lui-même en fétiche pour accueillir l’entité spirituelle en son sein. Il perd alors ses capacités magyques, mais est libre de se servir des talents de la créature enfermée dans son corps. À l’inverse, l’Éveillé est aussi capable d’exorciser un mortel possédé par un esprit. Il devra dans tous les cas effectuer une série de jets en opposition contre la créature ciblée pour représenter l’affrontement de leurs deux Volontés."
+      },
+      {
+        "title": "Forger l’évanescence/Gilgul/Percer la Carapace du Rêve",
+        "text": "Le maître de l’Esprit contrôle directement l’évanescence ; il est capable de créer, défier et détruire la matière spirituelle selon sa Volonté. Avec un tel pouvoir, il peut fabriquer des Royaumes, drainer ou insuffler de l’Essence dans une entité spirituelle, introduire une âme dans une coquille vide faite de Vie ou de Matière, et prononcer la terrible sentence du Gilgul, la destruction de l’Avatar d’un mage. Ces pouvoirs, toujours vulgaires, ont des conséquences dévastatrices même quand l’Éveillé les utilise avec succès. Sa puissance lui permet également de percer la Carapace du Rêve et de s’aventurer au-delà des Horizons où il pourra pénétrer dans l’Umbra la plus profonde. Un tel exploit nécessite au moins dix réussites, sachant qu’un maître intrépide peut voyager aussi loin que son âme le désire."
+      }
+    ]
+  },
+  "Forces": {
+    "paragraphs": [
+      "Forces – maîtrise des énergies élémentaires."
+    ],
+    "sphereRanks": [
+      {
+        "title": "Percevoir les Forces",
+        "text": "L’adepte apprend à déceler la présence des énergies élémentaires. Il les sent circuler autour de lui, et peut améliorer ses capacités sensorielles jusqu’à percevoir les rayons infrarouges ou ultraviolets, les électrons, les rayons X. Il peut même voir dans le noir, discerner le courant des ondes radio ou des sons, reconnaître les énergies cinétiques et entendre des fréquences indétectables pour le commun des mortels."
+      },
+      {
+        "title": "Manipuler les énergies/Toucher élémentaire",
+        "text": "Bien qu’il ne soit pas encore de taille à invoquer les énergies, le mage est à présent en mesure de modifier le flot de celles qui existent déjà. Il peut augmenter ou diminuer le volume d’un son, rassembler des ombres en un lieu, les modeler à sa guise ou les dissiper. Il acquiert aussi le pouvoir de rendre un objet invisible en courbant les ondes de lumière, de changer sa couleur en modifiant le spectre lumineux dans une zone précise ou de le réduire au silence en distordant les vibrations sonores à proximité. D’un simple geste de la main, il perturbe les courants électriques, attise les flammes, oriente la course des vents, joue sur la vitesse ou influence la gravité. En combinant ce niveau des Forces avec d’autres sphères, le mage permet à un objet (Matière) ou un organisme (Vie) d’attirer ou de repousser des énergies. Il peut donc tisser des charmes de protection mineurs ou des champs de force, ou au contraire transformer sa cible en aimant (parfois au sens propre du terme) pour ces mêmes énergies. Malgré ses pouvoirs, ce rang est limité dans l’échelle de ses effets. On part du principe que le mage peut manipuler les puissances élémentaires entourant un seul personnage de taille humaine, ou celles présentes dans une zone de 6 m de côté maximum. Pour viser plus grand, il doit augmenter son rang dans la sphère."
+      },
+      {
+        "title": "Transformer des énergies mineures/Télékinésie/Le Baiser du Dragon",
+        "text": "Le mage a la capacité de transmuter et d’invoquer des énergies qu’il ne faisait qu’effleurer jusqu’alors. En ajoutant le niveau 2 du Prime, il convoque le pouvoir des vents, du feu, de la foudre, des puits gravitationnels et ainsi de suite. S’il combine ce niveau des Forces avec la sphère de la Vie ou de la Matière, il peut transformer des personnes en source d’électricité (Vie 5/Forces 3), changer l’eau en air (Forces 3/Matière 3) ou rattacher des énergies élémentaires à des formes matérielles. Il peut ainsi les faire voler, les clouer au sol ou produire d’autres effets du même type (en général avec le niveau 3 de la sphère de la Vie ou de la Matière). En associant les Forces à une sphère évanescente, il érode ou intensifie la puissance des éléments (Entropie 3), transforme des pensées (Psyché 3) ou de la matière spirituelle (Esprit 3) en manifestations physiques. Enfin, il est en mesure de retarder des fluctuations d’énergies dans un futur plus ou moins proche (Temps 4). À partir de ce rang, l’échelle des effets augmente et s’étend sur plusieurs dizaines de mètres, ou bien à quelques personnes."
+      },
+      {
+        "title": "Contrôler les énergies majeures/Don de Zeus/Sorcellerie élémentaire",
+        "text": "Notre mage peut maintenant étendre des effets de rang inférieur sur un périmètre plus vaste (1,5 km ou plus). Il est capable de modifier le temps, d’invoquer les ténèbres, d’augmenter ou de diminuer les températures, de protéger des lieux… ou de les détruire. Vous n’aurez aucun mal à comprendre que ces effets sont en général vulgaires et exigent un grand nombre de réussites."
+      },
+      {
+        "title": "Transformer des énergies majeures/Invocation de cataclysmes",
+        "text": "Doué de pouvoirs divins, le maître des Forces exerce sa Volonté sur de vastes étendues. Il invoque des tornades alors que le ciel est parfaitement dégagé, apaise les flots et enflamme l’air pour provoquer un déluge de feu. Il acquiert le titre de « Bombe nucléaire », un honneur dont peu de mages ont vraiment le temps de profiter. Bien sûr, il reste plus facile d’utiliser la puissance des éléments quand les bonnes conditions sont réunies (provoquer une vague de froid en hiver demande moins d’efforts qu’en été). En outre, les modifications les plus importantes ont des répercussions qui durent souvent plus longtemps que l’effet qui en est à l’origine. En termes de jeu, les énormes sorts des Forces doivent provoquer des dérèglements climatiques et laisser dans leur sillage des échos de Résonance tout aussi énormes."
+      }
+    ]
+  },
+  "Matière": {
+    "paragraphs": [
+      "Matière – contrôle des matières inertes, des objets et des structures élémentaires solides."
+    ],
+    "sphereRanks": [
+      {
+        "title": "Percevoir la matière",
+        "text": "L’assimilation des principes de base de la Matière permet à l’initié d’entrevoir les propriétés intrinsèques des matériaux fondamentaux, comme leur structure sous-jacente, leurs propriétés innées, leur stabilité ou leur instabilité. Grâce à ces connaissances, il peut voir la composition d’un objet, mais aussi déceler les éléments dissimulés et les différentes couches qui le constituent. Quand il combine la Matière à l’Entropie, il peut également trouver ses faiblesses. S’il l’associe à la Vie, il est en mesure de détecter les implants, les améliorations et autres ajouts de tissus et de matériaux inertes."
+      },
+      {
+        "title": "Transmutation simple",
+        "text": "Ses connaissances progressent ; le mage est à présent capable de transmuter une substance en une autre sans modifier sa forme globale, sa température ou son état (gazeux, liquide ou solide). Selon sa pratique, il peut être amené à changer le plomb en or grâce à l’alchimie, le bois en pierre en recourant à un processus d’hyper-pétrification, ou l’eau en vin (et même, avec le niveau 3 de la sphère de la Vie, le vin en sang) en réalisant un miracle. Les matériaux rares et/ou complexes sont plus ardus à fabriquer que les autres. Par exemple, il sera plus facile de transformer la pierre en fer plutôt qu’en or. Pour représenter la délicatesse d’une telle opération, le joueur devra obtenir un plus grand nombre de réussites que s’il voulait transmuter un composant banal. (À ce sujet, le mage n’est pas encore en mesure de fabriquer des substances radioactives. Comme leur essence se mêle aux énergies de la sphère des Forces, leur manipulation requiert un plus haut degré d’expertise.) Quand le mage associe ce rang à d’autres, son savoir lui permet de transformer la matière en tissu vivant (Vie 4 ou plus), de déplacer un objet à travers l’espace (Correspondance 2 ou plus) ou le Temps (Temps 3 ou plus), de changer l’évanescence en matière et inversement, ou d’éveiller un esprit qui sommeille dans un objet (Esprit 3 ou plus). Quoi qu’il en soit, il peut, grâce au niveau 2 de la sphère de la Matière, travailler avec des substances simples, homogènes et non vivantes. Les mélanges complexes de différents éléments nécessitent en général d’acquérir le rang supérieur, voire au-delà, encore qu’il soit possible de réaliser des combinaisons assez basiques (comme celles du pain, du lait, du papier ou de la poudre à canon) en obtenant assez de réussites."
+      },
+      {
+        "title": "Altérer la forme",
+        "text": "À ce niveau le mage peut modifier la forme des matériaux à sa guise, et même changer leur état initial de façon temporaire, par exemple en transformant l’acier en brouillard ou l’eau en verre. (Les métamorphoses permanentes nécessitent de maîtriser le niveau 5 de la sphère de la Matière.) L’artisan est capable de faire varier la densité d’un objet, de recoller ses différentes parties s’il est cassé, ou au contraire de le briser en mille morceaux. En associant le niveau 3 de la Matière à d’autres sphères, il peut fusionner des tissus vivants à une matière inerte, la réduire en poussière, déplacer des objets par la pensée et pratiquer toutes sortes de transformations incroyables sur des matériaux apparemment solides."
+      },
+      {
+        "title": "Transmutation complexe",
+        "text": "À ce niveau, les métamorphoses les plus complexes et les plus invraisemblables deviennent possibles, surtout si le mage utilise d’autres sphères en renfort. Il change les citrouilles en carrosses (Vie 2), les êtres humains en trônes (Vie 5), les voitures en robots (combinaison des Forces et du Prime), ou fait apparaître un banquet de nulle part s’il n’ait pas peur d’accumuler un peu (ou beaucoup…) de Paradoxe. Il peut associer plusieurs disciplines de manière complexe et ainsi créer des machines cybernétiques ou de l’or électrifié. S’il comprend les principes qui sous-tendent le fonctionnement d’appareils complexes (c’est-à-dire s’il possède les capacités appropriées sur sa fiche de personnage) tels que les armes à feu, les voitures ou les ordinateurs, rien ne l’empêche d’en faire sortir du néant. Comme d’habitude, les créations les plus compliquées exigent de longs rituels et un nombre élevé de réussites."
+      },
+      {
+        "title": "Modifier les propriétés",
+        "text": "Maintenant qu’il est passé Maître dans son Art, l’artisan crée des substances qui dépassent les limites des possibilités scientifiques, invoque des matériaux inconnus de la réalité terrestre ou possède le sinistre pouvoir de créer de la matière radioactive. Ces mages chevronnés sont capables de fabriquer une armure à partir de rien (Prime 2), de transformer les vampires en chaises de jardin (Vie 5), ou d’insuffler une pensée dans de l’acier (Psyché 3). Encore une fois, ces exploits sont une magye incroyablement vulgaire, mais ils ne sont pas sans rappeler les légendaires pouvoirs divins."
+      }
+    ]
+  },
+  "Prime": {
+    "paragraphs": [
+      "Prime – contrôle des énergies primordiales."
+    ],
+    "sphereRanks": [
+      {
+        "title": "Sens éthérés/Consécration/Imprégner de sa Quintessence",
+        "text": "Les études initiales portant sur le Prime permettent au mage de percevoir la Quintessence présente dans les nodes, le Tass, les Prodiges et les effets magyques, et de l’absorber. Il est capable de déceler les variations des flux d’énergie, de sentir et d’interpréter (ou du moins essayer) la signature laissée par la Résonance et la Synergie, mais aussi d’absorber la Quintessence pour alimenter son propre Motif. Les mages qui ne possèdent pas au moins 1 point dans la sphère du Prime ne peuvent pas assimiler plus de points de Quintessence que leur score d’Avatar, une limite dont les adeptes de la sphère ne tiennent pas compte. Quand il imprègne un objet de sa propre Quintessence, l’Éveillé peut également le consacrer en utilisant son énergie personnelle. Dès qu’il change de forme, se décale ou modifie d’une manière ou d’une autre la nature métaphysique de son Motif, l’objet consacré se transforme lui aussi. Au cours de l’opération, il reçoit une partie de sa Résonance, ce qui n’est pas forcément un avantage puisque ce phénomène renseigne sur l’identité du mage et établit un lien direct avec lui."
+      },
+      {
+        "title": "Nourrir le Motif/Bâtir des Motifs/Enchanter des Motifs/Corps de lumière",
+        "text": "Le mage a acquis une maîtrise accrue des énergies du Prime et peut à présent acheminer la Quintessence dans des formes déjà existantes ou en créer de nouvelles. S’il combine le Prime avec d’autres sphères, il est capable de fabriquer des Motifs de Vie, de Matière ou des Forces de toutes pièces, mais aussi d’emplir ceux qui existent déjà de Force primale et ainsi les renforcer, ou accroître leur pouvoir protecteur ou destructeur. Les manœuvres ou les armes contenant de la Quintessence (grâce à des effets de niveau 2 du Prime) blessent les esprits ou infligent des dégâts aggravés, tout comme les matériaux physiques améliorés de cette manière protègent contre ce genre de dégâts. (Voir la section Combat du Chapitre Neuf pour plus de détails.) En outre, le mage peut consacrer un être vivant (avec le niveau 2 de la sphère de la Vie pour les organismes simples, et le niveau 3 pour les plus complexes) en procédant de la même manière que pour les objets, décrite au rang précédent. Par des applications énergétiques similaires, le mage peut invoquer un Corps de lumière simple, une projection idéalisée de lui-même faite à partir d’évanescence. Bien que ce corps n’ait pas de substance ou de propriété spéciale (contrairement à la forme astrale évoquée au Chapitre Neuf […]), il apparaît sous la forme d’un hologramme lumineux du mage."
+      },
+      {
+        "title": "Canaliser la Quintessence/Enchanter la vie/Arme énergétique/Fabriquer des Amulettes et des Prodiges temporaires",
+        "text": "Le mage puise dans le flot de Quintessence qui l’entoure pour extraire directement de l’énergie brute ou libre des nodes, des Jonctions (périodes particulières) et du Tass (Quintessence sous forme solide). Il peut également canaliser cette énergie dans des Motifs déjà existants ou fraîchement créés. Avec un tel pouvoir, il peut enchanter un organisme vivant (avec Vie 3) pour qu’il provoque ou subisse des dégâts aggravés. Sinon, il peut lui infliger des dégâts aggravés en s’attaquant à sa force vitale. Le mage a la possibilité d’absorber un peu de Quintessence, en puisant dans sa santé, en sacrifiant un être vivant, ou en l’extrayant d’objets inertes (avec le niveau 2 de la sphère de la Matière). Il peut aussi introduire cette énergie dans un réceptacle qu’on appelle une Amulette, ou de créer des Prodiges ou des Appareils temporaires à l’aide d’autres sphères en y insufflant de la Force primale. (Pour que l’enchantement soit permanent, il faut posséder le niveau 4 de la sphère du Prime – voir Fabriquer des Prodiges […], et Quantités de Quintessence […].) Quand la situation est désespérée, l’adepte du Prime peut créer des armes éphémères à partir d’énergie pure concentrée, qu’on appelle projectiles de Quintessence ou épées de lumière. Elles infligent des dégâts aggravés (comme l’indique le tableau Dégâts ou durée de base […]) et coûtent 1 point de Quintessence par utilisation… ou, pour les armes qui durent un certain temps, 1 point par tour. Dès que le mage tombe à court de Quintessence, son moyen de défense disparaît. À moins qu’il ne canalise l’effet à travers un fusil à énergie ou le fasse passer pour un miracle au milieu d’une assemblée de fidèles, ces attaques sont inévitablement vulgaires."
+      },
+      {
+        "title": "Expulser ou instiller l’énergie/Puiser dans une Source/Fabriquer du Tass et des Prodiges permanents",
+        "text": "Drainer la Quintessence contenue dans les objets ou les forces élémentaires (mais pas dans les êtres vivants, pas encore) est un pouvoir terrifiant qui désintègre les cibles, les fait se consumer dans des flammes d’énergie primale ou provoque une décomposition instantanée. Le mage peut renverser ce flot d’énergie pour fabriquer des objets incassables, lier des matériaux organiques et inorganiques afin de créer des implants cybernétiques, de la nanotechnologie et autres Prodiges. Une fois arrivé à ce niveau, les enchantements qu’il tisse sont permanents et il peut puiser la Quintessence des Sources d’énergie constituées par les événements marquants. En insufflant un peu de sa Quintessence dans une Amulette, puis en utilisant le niveau 4 de la sphère de la Matière, le mage peut fabriquer un Joyau d’âme, un réceptacle portatif rempli de sa Résonance et de son énergie."
+      },
+      {
+        "title": "Insuffler ou retirer la force vitale/Créer des nodes et des Fleurs d’âme/Annuler le Paradoxe",
+        "text": "Le maître du Prime puise la Quintessence n’importe où, n’importe quand, et peut aussi le canaliser vers d’autres réceptacles. S’il recourt au côté obscur et vulgaire de son pouvoir, il a la capacité d’anéantir un être vivant en consumant la totalité de sa force vitale, tandis que l’autre facette lui insuffle une telle quantité de Force primale qu’il devient en quelque sorte béni des dieux. En combinant cette capacité avec le niveau 5 de la sphère de la Vie, il peut métamorphoser les organismes complexes en Fleurs d’âme, des Amulettes vivantes qui deviennent des réservoirs mobiles de Quintessence améliorée. Une telle Maîtrise lui confère le pouvoir de créer des nodes dans des lieux symboliques et d’annuler le Paradoxe en suivant les règles décrites dans Annuler le Paradoxe […]."
+      }
+    ]
+  },
+  "Psyché": {
+    "paragraphs": [
+      "Psyché – influence sur les émotions et les pensées, y compris la capacité de projeter sa conscience hors de son enveloppe physique."
+    ],
+    "sphereRanks": [
+      {
+        "title": "Percevoir les pensées et les émotions/Protection de l’esprit/Affirmation de soi",
+        "text": "Grâce aux rudiments de la magye mentale, le mage apprend à sentir les émotions et les impulsions de surface des autres. Même s’il ne peut pas lire de pensée précise, il est capable de déceler les impressions psychiques que laisse une personne, un lieu ou un objet (avec le niveau 1 de la sphère de la Matière pour les deux derniers). Grâce à cette perception surnaturelle, il peut deviner la nature des signatures de Résonance faibles et reconnaître immédiatement les plus puissantes. Même sans la Résonance et s’il réussit un jet d’Arété, le mage peut quand même examiner les auras, remarquer les changements d’humeur, discerner la part de vérité derrière les mensonges, ou encore saisir l’état d’esprit global d’une personne. En outre, l’Éveillé apprend à protéger son esprit contre les pensées et les émotions d’autrui en construisant des barrières mentales autour de son aura, de ses sentiments et de sa conscience. Chaque réussite obtenue sur un jet d’Arété coïncidental soustrait une réussite à tous ceux qui tentent de lire ces éléments psychiques. Il apprend aussi à réaliser plusieurs tâches à la fois et à assimiler des données avec une précision hors norme. Ainsi, chaque réussite obtenue lui permet de s’intéresser à un sujet supplémentaire ou d’accélérer la réalisation d’une action. Pendant une scène ou deux, il peut même améliorer de 1 point un trait mental par réussite grâce à l’effet d’Affirmation de soi qui lui permet de concentrer toutes ses facultés cognitives."
+      },
+      {
+        "title": "Lire les pensées de surface/Lien empathique/Créer des impressions/Impulsion mentale",
+        "text": "Le mage commence à effleurer les pensées des esprits sans défense, à discerner les états émotionnels, à lire les souvenirs laissés sur des objets ou dans des lieux, et à projeter un mot ou une impulsion dans la tête des gens. Plus l’émotion est simple, plus elle est facile à communiquer ou à déchiffrer. Par exemple, un accès de rage se transmet ou s’analyse sans aucun problème, alors que le mélange complexe de la mélancolie représente un défi pour les adeptes inexpérimentés de la Psyché. (En termes de jeu, ces actions difficiles exigent donc plus de réussites que les tâches simples.)"
+      },
+      {
+        "title": "Lien mental/Projection d’illusions/Périple onirique/Explosion psychique",
+        "text": "De plus en plus talentueux, le mage apprend à lier les esprits, à établir des communications télépathiques, à déchiffrer les pensées et à les influencer, à tisser des illusions mentales, à entrer dans les rêves des autres pour explorer ces Royaumes oniriques, et enfin à lancer des assauts psychiques dans la conscience d’un rival. À ce stade, les attaques de Psyché provoquent des blessures doulou- reuses, mais rarement fatales. Quand cette sphère est combinée avec la Correspondance, les Forces, la Matière ou la Vie, le mage peut utiliser la télékinésie, la pyrokinésie ou des techniques de combat psychophysiques, et surtout influencer les objets, les éléments ou les gens grâce à la puissance de son esprit. Contrairement aux autres effets, ces pouvoirs ne sont pas coïncidentaux, et ce même si ces dons occupent une place à part dans la culture populaire."
+      },
+      {
+        "title": "Contrôler un esprit conscient/Modification de la conscience/Projection astrale",
+        "text": "Le pouvoir terrifiant des Costumes noirs et des combattants psychiques permet au mage de contrôler les actions et les pensées d’autrui, de modifier ses perceptions ou son état mental, et de projeter son esprit hors de son enveloppe physique. Il peut aussi modifier les souvenirs d’une autre personne, la rendre folle (ou lui faire recouvrer tous ses esprits), dissimuler son aura sous une impression de son choix et recourir à l’hypnose pour implanter des ordres et des suggestions. (Voir Conditionnement Social et Reprogrammation […].) De plus, il peut projeter sa forme astrale en faisant appel à une énergie interne plutôt qu’externe, comme décrit au Chapitre Neuf […]."
+      },
+      {
+        "title": "Contrôler le subconscient/Forger la psyché/Libérer la conscience",
+        "text": "Un véritable maître de la Psyché contrôle aussi bien sa conscience que celle des autres. Il peut définitivement altérer l’esprit d’un individu en augmentant (ou diminuant) la valeur de ses traits, en réécrivant sa personnalité de A à Z, en modifiant sa Nature ou (avec Vie 4) en plaçant sa conscience dans un autre corps. Il est capable d’appliquer les mêmes opérations à son propre esprit, mais également de détacher ce dernier de son enveloppe charnelle pour explorer les confins de l’univers pendant plusieurs heures ou plusieurs jours d’affilée. Toutefois, son plus grand pouvoir réside dans son aptitude à fabriquer une conscience pour l’implanter là où il n’y avait rien auparavant."
+      }
+    ]
+  },
+  "Temps": {
+    "paragraphs": [
+      "Temps – perception et influence sur le temps et les phénomènes qui lui sont associés."
+    ],
+    "sphereRanks": [
+      {
+        "title": "Perception du temps",
+        "text": "Le mage commence son apprentissage en réapprenant à percevoir le flot du temps. À ce stade, son horloge interne se fait plus précise et il peut déceler les déchirures temporelles laissées par des effets du Temps, mais surtout celles qui se développent avant que les sorts ne se produisent. D’autres phénomènes provoquent des perturbations dans le flot temporel, et le mage ne manquera pas de les remarquer. Ce rang de sphère, combiné à d’autres, lui permet également de déceler l’influence de cette magye sur d’autres sorts ou des Motifs."
+      },
+      {
+        "title": "Vision du passé et de l’avenir/Épaissir les murs du temps",
+        "text": "Le mage est capable de voir dans le passé ou l’avenir. Bien qu’il n’obtienne que des impressions fugaces, troubles et peu précises, et qu’il soit limité par les circonstances spécifiques du lieu et de l’époque visés (on entend par là qu’il perçoit les mêmes sensations qu’un spectateur situé au même endroit à ce moment précis), l’explorateur du Temps peut cependant entrevoir le passé ou le futur. L’effet ne fonctionne que sur l’endroit où se trouve le mage. Toutefois, en combinant Vision du passé et de l’avenir avec d’autres sphères, il peut deviner le passé ou le destin probable d’un objet ou d’un lieu (Matière), d’un être vivant (Vie) ou d’une région plus lointaine (Correspondance). En outre, le niveau 2 d’Entropie lui permet d’entrevoir plusieurs futurs et d’identifier celui qui a le plus de probabilités de se produire. En inversant le fonctionnement de ses pouvoirs de perception, le même mage est capable d’épaissir les murs du temps, ce qui augmente la difficulté des autres effets de Temps. Chaque réussite obtenue soustrait une réussite aux tentatives des autres fidèles de Chronos."
+      },
+      {
+        "title": "Contraction ou dilatation temporelle/Ralenti/Revenir en arrière",
+        "text": "Alors qu’il accélère ou ralentit sa relation au temps, le mage bénéficie d’actions supplémentaires, diminue la vitesse des phénomènes ou des autres personnages, ou rembobine de courtes périodes de temps. En termes de jeu, l’Éveillé peut réaliser une action supplémentaire par tranche de deux réussites, ce qui n’inclut pas de lancement de sort (on ne peut faire qu’un seul jet d’Arété par tour), ou diviser la vitesse d’un personnage, d’un objet ou de lui-même par le nombre de réussites obtenues. (Par exemple, un humain ciblé par un jet ayant donné quatre réussites se déplacerait à un quart de sa vitesse normale.) Quand il revient dans le temps, le mage peut également appliquer l’effet à tout ce qui se trouve dans son environnement immédiat et remonter d’un tour par tranche de deux réussites. Cela lui permet de quitter le cadre temporel ordinaire pour connaître la ou les deux prochaines actions des autres personnages. (Voir ci-dessus.) En combinant ce pouvoir avec différentes sphères, le mage peut affecter d’autres Motifs (Forces, Vie ou Matière 2), lancer des effets à travers l’espace et le temps (Correspondance 3), revenir en arrière tout en gardant des souvenirs de l’avenir qu’il vient de quitter (Vie 3/Psyché 1) ou invoquer de multiples probabilités (Entropie 3). Une fois de plus, ces actions constituent de véritables aimants à Paradoxe, et leurs conséquences à long terme sont effroyables."
+      },
+      {
+        "title": "Déterminisme temporel/Déclencheur/Bulle temporelle/Point d’ancrage",
+        "text": "À présent, le mage apprend à se retirer du flot normal des événements et à retenir des effets jusqu’à ce que des événements les déclenchent. En recourant aux sphères de la Correspondance, des Forces, de la Vie, de la Matière et/ou de l’Esprit, il est en outre capable d’enfermer des créatures et des phénomènes dans des bulles temporelles. Ainsi, un effet de Temps/Forces/Entropie puissant (et vulgaire) pourrait capturer une tornade et l’enfermer dans un espace intemporel jusqu’à ce qu’un élément déclencheur la libère. À ce niveau d’expertise, le mage peut installer un point d’ancrage temporel qu’il utilisera lorsqu’il osera s’aventurer dans le temps une fois atteint le rang 5…"
+      },
+      {
+        "title": "Voyage dans le temps/Immunité temporelle",
+        "text": "L’effet Doctor Who » permet au mage d’exister hors du temps, d’immuniser des personnes, des lieux et des objets au passage du temps, ou encore de voyager dans le passé ou l’avenir. Il vaut mieux laisser le soin au conteur de gérer l’utilisation de ces pouvoirs divins, souvent à l’origine de la disparition du mage qui se perd dans les limbes de l’histoire. Même pour un maître du Temps, le voyage temporel demeure un art mystérieux et désespérément imprécis. Vous trouverez une foule de détails sur ce sujet dans le supplément Comment FAITES-vous cela ?"
+      }
+    ]
+  },
+  "Vie": {
+    "paragraphs": [
+      "Vie – influence sur les organismes et la structure physique des êtres vivants."
+    ],
+    "sphereRanks": [
+      {
+        "title": "Percevoir la vie",
+        "text": "Les principes de base de la sphère permettent au mage de déceler la présence de formes de vie ainsi que leur état de santé général, leur âge et leur sexe. En combinant ces perceptions avec d’autres sphères, il est également capable de détecter les organismes éloignés (Correspondance 2), de diagnostiquer des maladies éventuelles ou une malchance potentielle (Entropie 1), de percevoir leur évolution dans le futur et dans le passé (Temps 2), ou enfin de déchiffrer les flots de Quintessence qui les lient à l’univers (Prime 1)."
+      },
+      {
+        "title": "Altérer les formes de vie simples/Se guérir",
+        "text": "Le mage manipule les organismes simples (virus, mollusques, insectes, plantes, etc.) comme il modèlerait de l’argile. Il apprend à ajuster leur Motif (en donnant des ailes à un crabe par exemple), à les soigner et à les tuer. Même s’il n’est pas encore assez puissant pour les métamorphoser totalement, il peut entre autres faire éclore ou se faner les végétaux et aider les arbres à produire des fruits. Quand il se concentre sur son propre Motif, il est capable de se soigner ou de pratiquer des modifications mineures sur son corps (couleur de peau ou de cheveux, taille, poids, etc.)."
+      },
+      {
+        "title": "Métamorphoser les formes de vie simples/Modifications personnelles/Guérir les autres",
+        "text": "Grâce à une meilleure compréhension de la Vie, le mage peut radicalement altérer des organismes simples (retourner l’écorce d’un arbre), les métamorphoser (changer un fruit en insectes) ou, avec le niveau 2 de la sphère du Prime, les invoquer à partir d’énergie brute. Lorsqu’il travaille sur son propre Motif, il peut sensiblement altérer son corps en se faisant par exemple pousser des branchies, des griffes ou une armure. Il reste un être humain tout en approfondissant la définition de ce terme. En outre, il acquiert la capacité de soigner les dégâts subis par des organismes complexes, de plonger ces derniers dans un sommeil profond ou de meurtrir leur Motif vivant."
+      },
+      {
+        "title": "Altérer les formes de vie complexes/Se métamorphoser",
+        "text": "À ce rang, le mage est à même de provoquer des changements radicaux sur n’importe quel organisme complexe (humains, chiens, chevaux, etc.). Il peut doter d’autres espèces de membres supplémentaires, leur octroyer des pouces opposables et accroître leurs capacités cérébrales, et ce tant qu’il ne modifie pas leur nature intrinsèque. Le mage peut se pencher sur son propre Motif pour se métamorphoser en une autre forme de vie de taille et de poids similaires ; il pourrait par exemple devenir un dogue allemand, mais pas un colibri. Toutefois, il n’acquiert pas les aptitudes innées de sa nouvelle forme (vol, respiration sous l’eau…) ; s’il veut en bénéficier, il doit utiliser des effets de Vie supplémentaires. De plus, il faut compter une période d’adaptation pour que l’esprit et les réflexes du personnage s’accordent à son nouveau corps."
+      },
+      {
+        "title": "Transformer et créer des formes de vie complexes/Parfaite métamorphose",
+        "text": "À présent, le maître de la Vie peut adopter la forme de son choix et transformer de la même manière les organismes complexes. Son expertise lui permet de modifier des Motifs vivants de façon permanente, de créer des formes de vie complexes à partir d’énergie (Prime 2), de les doter d’une conscience (Psyché 5), de les métamorphoser en d’autres éléments (Forces ou Matière 3) ou en énergie brute (Prime 5). Il peut aussi les rajeunir ou les vieillir (Entropie 4 ou Temps 3) ou leur implanter un esprit (Esprit 3 ou 5). S’il ne procède pas à ces ajustements, sa création restera dénuée d’intelligence, un vulgaire sac de cellules sans âme. Elle sera en vie, mais sans plus."
+      }
+    ]
+  }
+}

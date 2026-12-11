@@ -44,3 +44,7 @@ docs/*.pdf
 !.env.development
 !.env.production
 !.env.firebase
+
+# Documents de travail et cache TypeScript locaux
+docs/direction.md
+tsconfig.tsbuildinfo
