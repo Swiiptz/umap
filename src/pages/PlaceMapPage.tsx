@@ -391,6 +391,24 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     },
     [commit, map.key, notes, user.uid],
   );
+  /** Supprime un passage et, sur la carte d'arrivée, les passages qui ramènent ici (une seule étape d'annulation). */
+  const deleteWithReturn = (item: Item) => {
+    const dest = item.data.link?.map;
+    if (!dest || item.scope !== "shared") return deleteItem(item);
+    setSelected(null);
+    fail(
+      backend.listCollection<Pin>(paths.pins(dest)).then((docs) =>
+        commit(
+          [
+            { path: paths.pin(map.key, item.id), next: null, prev: item.data },
+            ...docs.filter((d) => d.data.link?.map === map.key).map((d) => ({ path: paths.pin(dest, d.id), next: null, prev: d.data })),
+          ],
+          "Le passage n'a pas pu être supprimé.",
+        ),
+      ),
+      "Le passage n'a pas pu être supprimé.",
+    );
+  };
   const updateItem = (item: Item, patch: Partial<Pin>) => savePin(item, { ...item.data, ...patch }, item.scope === "private");
 
   // ---------------------------------------------------------------- arbre des cartes
@@ -1248,6 +1266,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             onEdit={() => setEditing({ item: selectedItem, pin: selectedItem.data })}
             onPatch={(patch) => updateItem(selectedItem, patch)}
             onDelete={() => deleteItem(selectedItem)}
+            onDeleteWithReturn={isMj && selectedItem.data.link?.map && selectedItem.scope === "shared" ? () => deleteWithReturn(selectedItem) : undefined}
             onCreateInside={
               isMj && selectedItem.data.kind === "model" && !selectedItem.data.link && selectedItem.scope === "shared"
                 ? () =>
@@ -1276,18 +1295,14 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                     <section aria-labelledby="pm-desc">
                       <h2 id="pm-desc">Description</h2>
                       <AutoText
-                        key={description?.text ?? ""}
                         label="Description du lieu"
                         value={description?.text ?? ""}
                         rows={6}
                         onSave={(text) =>
-                          fail(
-                            backend.setDoc(paths.description(map.key), {
-                              text,
-                              updatedAt: Date.now(),
-                            }),
-                            "La description n'a pas pu être enregistrée.",
-                          )
+                          backend.setDoc(paths.description(map.key), {
+                            text,
+                            updatedAt: Date.now(),
+                          })
                         }
                       />
                     </section>
@@ -1403,19 +1418,15 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                 <section aria-labelledby="pm-notes">
                   <h2 id="pm-notes">Mes notes</h2>
                   <AutoText
-                    key={notes?.text ?? ""}
                     label="Mes notes sur ce lieu"
                     value={notes?.text ?? ""}
                     rows={14}
                     onSave={(text) =>
-                      fail(
-                        backend.setDoc(paths.notes(user.uid, map.key), {
-                          ...(notes ?? {}),
-                          text,
-                          updatedAt: Date.now(),
-                        }),
-                        "Tes notes n'ont pas pu être enregistrées.",
-                      )
+                      backend.setDoc(paths.notes(user.uid, map.key), {
+                        ...(notes ?? {}),
+                        text,
+                        updatedAt: Date.now(),
+                      })
                     }
                   />
                 </section>
@@ -1583,8 +1594,11 @@ function ItemDetail({
   onPatch,
   onDelete,
   onCreateInside,
+  onDeleteWithReturn,
   canEdit,
 }: {
+  /** Passage : le supprimer avec son retour sur l'autre carte. */
+  onDeleteWithReturn?: () => void;
   item: Item;
   canEdit: boolean;
   isMj: boolean;
@@ -1697,7 +1711,16 @@ function ItemDetail({
           <button type="button" className="btn" onClick={onEdit}>
             Modifier
           </button>
-          {confirm ? (
+          {confirm && onDeleteWithReturn ? (
+            <>
+              <button type="button" className="btn is-danger" onClick={onDeleteWithReturn}>
+                Supprimer avec son retour
+              </button>
+              <button type="button" className="btn" onClick={onDelete}>
+                Supprimer ici seulement
+              </button>
+            </>
+          ) : confirm ? (
             <button type="button" className="btn is-danger" onClick={onDelete}>
               Supprimer « {data.name} »
             </button>
@@ -1713,7 +1736,75 @@ function ItemDetail({
 }
 
 /** Zone de texte enregistrée quand on la quitte. */
-function AutoText({ label, value, rows = 4, onSave }: { label: string; value: string; rows?: number; onSave(text: string): void }) {
+/**
+ * Champ de texte qui s'enregistre tout seul : 0,8 s après la dernière frappe, en quittant le champ,
+ * en changeant de carte ou en fermant l'onglet. Tant qu'on n'y tape pas, il suit les changements venus d'ailleurs.
+ */
+function AutoText({ label, value, rows = 4, onSave }: { label: string; value: string; rows?: number; onSave(text: string): Promise<unknown> }) {
   const [text, setText] = useState(value);
-  return <textarea className="pm-text" aria-label={label} value={text} rows={rows} onChange={(e) => setText(e.target.value)} onBlur={() => text !== value && onSave(text)} />;
+  const [state, setState] = useState<"idle" | "dirty" | "saving" | "saved" | "error">("idle");
+  const dirty = useRef(false);
+  const latest = useRef(text);
+  latest.current = text;
+  const save = useRef(onSave);
+  save.current = onSave;
+
+  useEffect(() => {
+    if (!dirty.current) setText(value);
+  }, [value]);
+
+  const flush = useCallback(() => {
+    if (!dirty.current) return;
+    dirty.current = false;
+    setState("saving");
+    save.current(latest.current).then(
+      () => setState((s) => (dirty.current ? s : "saved")),
+      () => {
+        dirty.current = true;
+        setState("error");
+      },
+    );
+  }, []);
+
+  // enregistrement après une courte pause dans la frappe
+  useEffect(() => {
+    if (state !== "dirty") return;
+    const t = setTimeout(flush, 800);
+    return () => clearTimeout(t);
+  }, [text, state, flush]);
+  // « Enregistré » s'efface après un moment
+  useEffect(() => {
+    if (state !== "saved") return;
+    const t = setTimeout(() => setState("idle"), 2500);
+    return () => clearTimeout(t);
+  }, [state]);
+  // rien ne se perd en changeant de carte ou en fermant l'onglet
+  useEffect(() => {
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [flush]);
+
+  const status = { idle: "", dirty: "Enregistrement…", saving: "Enregistrement…", saved: "Enregistré", error: "Échec de l'enregistrement" }[state];
+  return (
+    <div className="pm-autotext">
+      <textarea
+        className="pm-text"
+        aria-label={label}
+        value={text}
+        rows={rows}
+        onChange={(e) => {
+          dirty.current = true;
+          setText(e.target.value);
+          setState("dirty");
+        }}
+        onBlur={flush}
+      />
+      <span className={`pm-save-state${state === "error" ? " is-error" : ""}`} role="status">
+        {status}
+      </span>
+    </div>
+  );
 }
