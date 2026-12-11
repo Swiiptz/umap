@@ -25,6 +25,34 @@ function Dialog({ title, onCancel, onSubmit, children, actions }: { title: strin
   );
 }
 
+export interface CharacterChoice {
+  id: string;
+  name: string;
+}
+
+/** MJ : à qui l'élément est révélé, toute la table ou certains personnages. */
+function Audience({ characters, value, onChange }: { characters: CharacterChoice[]; value?: string[]; onChange(only: string[] | undefined): void }) {
+  if (!characters.length) return null;
+  const only = value ?? [];
+  const toggle = (id: string) => {
+    const next = only.includes(id) ? only.filter((x) => x !== id) : [...only, id];
+    onChange(next.length ? next : undefined);
+  };
+  return (
+    <fieldset className="pm-choices">
+      <legend className="field-label">Visible de</legend>
+      <button type="button" className="pm-chip" aria-pressed={!only.length} onClick={() => onChange(undefined)}>
+        Toute la table
+      </button>
+      {characters.map((c) => (
+        <button key={c.id} type="button" className="pm-chip" aria-pressed={only.includes(c.id)} onClick={() => toggle(c.id)}>
+          {c.name}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 function Swatches({ colors, value, onChange, legend = "Couleur" }: { colors: string[]; value?: string; onChange(c: string): void; legend?: string }) {
   return (
     <fieldset className="pm-choices">
@@ -75,10 +103,12 @@ export function PinForm({
   isMj,
   isPrivate,
   links,
+  characters = [],
   onSave,
   onCancel,
   onDelete,
 }: {
+  characters?: CharacterChoice[];
   initial: Pin;
   isNew: boolean;
   isMj: boolean;
@@ -108,6 +138,7 @@ export function PinForm({
     const clean: Pin = { ...pin, name: pin.name.trim(), tags: tags.split(",").map((t) => t.trim()).filter(Boolean) };
     if (!clean.link) delete clean.link;
     if (priv) delete clean.hidden;
+    if (priv || clean.hidden || !clean.only?.length) delete clean.only;
     onSave(clean, priv, canReturn && back);
   };
   return (
@@ -196,6 +227,7 @@ export function PinForm({
           </label>
         )}
       </div>
+      {isMj && !priv && !pin.hidden && <Audience characters={characters} value={pin.only} onChange={(only) => setPin({ ...pin, only })} />}
     </Dialog>
   );
 }
@@ -204,9 +236,24 @@ export interface ZoneDraft {
   name: string;
   color: string;
   hidden?: boolean;
+  only?: string[];
 }
 
-export function ZoneForm({ initial, isNew, onSave, onCancel, onDelete }: { initial: ZoneDraft; isNew: boolean; onSave(z: ZoneDraft): void; onCancel(): void; onDelete?: () => void }) {
+export function ZoneForm({
+  initial,
+  isNew,
+  characters = [],
+  onSave,
+  onCancel,
+  onDelete,
+}: {
+  initial: ZoneDraft;
+  isNew: boolean;
+  characters?: CharacterChoice[];
+  onSave(z: ZoneDraft): void;
+  onCancel(): void;
+  onDelete?: () => void;
+}) {
   const [zone, setZone] = useState(initial);
   return (
     <Dialog
@@ -224,6 +271,7 @@ export function ZoneForm({ initial, isNew, onSave, onCancel, onDelete }: { initi
         <input type="checkbox" checked={!!zone.hidden} onChange={(e) => setZone({ ...zone, hidden: e.target.checked })} />
         Cachée aux joueurs
       </label>
+      {!zone.hidden && <Audience characters={characters} value={zone.only} onChange={(only) => setZone({ ...zone, only })} />}
     </Dialog>
   );
 }

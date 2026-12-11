@@ -22,6 +22,7 @@ import {
   pinIcon,
   pionColor,
   pionInitials,
+  seenBy,
   strokePath,
   thin,
   toggleFavorite,
@@ -40,7 +41,7 @@ import {
 } from "../data/places";
 import { useCollection, useMaps } from "../data/usePlaces";
 import { MapGlyph, PinGlyph, type UiGlyph } from "../ui/PinGlyph";
-import { AddMapForm, ParentSelect, PinForm, ZoneForm, type LinkTarget, type ZoneDraft } from "./map/MapForms";
+import { AddMapForm, ParentSelect, PinForm, ZoneForm, type CharacterChoice, type LinkTarget, type ZoneDraft } from "./map/MapForms";
 import type { PlacedModel } from "./map/ModelLayer";
 import "./place-map.css";
 
@@ -234,6 +235,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     () =>
       items.filter(({ data, scope }) => {
         if (data.hidden && !isMj) return false;
+        if (!isMj && !seenBy(data.only, user.uid)) return false;
         if (!isMj && scope !== "private" && !isRevealed(fog, data.x * W, data.y * H)) return false;
         if (scope === "private" && hiddenLayers.has("prives")) return false;
         if (data.kind === "label") return !hiddenLayers.has("textes");
@@ -245,7 +247,10 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const pins = visible.filter((i) => !i.data.kind || i.data.kind === "pin");
   const labels = visible.filter((i) => i.data.kind === "label");
   const models = visible.filter((i) => i.data.kind === "model");
-  const zones = strokes.filter((s) => s.data.kind === "zone" && (isMj || !s.data.hidden) && !hiddenLayers.has("zones"));
+  const zones = strokes.filter((s) => s.data.kind === "zone" && (isMj || (!s.data.hidden && seenBy(s.data.only, user.uid))) && !hiddenLayers.has("zones"));
+  // MJ : les personnages, pour choisir à qui révéler un élément
+  const characterChoices: CharacterChoice[] = (characters ?? []).map((c) => ({ id: c.id, name: c.data.identity?.name || c.id }));
+  const audienceOf = (only?: string[]) => (only?.length ? only.map((id) => characterChoices.find((c) => c.id === id)?.name ?? id).join(", ") : null);
   const lines = strokes.filter((s) => s.data.kind !== "zone" && !hiddenLayers.has("traits"));
   const selectedItem = items.find((i) => i.key === selected);
   // pions de cette carte. Un joueur ne voit ni les PNJ cachés ni ceux restés dans le brouillard
@@ -551,7 +556,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     setZoneEdit({
       id,
       points: data.points ?? [],
-      draft: { name: data.name ?? "", color: data.color, hidden: data.hidden },
+      draft: { name: data.name ?? "", color: data.color, hidden: data.hidden, ...(data.only ? { only: data.only } : {}) },
     });
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -1093,7 +1098,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                 <button
                   key={id}
                   type="button"
-                  className={`pm-item pm-zone-name${data.hidden ? " is-hidden" : ""}`}
+                  className={`pm-item pm-zone-name${data.hidden ? " is-hidden" : ""}${isMj && data.only?.length ? " is-only" : ""}`}
                   style={{
                     left: cx,
                     top: cy,
@@ -1102,17 +1107,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                   }}
                   disabled={!isMj}
                   onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() =>
-                    setZoneEdit({
-                      id,
-                      points: pts,
-                      draft: {
-                        name: data.name ?? "",
-                        color: data.color,
-                        hidden: data.hidden,
-                      },
-                    })
-                  }
+                  onClick={() => openZone(id, data)}
                 >
                   {data.name}
                 </button>
@@ -1170,7 +1165,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             {pins.map((item) => {
               const { key, data } = item;
               const at = drag?.key === key ? drag : data;
-              const cls = ["pm-item", "pm-pin", selected === key && "is-selected", data.hidden && "is-hidden", item.scope === "private" && "is-private", data.link && "is-link", revealing.has(key) && "is-revealing"];
+              const cls = ["pm-item", "pm-pin", selected === key && "is-selected", data.hidden && "is-hidden", isMj && data.only?.length && "is-only", item.scope === "private" && "is-private", data.link && "is-link", revealing.has(key) && "is-revealing"];
               return (
                 <button
                   key={key}
@@ -1479,6 +1474,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             isMj={isMj}
             fav={favPins.includes(`${map.key}/${selectedItem.id}`)}
             canEdit={canEdit(selectedItem)}
+            audience={isMj ? audienceOf(selectedItem.data.only) : null}
             linkLabel={linkLabel(selectedItem.data)}
             onFollow={() => follow(selectedItem.data)}
             onFav={() => toggleFav("pins", `${map.key}/${selectedItem.id}`)}
@@ -1738,6 +1734,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
           isMj={isMj}
           isPrivate={editing.item?.scope === "private"}
           links={links}
+          characters={characterChoices}
           onCancel={() => setEditing(null)}
           onDelete={
             editing.item
@@ -1783,6 +1780,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
         <ZoneForm
           initial={zoneEdit.draft}
           isNew={!zoneEdit.id}
+          characters={characterChoices}
           onCancel={() => setZoneEdit(null)}
           onDelete={
             zoneEdit.id
@@ -1811,6 +1809,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
               name: z.name,
               color: z.color,
               hidden: !!z.hidden,
+              ...(z.only?.length && !z.hidden ? { only: z.only } : {}),
               width: 2,
               points: thin(zoneEdit.points, 1),
               createdBy: prev?.createdBy ?? user.email,
@@ -1953,7 +1952,10 @@ function ItemDetail({
   onDeleteWithReturn,
   onShow,
   canEdit,
+  audience,
 }: {
+  /** MJ : les personnages à qui l'élément est révélé, s'il est réservé. */
+  audience?: string | null;
   /** MJ : montrer cet élément à la table. */
   onShow?: () => void;
   /** Passage : le supprimer avec son retour sur l'autre carte. */
@@ -2002,6 +2004,12 @@ function ItemDetail({
         <p className="pm-hidden-note">
           <MapGlyph name={item.scope === "private" ? "prive" : "masque"} size={16} />
           {item.scope === "private" ? "Visible de toi seul" : "Caché aux joueurs"}
+        </p>
+      )}
+      {audience && !data.hidden && (
+        <p className="pm-hidden-note">
+          <MapGlyph name="oeil" size={16} />
+          Visible de {audience}
         </p>
       )}
       {(data.tags ?? []).length > 0 && (

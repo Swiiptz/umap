@@ -220,6 +220,8 @@ export interface Pin {
   notes?: string;
   /** Point visible du MJ seul (masquage d'interface : les règles Firestore ne le protègent pas). */
   hidden?: boolean;
+  /** Révélé à certains personnages seulement (uid des joueurs) ; absent = toute la table. */
+  only?: string[];
   /** Modèle 3D : identifiant du catalogue, orientation en degrés, facteur de taille. */
   model?: string;
   rotation?: number;
@@ -235,6 +237,8 @@ export interface Stroke {
   kind?: "zone";
   name?: string;
   hidden?: boolean;
+  /** Zone révélée à certains personnages seulement. */
+  only?: string[];
   color: string;
   width: number;
   /** Points en pixels de l'image. */
@@ -325,6 +329,9 @@ export interface Spotlight {
   item?: string;
   at: number;
 }
+
+/** Ce joueur voit-il cet élément réservé ? (le MJ voit tout) */
+export const seenBy = (only: string[] | undefined, uid: string) => !only?.length || only.includes(uid);
 
 /** Couleur stable d'un personnage, tirée de son identifiant. */
 export const pionColor = (id: string) => PIN_COLORS[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % (PIN_COLORS.length - 1)];

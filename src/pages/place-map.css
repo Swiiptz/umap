@@ -922,3 +922,7 @@
   .pm-beacon { animation: pm-beacon-still 3.2s linear both; }
   @keyframes pm-beacon-still { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 }
+
+/* MJ : élément révélé à certains personnages seulement, filet pointillé */
+.pm-pin.is-only .pm-pin-mark { border-style: dotted; border-width: 2px; }
+.pm-zone-name.is-only { text-decoration: underline dotted; text-underline-offset: 4px; }
