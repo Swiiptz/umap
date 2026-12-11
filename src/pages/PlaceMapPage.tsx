@@ -111,6 +111,17 @@ export function PlaceMapPage() {
   return <PlaceMapView key={map.key} map={map} maps={maps} />;
 }
 
+/** Le point est-il dans le polygone ? (lancer de rayon) */
+const insidePolygon = (p: { x: number; y: number }, pts: { x: number; y: number }[]) => {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[i];
+    const b = pts[j];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return pts.length >= 3 && inside;
+};
+
 /** Centre approximatif d'une zone (moyenne des sommets), où se pose son nom. */
 const centroid = (pts: { x: number; y: number }[]): [number, number] => [pts.reduce((a, p) => a + p.x, 0) / pts.length, pts.reduce((a, p) => a + p.y, 0) / pts.length];
 
@@ -501,6 +512,15 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     pinch?: number;
   } | null>(null);
 
+  /** La zone (la plus récente) qui contient ce point de l'image. */
+  const zoneAt = (p: { x: number; y: number }) => [...zones].reverse().find((z) => insidePolygon(p, z.data.points ?? []));
+  const openZone = (id: string, data: Stroke) =>
+    setZoneEdit({
+      id,
+      points: data.points ?? [],
+      draft: { name: data.name ?? "", color: data.color, hidden: data.hidden },
+    });
+
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest(".pm-item")) return;
     viewport.current?.setPointerCapture(e.pointerId);
@@ -592,12 +612,15 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     if (!g || g.moved) return;
     const p = toImage(e.clientX, e.clientY);
     const rel = clampRel(p);
-    const target = (e.target as Element).closest?.("[data-stroke]");
     if (mode === "gomme") {
-      if (!target) return;
-      const id = target.getAttribute("data-stroke")!;
-      const s = strokes.find((x) => x.id === id);
-      if (s && (isMj || s.data.createdBy === user.email)) commit([{ path: paths.stroke(map.key, id), next: null, prev: s.data }], "Le trait n'a pas pu être effacé.");
+      // le pointeur est capturé par la carte : on cherche ce qui est vraiment sous lui. Un trait d'abord, sinon la zone qui contient le point
+      const line = document
+        .elementsFromPoint(e.clientX, e.clientY)
+        .map((el) => el.closest?.(".pm-line[data-stroke]"))
+        .find(Boolean);
+      const s = line ? strokes.find((x) => x.id === line.getAttribute("data-stroke")) : isMj ? zoneAt(p) : undefined;
+      if (s && (isMj || s.data.createdBy === user.email))
+        commit([{ path: paths.stroke(map.key, s.id), next: null, prev: s.data }], s.data.kind === "zone" ? "La zone n'a pas pu être effacée." : "Le trait n'a pas pu être effacé.");
       return;
     }
     if (mode === "point")
@@ -643,6 +666,10 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       const first = zoneDraft[0];
       if (first && zoneDraft.length >= 3 && Math.hypot(first.x - p.x, first.y - p.y) * view.s < 16) closeZone(zoneDraft);
       else setZoneDraft((d) => [...d, p]);
+    } else if (mode === "explorer" && isMj && !selected && zoneAt(p)) {
+      // MJ : un clic dans une zone ouvre sa fiche (renommer, cacher, supprimer)
+      const z = zoneAt(p)!;
+      openZone(z.id, z.data);
     } else setSelected(null);
   };
 
@@ -656,7 +683,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   /** Un joueur ne touche qu'à ce qu'il a posé lui-même ; le MJ à tout. */
   const canEdit = (item: Item) => isMj || item.scope === "private" || item.data.createdBy === user.email;
   const canDrag = (item: Item) =>
-    (canEdit(item) && mode === "point" && (!item.data.kind || item.data.kind === "pin")) || (mode === "texte" && item.data.kind === "label") || (mode === "modele" && item.data.kind === "model");
+    canEdit(item) &&
+    ((mode === "point" && (!item.data.kind || item.data.kind === "pin")) || (mode === "texte" && item.data.kind === "label") || (mode === "modele" && item.data.kind === "model"));
   const onItemDown = (e: ReactPointerEvent<HTMLElement>, key: string) => {
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
