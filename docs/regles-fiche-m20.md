@@ -52,6 +52,18 @@ Le mode création devient un **assistant** : chaque étape affiche son budget, c
 
 L'assistant affiche un **budget de bonus** qui se vide à mesure qu'on dépense. La fiche passe en « Campagne » seulement quand tout est cohérent, ou sur décision du MJ.
 
+### Options de la table
+
+Sans secte, l’affinité se choisit parmi les neuf Sphères. Choisir une secte filtre les possibilités. Le MJ peut changer l’affinité en campagne.
+
+Dans **Identité**, le joueur peut modifier ses atouts et handicaps à la création. Le MJ peut réserver cette modification au MJ ou l’autoriser aussi en campagne. Les handicaps génétiques liés aux Améliorations ne rapportent aucun bonus. Les effets en jeu sont des rappels à appliquer à la table.
+
+### Budget des PNJ
+
+Le MJ peut fixer un budget propre à chaque PNJ à partir de cinq repères maison. Figurant propose 40 XP, Initié 100, Vétéran 250, Élite 450 et Légende 750. Le mode Libre retire la limite. Changer de classe conserve les rangs et signale tout dépassement.
+
+Les dépenses cumulent les coûts de chaque rang depuis 1 en attributs et en Arété, 5 en Volonté et 0 en capacités, historiques et Sphères. Le premier point d’historique coûte 3 XP, ou 6 à coût double. L’affinité modifie le calcul des Sphères. Baisser un rang restitue les XP correspondants. Les réserves, les atouts et les handicaps restent hors de ce budget.
+
 ## 3. Pendant la campagne
 
 - **Volonté** : une valeur permanente (10 maximum) et une réserve temporaire qu'on dépense et qu'on récupère. L'interface aide à la récupération : agir selon sa Nature, fin d'un scénario réussi, historique Destinée (p. 330-331).

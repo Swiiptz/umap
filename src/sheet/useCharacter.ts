@@ -1,5 +1,7 @@
 import { useCallback } from "react";
 import { useBackend, useDoc } from "../data/BackendProvider";
+import type { Backend } from "../data/backend";
+import { npcRankBlock } from "../rules/npcPower";
 import {
   REFUND,
   affinitiesOf,
@@ -42,7 +44,40 @@ export function useCharacter(uid: string, npc = false) {
       return patch;
     });
   }, [backend, path, npc]);
-  return { data, save, path };
+  const saveNpcRank = (trait: Trait, value: number) => updateNpcRank(backend, uid, trait, value);
+  return { data, save, path, saveNpcRank };
+}
+
+export class NpcRankError extends Error {}
+
+/** Recalculer le prix et appliquer la modification dans la même transaction, y compris
+ * si un autre onglet a entre-temps dépensé des points sur une autre caractéristique. */
+export function updateNpcRank(backend: Backend, uid: string, t: Trait, value: number) {
+  return backend.modifyDoc<Character>(characterPath(uid, true), c => {
+    if (!c) throw new NpcRankError("PNJ introuvable.");
+    if (t.kind === "background" && c.backgrounds?.[t.index!]?.name !== t.name) {
+      throw new NpcRankError("La liste des historiques a changé. Vérifie la fiche.");
+    }
+    if (t.kind === "sphere" && value > (c.arete ?? 1)) {
+      throw new NpcRankError("Cette Sphère dépasserait l’Arété.");
+    }
+    const from = currentRank(c, t);
+    if (from !== t.current) throw new NpcRankError("Ce rang a changé. Vérifie sa valeur avant de réessayer.");
+    const reason = npcRankBlock(c, t.kind, t.name, from, value);
+    if (reason) throw new NpcRankError(reason);
+    return traitPatch(c, t, value);
+  });
+}
+
+function currentRank(c: Character, t: Trait) {
+  switch (t.kind) {
+    case "attribute": return c.attributes?.[t.name] ?? 1;
+    case "ability": return c[t.field!]?.[t.name] ?? 0;
+    case "sphere": return c.spheres?.[t.name] ?? 0;
+    case "arete": return c.arete ?? 1;
+    case "willpower": return c.willpower ?? 5;
+    case "background": return c.backgrounds?.[t.index!]?.rating ?? 0;
+  }
 }
 
 /** Valeur à écrire pour fixer un trait à `value`. */

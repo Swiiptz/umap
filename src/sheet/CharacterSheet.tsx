@@ -45,7 +45,7 @@ import { Inventory, InventoryContext, TraitBonus } from "./Inventory";
 import { MeritsAndFlaws, MeritSummary } from "./MeritsAndFlaws";
 import { NpcBudget } from "./NpcPower";
 import { DeleteNpc } from "./DeleteNpc";
-import { npcRankBlock, npcRankCost } from "../rules/npcPower";
+import { npcRankCost } from "../rules/npcPower";
 import { Sigil } from "../ui/Celestial";
 import { AutoText } from "../ui/autosave";
 import { DiceTray } from "./DiceTray";
@@ -53,7 +53,7 @@ import { Dots } from "./Dots";
 import { ruleFor } from "../rules/wiki";
 import { RuleName, RuleProvider, useRule, type RuleTarget } from "./RulePanel";
 import { SphereWheel, sphereId } from "./SphereWheel";
-import { affinityChoices, blockOf, costOf, purchasePatch, refundPatch, traitPatch, useCharacter, type Trait } from "./useCharacter";
+import { NpcRankError, affinityChoices, blockOf, costOf, purchasePatch, refundPatch, traitPatch, useCharacter, type Trait } from "./useCharacter";
 import "./sheet.css";
 
 const PANES = [
@@ -72,7 +72,7 @@ export function CharacterSheet({ uid, npc = false }: { uid: string; npc?: boolea
 function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
   const navigate = useNavigate();
   const openRule = useRule();
-  const { data, save, path } = useCharacter(uid, npc);
+  const { data, save, path, saveNpcRank } = useCharacter(uid, npc);
   const session = useSession();
   const isMj = session.role === "mj";
   const editable = isMj || session.user.uid === uid;
@@ -111,14 +111,14 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
       const capped = t.kind === "sphere" ? Math.min(v, c.arete ?? 1) : v;
       const next = Math.max(floor, Math.min(t.max, capped));
       if (npc) {
-        const reason = npcRankBlock(c, t.kind, t.name, t.current, next);
-        setNpcWarning(reason ?? "");
-        if (reason) return;
+        setNpcWarning("");
+        void saveNpcRank(t, next).catch(reason => {
+          setNpcWarning(reason instanceof NpcRankError ? reason.message : "Enregistrement du rang impossible.");
+        });
+        return;
       }
-      void save(traitPatch(c, t, next)).catch(() => {
-        if (npc) setNpcWarning("Enregistrement du rang impossible.");
-        else setError("Enregistrement du rang impossible.");
-      });
+      setError("");
+      void save(traitPatch(c, t, next)).catch(() => setError("Enregistrement du rang impossible."));
     };
     const cost = (value: number) => npcRankCost(t.kind, t.name, value, c.identity?.affinitySphere);
     return {

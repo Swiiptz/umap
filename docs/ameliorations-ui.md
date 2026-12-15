@@ -11,6 +11,10 @@ Priorité : **P1** gêne l'usage · **P2** se remarque · **P3** finition.
 - [x] **Chronique.** Adapter le formulaire de création et les informations à chaque type de fiche. Relier documents et événements à une séance.
 - [x] **Glisser-déposer.** Réordonner les blocs en mode édition. Le MJ peut organiser les séances et événements dans la chronologie.
 - [x] **Personnages.** Présenter les fiches joueurs en premier, puis les PNJ du MJ regroupés, filtrables et archivables.
+- [x] **Atouts et handicaps** dans Identité, avec modèles M20, saisie libre, accès réglable par le MJ, budget de création et rappel en séance.
+- [x] **Puissance des PNJ** avec filtre par classe et budget ajustable. Les fiches existantes restent en mode Libre tant que le MJ ne choisit pas de classe.
+- [x] **Suppression des PNJ** après confirmation du nom. Le récit de la Chronique reste disponible.
+- [x] **Affinité sans secte** parmi les neuf Sphères. Choisir ensuite une secte conserve l’affinité si elle est compatible.
 - [x] **Expérience.** Accorder des XP à un joueur ou à toute la table en une transaction, depuis une fiche ou le tableau de bord MJ.
 - [x] **Atlas.** Stabiliser le survol de la Terre, dégager la vue pendant la lecture et adoucir les effets de lumière.
 
