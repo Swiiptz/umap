@@ -103,8 +103,10 @@ export const SECTS: Record<Affiliation, Record<string, Sphere[]>> = {
 };
 
 export function affinitiesOf(affiliation?: string, sect?: string): Sphere[] {
+  // Règle de la table : une affiliation seule ne restreint pas l’affinité.
+  if (!sect?.trim()) return [...SPHERES];
   const table = SECTS[affiliation as Affiliation];
-  return (table && sect && table[sect]) || [];
+  return table && Object.hasOwn(table, sect) ? table[sect] : [];
 }
 
 /** Niveaux de santé et malus de dés (p. 406). */

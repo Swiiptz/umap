@@ -62,6 +62,9 @@ describe("création", () => {
     expect(backgroundSpend({ backgrounds: [{ name: "Avatar/Génie", rating: 2 }, { name: "Sanctum/Laboratoire", rating: 2 }] })).toBe(6);
   });
   it("donne les affinités de la secte", () => {
+    expect(affinitiesOf()).toHaveLength(9);
+    expect(affinitiesOf("Traditions", "")).toHaveLength(9);
+    expect(affinitiesOf("Union Technocratique", "  ")).toHaveLength(9);
     expect(affinitiesOf("Traditions", "Ordre d'Hermès")).toEqual(["Forces"]);
     expect(affinitiesOf("Disparates", "Orphelins")).toHaveLength(9);
     expect(affinitiesOf("Traditions", "Inconnue")).toEqual([]);

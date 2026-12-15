@@ -23,6 +23,7 @@ import {
   XP_SESSION,
   XP_STORY,
   addDamage,
+  affinitiesOf,
   healDamage,
   isAvatar,
   rating,
@@ -455,25 +456,38 @@ function IdentityFields({ c, editable, isMj, save, npc }: { npc: boolean; c: Cha
   const put = (patch: Partial<Identity>) => void save({ identity: { ...id, ...patch } });
   const sects = Object.keys(SECTS[id.affiliation as Affiliation] ?? {});
   const affinities = affinityChoices(c);
+  const canChoose = editable && (isMj || !!c.creationMode);
+  const [affinityWarning, setAffinityWarning] = useState("");
+  function chooseSect(affiliation: string, faction: string) {
+    const affinitySphere = affinitiesOf(affiliation, faction).find(name => name === id.affinitySphere) ?? "";
+    if (!canChoose && id.affinitySphere && !affinitySphere) {
+      setAffinityWarning("Cette secte changerait ton affinité. Demande au MJ de la modifier en campagne.");
+      return;
+    }
+    setAffinityWarning("");
+    put({ affiliation, faction, affinitySphere });
+  }
   return (
     <div className="cs-fields cs-identity">
       <TextField label="Nom" value={id.name ?? ""} editable={editable} onSave={(name) => put({ name })} />
       <TextField label="Concept" value={id.concept ?? ""} editable={editable} onSave={(concept) => put({ concept })} />
       {npc ? <TextField label="Groupe de PNJ" value={c.npcGroup ?? ""} editable={editable} onSave={group => void save({npcGroup:group.trim()})} /> :
       <TextField label="Joueur ou joueuse" value={id.player ?? ""} editable={editable} onSave={(player) => put({ player })} />}
-      <Select label="Affiliation" value={id.affiliation} options={[...AFFILIATIONS]} editable={editable} onChange={(affiliation) => put({ affiliation, faction: "", affinitySphere: "" })} />
-      <Select label="Secte" value={id.faction} options={sects} editable={editable && sects.length > 0} onChange={(faction) => put({ faction, affinitySphere: "" })} />
+      <Select label="Affiliation" value={id.affiliation} options={[...AFFILIATIONS]} editable={editable} onChange={affiliation => chooseSect(affiliation, "")} />
+      <Select label="Secte" emptyLabel="Sans secte" value={id.faction} options={sects} editable={editable && (sects.length > 0 || !!id.faction)} onChange={faction => chooseSect(id.affiliation ?? "", faction)} />
       <Select
         label="Sphère d'affinité"
         value={id.affinitySphere}
-        options={affinities.length ? affinities : id.affinitySphere ? [id.affinitySphere] : []}
-        editable={editable && (affinities.length > 0 || isMj) && (!!c.creationMode || isMj)}
+        options={affinities}
+        editable={canChoose && affinities.length > 0}
+        emptyLabel={canChoose && !id.faction ? "Choisir parmi les 9 Sphères" : "—"}
         onChange={(affinitySphere) => put({ affinitySphere })}
       />
       <Select label="Essence" value={id.essence} options={ESSENCES} editable={editable} onChange={(essence) => put({ essence })} />
       <Select label="Nature" value={id.nature} options={ARCHETYPES} editable={editable} onChange={(nature) => put({ nature })} />
       <Select label="Attitude" value={id.demeanor} options={ARCHETYPES} editable={editable} onChange={(demeanor) => put({ demeanor })} />
       <TextField label="Motivation" value={id.motivation ?? ""} editable={editable} onSave={(motivation) => put({ motivation })} wide />
+      {affinityWarning && <p role="alert" className="is-wide">{affinityWarning}</p>}
     </div>
   );
 }
@@ -504,14 +518,14 @@ function TextField({ label, value, editable, onSave, wide }: { label: string; va
   );
 }
 
-function Select({ label, value, options, editable, onChange }: { label: string; value?: string; options: string[]; editable: boolean; onChange(v: string): void }) {
+function Select({ label, value, options, editable, onChange, emptyLabel = "—" }: { label: string; value?: string; options: string[]; editable: boolean; onChange(v: string): void; emptyLabel?: string }) {
   const inputId = useId();
   const list = value && !options.includes(value) ? [value, ...options] : options;
   return (
     <div className="field">
       <FieldLabel label={label} inputId={inputId} />
       <select id={inputId} value={value ?? ""} disabled={!editable} onChange={(e) => onChange(e.target.value)}>
-        <option value="">—</option>
+        <option value="">{emptyLabel}</option>
         {list.map((o) => (
           <option key={o} value={o}>
             {o}

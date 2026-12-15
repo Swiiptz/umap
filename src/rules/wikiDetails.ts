@@ -124,7 +124,7 @@ export function enrichSheetRules(rules: Record<string, RuleEntry>) {
     Attitude: { kind: 'Identité', page: 267, text: 'L’archétype qui décrit le visage présenté aux autres. Il peut correspondre à la Nature ou la masquer. La récupération de Volonté se fonde sur la Nature, pas simplement sur l’Attitude.' },
     Affiliation: { kind: 'Identité', page: 250, text: 'L’ensemble auquel le personnage se rattache : Traditions, Union Technocratique ou Disparates. La secte précise ensuite son groupe et les choix d’affinité autorisés.' },
     Secte: { kind: 'Identité', page: 251, text: 'Le groupe culturel et magique du personnage, par exemple une Tradition ou une Convention. Il influence sa formation, son focus et les Sphères d’affinité possibles.' },
-    "Sphère d'affinité": { kind: 'Création et progression', page: 251, text: 'Choisissez une seule Sphère d’affinité parmi celles autorisées à votre groupe. Le premier point de Sphère de création y est affecté. Son amélioration en campagne coûte score actuel × 7 XP au lieu de × 8 pour les autres Sphères ; la première acquisition reste à 10 XP.' },
+    "Sphère d'affinité": { kind: 'Création et progression', page: 251, text: 'À cette table, sans secte, vous pouvez choisir votre affinité parmi les neuf Sphères. Si vous choisissez une secte, sa liste d’affinités s’applique. Le premier point de Sphère de création va dans votre affinité. En campagne, chaque nouveau rang coûte le score actuel × 7 XP au lieu de × 8 pour les autres Sphères. La première acquisition reste à 10 XP.' },
   } satisfies Record<string, RuleEntry>);
   for (const name of ['Paradigme', 'Pratique', 'Instruments']) rules[name] = rules.Focus;
 }
