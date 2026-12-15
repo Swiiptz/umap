@@ -266,6 +266,9 @@
 .npc-group a { display: flex; justify-content: space-between; align-items: center; flex: 1; gap: 8px; padding: 12px 14px; color: var(--text); text-decoration: none; font: 1.2rem var(--font-label); overflow-wrap: anywhere; }
 .npc-group small { display: block; font: 1rem var(--font-ui); color: var(--text-muted); margin-top: 4px; }
 .npc-group svg { color: var(--s-esprit); flex: none; }
+.npc-group li > button { padding-inline: 10px; min-height: 44px; }
+.npc-group .npc-delete svg { color: currentColor; }
+.npc-group a { padding-inline: 12px 2px; }
 .npc-roster .npc-form, .npc-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
 .npc-form > :is(strong, .field) { flex: 1 1 190px; min-width: 0; font-size: 1rem; }
 .npc-form strong { align-self: center; overflow-wrap: anywhere; }

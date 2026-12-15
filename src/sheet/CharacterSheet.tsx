@@ -1,4 +1,4 @@
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useBackend } from "../data/BackendProvider";
 import { awardXp } from "../data/experience";
@@ -43,6 +43,7 @@ import { bonusesFor, type InventoryItem } from "../rules/inventory";
 import { Inventory, InventoryContext, TraitBonus } from "./Inventory";
 import { MeritsAndFlaws, MeritSummary } from "./MeritsAndFlaws";
 import { NpcBudget } from "./NpcPower";
+import { DeleteNpc } from "./DeleteNpc";
 import { npcRankBlock, npcRankCost } from "../rules/npcPower";
 import { Sigil } from "../ui/Celestial";
 import { AutoText } from "../ui/autosave";
@@ -68,6 +69,7 @@ export function CharacterSheet({ uid, npc = false }: { uid: string; npc?: boolea
 }
 
 function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
+  const navigate = useNavigate();
   const openRule = useRule();
   const { data, save, path } = useCharacter(uid, npc);
   const session = useSession();
@@ -184,6 +186,8 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
           <Link to="?vue=experience" className="cs-xp-link"><strong>{totals.available}</strong> XP {pl(totals.available, "disponible")}</Link>
           </>}
           {isMj && <Link to="/personnages">Toutes les fiches</Link>}
+          {isMj && npc && <DeleteNpc uid={uid} name={id.name?.trim() || "Sans nom"}
+            onDeleted={() => navigate("/personnages", { replace: true })} />}
         </div>
       </header>
 

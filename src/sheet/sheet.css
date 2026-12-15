@@ -1263,11 +1263,36 @@ button.dot:focus-visible {
 .npc-budget summary strong { color: var(--s-esprit); }
 .npc-budget summary .is-over, .npc-budget p[role="alert"] { color: var(--danger); }
 .npc-budget p { margin: 0; padding: 0 14px 10px; }
+.btn.npc-delete, .npc-delete-dialog [role=alert] { color: var(--danger); }
+.btn.npc-delete:hover { border-color: var(--danger); }
+.cs-balance .npc-delete { min-height: 38px; padding-inline: 8px; border: 0; }
+.npc-delete-dialog form { grid-template-columns: minmax(0, 1fr); text-align: left; }
+.npc-delete-dialog h2 { overflow-wrap: anywhere; display: block; color: var(--text); margin: 0; }
+.npc-delete-dialog p { margin: 0; }
+.npc-delete-dialog .buy-actions { flex-wrap: wrap; }
+.npc-delete-dialog .btn { padding-inline: 14px; }
+.cs-balance:has(.npc-delete) { max-width: 22rem; overflow-wrap: anywhere; }
+.npc-budget ~ #atouts { scroll-margin-top: 70px; }
 .npc-budget-body form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 10px 14px; }
 .npc-budget-body .field { flex: 0 1 210px; }
 .npc-budget-body dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); margin: 10px 14px 16px; gap: 12px; }
 .npc-budget-body dd { margin: 0; font-size: 1.2rem; color: var(--text); }
 @media (max-width: 680px) {
+  .cs-head:has(.npc-delete) .cs-name { grid-column: 2 / -1; }
+  .cs-balance:has(.npc-delete) {
+    display: flex;
+    grid-column: 1 / -1;
+    max-width: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    font-size: .865rem;
+  }
+  .cs-balance:has(.npc-delete) .xp-mode { display: none; }
+  .cs-balance .npc-delete { min-height: 44px; padding: 0; gap: 4px; font-size: inherit; }
+  .npc-delete-long { display: none; }
+  .npc-budget ~ #atouts { scroll-margin-top: 112px; }
   .npc-budget summary { font-size: var(--text-s); }
   .npc-budget summary .num { display: block; margin: 0; }
   .npc-budget .field { flex: 1 1 140px; }

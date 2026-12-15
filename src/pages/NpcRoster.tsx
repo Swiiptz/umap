@@ -10,6 +10,7 @@ import { WikiArrow } from "../ui/WikiArrow";
 import { characterPath } from "../sheet/useCharacter";
 import { NPC_TIERS, npcBudget, powerLabel, type NpcPower } from "../rules/npcPower";
 import { NpcPowerFields } from "../sheet/NpcPower";
+import { DeleteNpc } from "../sheet/DeleteNpc";
 
 const displayName = (c: Character) => c.identity?.name?.trim() || "Sans nom";
 const byName = (a: string,b: string) => a.localeCompare(b,"fr", { numeric:true });
@@ -121,6 +122,10 @@ export function NpcRoster() {
               open(id,c);
               e.currentTarget.closest("section")?.scrollIntoView({block:"start"});
             }}>Classer</button>
+            <DeleteNpc uid={id} name={displayName(c)} compact onDeleted={() => {
+              if (form === id) setForm(null);
+              if (archives && list.length === 1) setArchives(false);
+            }} />
           </li>)}
         </ul>
       </details>;

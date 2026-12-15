@@ -34,7 +34,14 @@ export function useCharacter(uid: string, npc = false) {
   const path = characterPath(uid, npc);
   const data = useDoc<Character>(path);
   /** Écriture fusionnée : on passe toujours les objets imbriqués en entier (le faux Firebase fusionne à plat). */
-  const save = useCallback((patch: Partial<Character>) => backend.setDoc<Partial<Character>>(path, patch, { merge: true }), [backend, path]);
+  const save = useCallback((patch: Partial<Character>) => {
+    if (!npc) return backend.setDoc<Partial<Character>>(path, patch, { merge: true });
+    // Une sauvegarde tardive, notamment des notes, ne doit pas recréer un PNJ supprimé.
+    return backend.modifyDoc<Character>(path, current => {
+      if (!current) throw new Error("PNJ introuvable.");
+      return patch;
+    });
+  }, [backend, path, npc]);
   return { data, save, path };
 }
 
