@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useBackend } from "../data/BackendProvider";
 import { awardXp } from "../data/experience";
@@ -12,6 +12,7 @@ import {
   ATTRIBUTES,
   ATTRIBUTE_GROUPS,
   BACKGROUNDS,
+  CREATION,
   DAMAGE_MARK,
   ESSENCES,
   HEALTH_LEVELS,
@@ -32,6 +33,7 @@ import {
   xpFloor,
   type Affiliation,
   type Character,
+  type CreationBudget,
   type Damage,
   type Identity,
   type XpEntry,
@@ -39,6 +41,7 @@ import {
 import { Rune, SPHERES as SPHERE_IDS } from "../ui/runes";
 import { bonusesFor, type InventoryItem } from "../rules/inventory";
 import { Inventory, InventoryContext, TraitBonus } from "./Inventory";
+import { MeritsAndFlaws, MeritSummary } from "./MeritsAndFlaws";
 import { Sigil } from "../ui/Celestial";
 import { AutoText } from "../ui/autosave";
 import { DiceTray } from "./DiceTray";
@@ -64,13 +67,17 @@ export function CharacterSheet({ uid, npc = false }: { uid: string; npc?: boolea
 
 function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
   const openRule = useRule();
-  const { data, save } = useCharacter(uid, npc);
+  const { data, save, path } = useCharacter(uid, npc);
   const session = useSession();
   const isMj = session.role === "mj";
   const editable = isMj || session.user.uid === uid;
   const [buying, setBuying] = useState<Trait | null>(null);
 
   const [params] = useSearchParams();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#atouts" && data) document.getElementById("atouts")?.scrollIntoView({ block: "start" });
+  }, [hash, !!data]);
   const panes = npc ? PANES.filter(([k]) => k !== "experience") : PANES;
   const pane = panes.find(([key]) => params.get("vue") === key)?.[0] ?? "seance";
   const [dice, setDice] = useState(false);
@@ -184,11 +191,14 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
         <summary>Création · {budget.bonusUsed}/{budget.bonusBudget} points de bonus
           {budget.issues.length > 0 && <span> · {budget.issues.length} à vérifier</span>}
         </summary>
-        <CreationPanel c={c} />
+        <CreationPanel budget={budget} />
       </details>}
 
       {pane === "identite" && (
         <Section title="Identité">
+          <button type="button" className="btn btn-quiet merit-jump" onClick={() => document.getElementById("atouts")?.scrollIntoView({ block: "start" })}>
+            <Rune name="balance" size={18} />Atouts et handicaps
+          </button>
           <IdentityFields npc={npc} c={c} editable={editable} isMj={isMj} save={save} />
         </Section>
       )}
@@ -312,6 +322,12 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
         </div>
       </div>}
 
+      {pane === "seance" && (c.merits?.length || c.flaws?.length) ? <MeritSummary c={c} /> : null}
+
+      {pane === "identite" && <Section title="Atouts et handicaps" anchor="atouts" rule>
+        <MeritsAndFlaws c={c} path={path} isMj={isMj} npc={npc} save={save} />
+      </Section>}
+
       {pane === "identite" && <div className="cs-pair">
         <Section title="Historiques" rule>
           <Backgrounds c={c} editable={editable} canAdd={creation || isMj} control={control} trait={trait} save={save} />
@@ -366,6 +382,7 @@ const SECTION_SPHERE: Record<string, (typeof SPHERE_IDS)[number]> = {
   Identité: "psyche",
   Attributs: "vie",
   Capacités: "psyche",
+  "Atouts et handicaps": "prime",
   Sphères: "prime",
   "Arété et Volonté": "esprit",
   "Quintessence et Paradoxe": "prime",
@@ -377,11 +394,11 @@ const SECTION_SPHERE: Record<string, (typeof SPHERE_IDS)[number]> = {
   Notes: "psyche",
 };
 
-function Section({ title, rule, className, children }: { title: string; rule?: boolean; className?: string; children: ReactNode }) {
+function Section({ title, rule, className, children, anchor }: { title: string; rule?: boolean; className?: string; children: ReactNode; anchor?: string }) {
   const h = useId();
   const sphere = SECTION_SPHERE[title];
   return (
-    <section className={`cs-section${className ? ` ${className}` : ""}`} aria-labelledby={h} data-sphere={sphere}>
+    <section id={anchor} className={`cs-section${className ? ` ${className}` : ""}`} aria-labelledby={h} data-sphere={sphere}>
       <h2 id={h}>
         {sphere && <Rune name={sphere} size={22} className="cs-section-rune" aria-hidden="true" />}
         {rule ? <RuleName target={{ name: title }} /> : title}
@@ -920,8 +937,7 @@ function pl(n: number, word: string) {
 }
 
 /** Budgets de création (p. 252-253) : points gratuits, points de bonus et règles à respecter. */
-function CreationPanel({ c }: { c: Character }) {
-  const b = creationBudget(c);
+function CreationPanel({ budget: b }: { budget: CreationBudget }) {
   const groups = [
     { title: "Attributs", lines: b.lines.filter((l) => l.key.startsWith("attr-")) },
     { title: "Capacités", lines: b.lines.filter((l) => l.key.startsWith("abil-") && l.budget) },
@@ -960,6 +976,9 @@ function CreationPanel({ c }: { c: Character }) {
           <div className="xp-bar" role="img" aria-label={`${b.bonusUsed} points de bonus sur ${b.bonusBudget}`}>
             <span style={{ width: "100%", transform: `scaleX(${Math.min(1, b.bonusUsed / b.bonusBudget)})` }} />
           </div>
+          {b.bonusBudget > CREATION.bonus && <p className="cs-creation-credit">
+            {CREATION.bonus} de base + {b.bonusBudget - CREATION.bonus} de handicaps
+          </p>}
           {extras.length > 0 && (
             <ul>
               {extras.map((l) => (

@@ -1,0 +1,75 @@
+.btn.merit-jump { display: none; }
+#atouts { scroll-margin-top: 12px; }
+@media (max-width: 899px) {
+  .btn.merit-jump { display: inline-flex; justify-self: start; color: var(--gold); }
+}
+.merit-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-5) var(--space-6);
+}
+.merit-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.merit-group h3, .merit-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.merit-group h3 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  font-size: 1.25rem;
+  color: var(--text);
+}
+.merit-group h3 svg { color: var(--sphere); }
+.merit-group .num {
+  margin-left: auto;
+  color: var(--sphere);
+  font: 500 1rem var(--font-ui);
+  letter-spacing: 0;
+}
+.merit-group ul { list-style: none; padding: 0; margin: 0; }
+.merit-group li { padding-bottom: 12px; overflow-wrap: anywhere; }
+.merit-group li + li { border-top: 1px dotted var(--line); padding-top: 12px; }
+.merit-heading strong { font: 1.25rem/1.2 var(--font-label); }
+.merit-group small { color: var(--text-faint); font-size: var(--text-s); }
+.merit-group p, .merit-dialog p, .merit-options p { margin: 0; color: var(--text-muted); }
+.merit-group li p { margin-top: 4px; white-space: pre-wrap; }
+.merit-group .merit-add { align-self: flex-start; margin-top: auto; }
+.merit-add svg { color: var(--sphere); }
+.merit-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-4);
+  font-size: var(--text-s);
+}
+.merit-options:empty { display: none; }
+.merit-options label { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-left: auto; }
+.merit-options select { min-height: 40px; }
+.merit-dialog form { grid-template-columns: minmax(0, 1fr); }
+.merit-values { display: grid; grid-template-columns: minmax(0, 1fr) minmax(5rem, 26%); gap: 12px; }
+.merit-dialog :is(select, input, textarea), .merit-options select { max-width: 100%; }
+.merit-dialog .buy-actions { flex-wrap: wrap; }
+.merit-dialog .btn { padding-inline: 16px; }
+.merit-dialog .merit-remove, .merit-dialog [role=alert], .merit-group .merit-warning, .merit-options [role=alert] { color: var(--danger); overflow-wrap: anywhere; }
+.merit-dialog .merit-remove:first-child { margin-right: auto; }
+.merit-summary { border-block: 1px solid var(--line); padding: 0 16px; background: var(--plate); }
+.merit-summary summary { font: 1.15rem/1.4 var(--font-display); color: var(--gold-bright); cursor: pointer; padding: 12px 0; }
+.merit-summary > a { display: inline-block; margin: 8px 0 16px; }
+.cs-creation-credit { margin: 6px 0 0; font-size: var(--text-s); color: var(--s-esprit); }
+@media (max-width: 600px) {
+  .merit-dialog { padding: 18px; width: calc(100% - 16px); }
+  .merit-dialog .btn { padding-inline: 10px; }
+  .merit-dialog .buy-actions { gap: 8px; }
+  .merit-group .btn { min-height: 44px; }
+  .merit-options label { display: grid; margin: 0; width: 100%; gap: 4px; }
+}

@@ -16,6 +16,7 @@ describe("wiki des règles", () => {
       "Quintessence",
       "Paradoxe",
       "Santé",
+      "Atouts et handicaps",
       ...ESSENCES,
       ...ARCHETYPES,
       ...AFFILIATIONS,
@@ -88,6 +89,8 @@ describe("navigation du wiki", () => {
     expect(names("soeurs d’hippolyte")).toContain("Sœurs d'Hippolyte");
     expect(names("Merveille")).toContain("Prodige");
     expect(names("telepathie")).toContain("Psyché");
+    expect(names("sens aiguises")).toContain("Atouts et handicaps");
+    expect(ruleFor("Handicap")).toBe(ruleFor("Santé"));
     expect(names("interruption difficulte")).toContain("Rituels");
     expect(names("mot-inexistant-356")).toEqual([]);
   });

@@ -9,6 +9,7 @@ import originals from "./bookExcerpts.json";
 import { ADVANCED_RULES } from "./advancedRules";
 import { CAMPAIGN_BRIEF, SYSTEM_GUIDE } from "./systemGuide";
 import { BACKGROUND_ALIASES } from "./m20";
+import { MERIT_TEMPLATES, costLabel } from "./merits";
 import { enrichRules, enrichSheetRules, enrichBackgroundRules } from "./wikiDetails";
 
 export interface ArchsphereRank {
@@ -70,6 +71,15 @@ const sph = (page: number, text: string, levels: string[]): RuleEntry => ({ kind
 export const WONDER_RULES = { fetishDifficulty: 7, quintessencePerAmuletDot: 5, amuletPrime: 2, minimumCreationQuintessencePerDot: 5 } as const;
 
 export const RULES: Record<string, RuleEntry> = {
+  "Atouts et handicaps": {
+    kind: "Règle de création", page: 646,
+    text: "Avec l’accord du MJ, dépense des points de bonus pour tes atouts. Tes handicaps peuvent ajouter jusqu’à 7 points aux 15 de départ. Un handicap génétique lié à une Amélioration ne rapporte aucun point. En campagne, le MJ décide des changements et de leur coût éventuel en XP.",
+    sections: [
+      { title: "Exemple de jeu", page: 646, text: "Avec un Ennemi à 2 points, tu disposes de 17 points de bonus. Si tu prends Sens aiguisés à 1 point pour l’ouïe, il te reste 16 points à répartir." },
+      { title: "Atouts", page: 647, text: MERIT_TEMPLATES.merits.map(t => `${t.name} · ${costLabel(t.costs)}\n${t.effect}`).join("\n\n") },
+      { title: "Handicaps", page: 647, text: MERIT_TEMPLATES.flaws.map(t => `${t.name} · ${costLabel(t.costs)}\n${t.effect}`).join("\n\n") },
+    ],
+  },
   Inventaire: {
     kind: "Équipement", page: 655,
     text: "Un Prodige porte des pouvoirs définis avec le MJ. Les Appareils et Talismans disposent généralement de leur propre Arété pour leurs effets. Un Fétiche dépend de l'esprit qui l'habite : le MJ peut demander Volonté, difficulté 7, contre sa Gnose ; cette dernière fournit les dés de ses pouvoirs. Une Amulette ou Matrice conserve jusqu'à 5 points de Quintessence par point de Prodige ; Prime 2 et au moins un tour de concentration permettent les échanges d'énergie. La fabrication demande au minimum 5 points de Quintessence par point de Prodige. L'utilisation peut produire du Paradoxe pour le porteur.",

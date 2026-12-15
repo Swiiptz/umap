@@ -90,6 +90,8 @@ export const RUNES = {
   rapport: "M6 3.5h9l3 3v14H6zM15 3.5v3h3M9 10.5h6M9 13.5h6M9 16.5h3",
   // pièce : objet quelconque, une marque en T
   piece: "M5 4.5h14v15H5zM9 9h6M12 9v6.5",
+  // balance des atouts et handicaps
+  balance: "M12 3v18M8 21h8M5 7l7-2 7 2M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0z",
 
   // outils d'écriture
   liste: "M9 6h11M9 12h11M9 18h11M4 6h1.5M4 12h1.5M4 18h1.5",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creationBudget, xpFloor, type Character } from "./m20";
+import { creationBudget, playerCanEditMerits, xpFloor, type Character } from "./m20";
 
 const base: Character = {
   identity: { affinitySphere: "Forces" },
@@ -36,6 +36,24 @@ describe("budget de création", () => {
     expect(bonusOf({ ...base, willpower: 7 })).toBe(2);
     expect(bonusOf({ ...base, quintessence: 8 })).toBe(2);
     expect(bonusOf({ ...base, backgrounds: [...base.backgrounds!, { name: "Ressources", rating: 2 }] })).toBe(2);
+  });
+
+  it("dépense les atouts et ne crédite les handicaps qu’à hauteur de 7 points", () => {
+    const item = { id: "a", name: "Sens aiguisés", points: 3, category: "Physique", effect: "" } as const;
+    const flaw = { ...item, id: "b", name: "Ennemi", points: 5 };
+    const c = { ...base, merits: [item], flaws: [flaw, { ...flaw, id: "c", category: "Génétique" as const }] };
+    expect(creationBudget(c)).toMatchObject({ bonusUsed: 3, bonusBudget: 20, issues: [] });
+    const over = creationBudget({ ...c, flaws: [flaw, { ...flaw, id: "d" }] });
+    expect(over.bonusBudget).toBe(22);
+    expect(over.issues).toEqual([expect.stringContaining("Handicaps")]);
+    expect(creationBudget({ ...c, merits: [{ ...item, points: 21 }] }).issues.join()).toContain("21 dépensés sur 20");
+  });
+
+  it("applique l’autorisation du MJ à la création et en campagne", () => {
+    expect(playerCanEditMerits({ creationMode: true })).toBe(true);
+    expect(playerCanEditMerits({})).toBe(false);
+    expect(playerCanEditMerits({ creationMode: true, meritAccess: "gm" })).toBe(false);
+    expect(playerCanEditMerits({ meritAccess: "always" })).toBe(true);
   });
 
   it("signale les règles de création non respectées", () => {

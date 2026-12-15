@@ -35,7 +35,7 @@ export function useCharacter(uid: string, npc = false) {
   const data = useDoc<Character>(path);
   /** Écriture fusionnée : on passe toujours les objets imbriqués en entier (le faux Firebase fusionne à plat). */
   const save = useCallback((patch: Partial<Character>) => backend.setDoc<Partial<Character>>(path, patch, { merge: true }), [backend, path]);
-  return { data, save };
+  return { data, save, path };
 }
 
 /** Valeur à écrire pour fixer un trait à `value`. */

@@ -1,4 +1,5 @@
 import type { InventoryItem } from "./inventory";
+import type { MeritOrFlaw } from "./merits";
 /**
  * Règles de la fiche Mage 20e anniversaire (VF), résumées dans docs/regles-fiche-m20.md.
  * Ce module ne contient que des faits de jeu (listes, chiffres, barèmes) et des fonctions pures :
@@ -197,6 +198,10 @@ export interface Character {
   /** Paradoxe permanent : cases gravées sur la roue (p. 332). */
   paradoxPermanent?: number;
   backgrounds?: { name: string; rating: number }[];
+  merits?: MeritOrFlaw[];
+  flaws?: MeritOrFlaw[];
+  /** Par défaut, le propriétaire peut modifier ces deux listes pendant la création. */
+  meritAccess?: "creation" | "always" | "gm";
   /** Ancienne fiche : booléens ; nouvelle : types de dégâts. */
   health?: (Damage | boolean)[];
   focus?: Focus;
@@ -303,6 +308,18 @@ export function backgroundSpend(c: Character): number {
 
 export const sphereSpend = (c: Character) => sum(c.spheres);
 
+export function playerCanEditMerits(c: Character) {
+  return c.meritAccess === "always" || (c.meritAccess !== "gm" && !!c.creationMode);
+}
+
+/** Un handicap génétique compense une Amélioration et ne donne aucun bonus (p. 652). */
+export function meritTotals(c: Character) {
+  const points = (list: MeritOrFlaw[] = []) => list.reduce((sum, item) =>
+    Number.isSafeInteger(item.points) && item.points > 0 ? sum + item.points : sum, 0);
+  const flaws = points(c.flaws?.filter(item => item.category !== "Génétique"));
+  return { cost: points(c.merits), flaws, credit: Math.min(CREATION.flawsMax, flaws) };
+}
+
 // ---------------------------------------------------------------- budget de création (p. 252-253)
 
 export interface BudgetLine {
@@ -369,6 +386,10 @@ export function creationBudget(c: Character): CreationBudget {
   lines.push({ key: "wp", label: "Volonté au-delà de 5", used: 0, budget: 0, bonus: Math.max(0, wp - CREATION.willpower) * BONUS_COST.willpower });
   lines.push({ key: "q", label: "Quintessence au-delà de l'Avatar", used: 0, budget: 0, bonus: Math.ceil(Math.max(0, q - avatar) / 4) * BONUS_COST.quintessencePer4 });
 
+  const { cost, flaws, credit } = meritTotals(c);
+  if (cost) lines.push({ key: "merits", label: "Atouts", used: 0, budget: 0, bonus: cost });
+  if (flaws > CREATION.flawsMax) issues.push(`Handicaps : ${flaws} points. Seuls ${CREATION.flawsMax} comptent pour le budget.`);
+
   if (avatar < 1) issues.push("Avatar : 1 point au moins.");
   if (arete > CREATION.areteMax) issues.push(`Arété : ${CREATION.areteMax} au plus à la création.`);
   const spheres = c.spheres ?? {};
@@ -379,8 +400,9 @@ export function creationBudget(c: Character): CreationBudget {
   if ((c.focus?.instruments?.length ?? 0) < 7) issues.push("Focus : 7 instruments au moins.");
 
   const bonusUsed = lines.reduce((s, l) => s + l.bonus, 0);
-  if (bonusUsed > CREATION.bonus) issues.push(`Points de bonus : ${bonusUsed} dépensés sur ${CREATION.bonus}.`);
-  return { lines, bonusUsed, bonusBudget: CREATION.bonus, issues };
+  const bonusBudget = CREATION.bonus + credit;
+  if (bonusUsed > bonusBudget) issues.push(`Points de bonus : ${bonusUsed} dépensés sur ${bonusBudget}.`);
+  return { lines, bonusUsed, bonusBudget, issues };
 }
 
 /**
