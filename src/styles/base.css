@@ -21,9 +21,7 @@ body,
 
 body {
   margin: 0;
-  /* ciel de la planche : nuit marine et étoiles fines, jamais de halo */
-  background-color: var(--ink-0);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Ccircle cx='116.6' cy='54.3' r='0.5' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='295.7' cy='33.9' r='1.1' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='327.5' cy='77.3' r='0.5' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='150.5' cy='86.6' r='1.1' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='21.3' cy='203.6' r='0.6' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='207.8' cy='142.8' r='0.6' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='200.4' cy='47.9' r='0.9' fill='%23efe6cf' fill-opacity='0.35'/%3E%3Ccircle cx='194.6' cy='205.5' r='1.1' fill='%23efe6cf' fill-opacity='0.35'/%3E%3Ccircle cx='37.1' cy='205.6' r='0.6' fill='%23efe6cf' fill-opacity='0.5'/%3E%3Ccircle cx='35.1' cy='256.4' r='1.1' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='222.8' cy='178.7' r='1.1' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='279.8' cy='167.6' r='0.9' fill='%23efe6cf' fill-opacity='0.5'/%3E%3Ccircle cx='107.9' cy='286.0' r='0.6' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='206.8' cy='189.1' r='0.7' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='103.7' cy='352.9' r='0.5' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='59.4' cy='123.1' r='0.9' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='14.1' cy='240.6' r='1.1' fill='%23efe6cf' fill-opacity='0.5'/%3E%3Ccircle cx='122.4' cy='126.1' r='0.9' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='24.8' cy='33.7' r='0.7' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='250.9' cy='23.4' r='0.7' fill='%23efe6cf' fill-opacity='0.7'/%3E%3Ccircle cx='102.5' cy='138.9' r='0.7' fill='%23efe6cf' fill-opacity='0.25'/%3E%3Ccircle cx='338.6' cy='128.0' r='1.1' fill='%23efe6cf' fill-opacity='0.25'/%3E%3C/svg%3E");
+  background: radial-gradient(ellipse at 38% 30%, #101932, var(--ink-0) 78%) fixed;
   color: var(--text);
   font-family: var(--font-ui);
   font-size: var(--text-m);
@@ -105,7 +103,7 @@ table {
 }
 .btn:disabled {
   opacity: 0.65;
-  cursor: progress;
+  cursor: not-allowed;
 }
 .btn-primary {
   background: var(--gold);
@@ -191,6 +189,36 @@ table {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.night-sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  opacity: .46;
+  z-index: -1;
+}
+body:has(.login) .night-sky { opacity: .94; }
+body:has(.shell-atlas) .night-sky { display: none; }
+.sigil { flex: none; color: var(--sphere); width: 80px; height: auto; }
+.btn { border-radius: var(--radius-m); }
+.btn:not(.btn-primary) { box-shadow: none; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn-primary { background-image: linear-gradient(110deg, #fff4d652, transparent 80%); }
+.field, .field input, .field select, .field textarea, .page-body > * { min-width: 0; }
+button, summary, a { touch-action: manipulation; }
+dialog[open] { animation: rise-in var(--dur-m) var(--ease-out); }
+@keyframes rise-in { from { opacity: 0; translate: 0 8px; } }
+@keyframes celestial-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
 }

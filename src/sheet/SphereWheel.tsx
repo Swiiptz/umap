@@ -1,25 +1,30 @@
-import { RUNES, type SphereId } from "../ui/runes";
+import { useId, useState, type KeyboardEvent } from "react";
+import { RUNES, Rune, type SphereId } from "../ui/runes";
 import { SPHERES, WHEEL_SIZE, type Sphere } from "../rules/m20";
+import { ruleFor } from "../rules/wiki";
+import "./wheel.css";
 
-/** « Matière » → « matiere » : nom de la rune et du jeton de couleur. */
-export const sphereId = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase() as SphereId;
+export const sphereId = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() as SphereId;
 
-const C = 220;
-const polar = (r: number, deg: number) => {
+const C = 270;
+function polar(r: number, deg: number) {
   const a = (deg * Math.PI) / 180;
   return [C + Math.cos(a) * r, C + Math.sin(a) * r] as const;
-};
-/** Secteur d'anneau entre deux angles, pour les cases de la roue Quintessence / Paradoxe. */
-function arcCell(r0: number, r1: number, a0: number, a1: number) {
-  const [x0, y0] = polar(r1, a0);
-  const [x1, y1] = polar(r1, a1);
-  const [x2, y2] = polar(r0, a1);
-  const [x3, y3] = polar(r0, a0);
-  return `M${x0} ${y0}A${r1} ${r1} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z`;
+}
+
+function sector(inner: number, outer: number, start: number, end: number) {
+  return `M${polar(outer, start)}A${outer} ${outer} 0 0 1 ${polar(outer, end)}L${polar(inner, end)}A${inner} ${inner} 0 0 0 ${polar(inner, start)}Z`;
+}
+
+const ticks = Array.from({ length: 180 }, (_, i) =>
+  `M${polar(i % 5 === 0 ? 253 : 257, i * 2)}L${polar(261, i * 2)}`,
+).join("");
+
+function activate(e: KeyboardEvent, fn: () => void) {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    if (!e.repeat) fn();
+  }
 }
 
 export interface WheelAction {
@@ -28,141 +33,167 @@ export interface WheelAction {
   value: number;
 }
 
-/**
- * Roue des Sphères : les neuf Sphères en astrolabe autour de l'Arété.
- * Chaque Sphère porte sa rune et cinq points en arc ; au centre, la roue commune Quintessence / Paradoxe (20 cases).
- * Quintessence : sens horaire depuis le haut. Paradoxe : sens inverse. Paradoxe permanent : cases gravées.
- */
-export function SphereWheel({
-  spheres,
-  arete,
-  affinity,
-  quintessence,
-  paradox,
-  paradoxPermanent,
-  actionFor,
-  onAction,
-  onRule,
-}: {
+interface WheelProps {
   spheres: Record<string, number>;
   arete: number;
   affinity?: string;
   quintessence: number;
   paradox: number;
   paradoxPermanent: number;
-  /** Ce que permet le point `n` d'une Sphère (null = inerte), et la raison d'un blocage. */
   actionFor(s: Sphere, n: number): { kind: WheelAction["kind"] | null; title?: string };
   onAction(a: WheelAction): void;
-  /** Ouvre la fiche de règle d'une Sphère. */
   onRule(s: Sphere): void;
-}) {
-  const step = 360 / WHEEL_SIZE;
+}
+
+function ReserveRing({ quintessence: q, paradox: p, paradoxPermanent: pp, arete }: WheelProps) {
+  const pattern = useId();
+  return <g role="img" aria-label={`Arété ${arete}. Quintessence ${q}, Paradoxe ${p} dont ${pp} permanent. ${WHEEL_SIZE - q - p} cases libres.`}>
+    <defs>
+      <pattern id={pattern} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+        <rect width="6" height="6" fill="#792334" /><rect width="2.6" height="6" fill="var(--paradox)" />
+      </pattern>
+    </defs>
+    <circle cx={C} cy={C} r="141" fill="#060d20" stroke="var(--line-strong)" />
+    <circle cx={C} cy={C} r="99" fill="none" stroke="var(--line-strong)" />
+    <circle cx={C} cy={C} r="95" fill="none" stroke="var(--line)" strokeWidth="3" strokeDasharray="1 4"/>
+    {Array.from({ length: WHEEL_SIZE }, (_, i) => {
+      const start = -90 + i * 360 / WHEEL_SIZE;
+      const end = WHEEL_SIZE - i;
+      const state = i < q ? "q" : end <= pp ? "pp" : end <= p ? "p" : "empty";
+      return <path key={i} className={`wheel-cell is-${state}`} d={sector(104,136,start+.95,start+17.05)}
+        fill={state === "pp" ? `url(#${pattern})` : undefined} />;
+    })}
+    <path d="M270 124l4 9-4 9-4-9Z" fill="var(--gold-bright)" />
+    <text className="wheel-arete-label" x={C} y="222">Arété</text>
+    <text className="wheel-arete" x={C} y="275">{arete}</text>
+    <path d="M195 286H345M270 296V337" stroke="var(--line-strong)" />
+    <g className="wheel-balance">
+      <text x="231" y="316" fill="var(--paradox)">{p}</text>
+      <text x="309" y="316" fill="var(--quint)">{q}</text>
+      <path d="M250 323q-17 -2 -32 -12m-1 6v-8l9 -2" transform="translate(-1 8)" stroke="var(--paradox)" fill="none" />
+      <path d="M290 323q17 -2 32 -12m1 6v-8l-9 -2" transform="translate(1 8)" stroke="var(--quint)" fill="none" />
+    </g>
+  </g>;
+}
+
+/** L'éventail reprend le premier intitulé de chaque rang, comme le sommaire de l'article. */
+function RankFan({ sphere, rank, hovered, onRule, onAction, actionFor, paradox, quintessence }: {
+  sphere: Sphere;
+  rank: number;
+  hovered: number;
+} & Pick<WheelProps, "onRule" | "onAction" | "actionFor" | "paradox" | "quintessence">) {
+  const levels = ruleFor(sphere)?.original?.sphereRanks ?? [];
+  const angle = SPHERES.indexOf(sphere) * 40 - 90;
+  const [x,y] = polar(133, angle);
   return (
-    <svg className={`wheel${paradox >= WHEEL_SIZE ? " is-critical" : ""}`} viewBox="0 0 440 440" role="group" aria-label="Roue des Sphères">
-      {/* astrolabe : double filet extérieur, cercle des runes, rayons */}
-      <circle cx={C} cy={C} r={212} className="wheel-ring" />
-      <circle cx={C} cy={C} r={208} className="wheel-ring" />
-      <circle cx={C} cy={C} r={150} className="wheel-ring is-faint" />
-      <circle cx={C} cy={C} r={96} className="wheel-ring is-faint" />
-      <g className="wheel-decoration" aria-hidden="true">
-        <circle cx={C} cy={C} r={204} className="wheel-ring is-faint" strokeDasharray="1 9" />
-      {SPHERES.map((_, i) => {
-        const deg = -90 + i * 40 + 20;
-        const [x0, y0] = polar(96, deg);
-        const [x1, y1] = polar(208, deg);
-        return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} className="wheel-spoke" />;
-      })}
-
-      </g>
-      {/* roue Quintessence / Paradoxe */}
-      <g aria-hidden="true">
-        {Array.from({ length: WHEEL_SIZE }, (_, i) => {
-          const a0 = -90 + i * step + 1.5;
-          const a1 = -90 + (i + 1) * step - 1.5;
-          const fromEnd = WHEEL_SIZE - 1 - i;
-          const state = i < quintessence ? "q" : fromEnd < paradoxPermanent ? "pp" : fromEnd < paradox ? "p" : "";
-          return <path key={i} d={arcCell(70, 86, a0, a1)} style={{ transitionDelay: `${(state === "q" ? i : fromEnd) * 25}ms` }} className={`wheel-cell${state ? ` is-${state}` : ""}`} />;
+    <div className="rank-fan" data-sphere={sphereId(sphere)}
+      style={{ transformOrigin: `${(x - C + 137) / 2.74}% ${(y - C + 137) / 2.74}%` }}>
+      <div className="rank-title">
+        <Rune name={sphereId(sphere)} size={19} />{sphere} <span>{rank}/5</span>
+      </div>
+      <ol>
+        {levels.map(({ title }, i) => {
+          const n = i + 1;
+          const { kind, title: label } = actionFor(sphere, n);
+          return <li key={n} className={`${rank >= n ? "known" : ""}${n === hovered ? " targeted" : ""}`} aria-current={rank === n || undefined}>
+            <span className="rank-no">{n}</span>
+            <span>{title.split("/")[0]}</span>
+            {kind && <button className="rank-do" type="button" aria-label={label} onClick={() => onAction({ sphere, kind, value: n })}>
+              {kind === "raise" ? "Monter" : kind === "lower" ? "Baisser" : "Choisir"}
+            </button>}
+          </li>;
         })}
-      </g>
-      <text x={C} y={C + 8} className="wheel-arete" textAnchor="middle">
-        {arete}
-      </text>
-      <text x={C} y={C + 30} className="wheel-arete-label" textAnchor="middle">
-        Arété
-      </text>
+      </ol>
+      <div className="rank-pools" aria-hidden="true"><span>◆ {paradox}</span><span>◆ {quintessence}</span></div>
+      <button className="rank-rule btn btn-small" type="button" onClick={() => onRule(sphere)}>Lire la règle</button>
+    </div>
+  );
+}
 
+export function SphereWheel(props: WheelProps) {
+  const { spheres, affinity, onAction, onRule, actionFor } = props;
+  const [active, setActive] = useState<Sphere | null>(null);
+  const [hovered, setHovered] = useState(0);
+  const [locked, setLocked] = useState<Sphere | null>(null);
+  const current = active ?? locked;
+  const canHover = () => window.matchMedia("(hover: hover) and (min-width: 601px)").matches;
+  const id = useId();
+  const preview = (s: Sphere | null, n = 0) => {
+    setActive(s);
+    setHovered(n);
+  };
+  return <div className="astrolabe" onKeyDown={e => {
+    if (e.key === "Escape") { preview(null); setLocked(null); }
+  }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) preview(null); }}>
+    <svg className={`wheel${props.paradox >= WHEEL_SIZE ? " is-critical" : ""}`} viewBox="0 0 540 540"
+      role="group" aria-label="Roue des Sphères" onPointerLeave={() => preview(null)}>
+      <defs>
+        <radialGradient id={id}>
+          <stop stopColor="#0d1730"/><stop offset=".53" stopColor="#0e1c35"/>
+          <stop offset=".82" stopColor="#111c36"/><stop offset="1" stopColor="#060b19"/>
+        </radialGradient>
+      </defs>
+      <g stroke="var(--line-strong)" aria-hidden="true">
+        <circle cx={C} cy={C} r="265" fill={`url(#${id})`} />
+        <path d={ticks} strokeWidth=".85" className="wheel-ticks"/>
+        <circle cx={C} cy={C} r="250" fill="none" opacity=".58" />
+      </g>
+      <g onPointerEnter={() => preview(null)}><ReserveRing {...props} /></g>
       {SPHERES.map((s, i) => {
-        const id = sphereId(s);
+        const rune = sphereId(s);
         const deg = -90 + i * 40;
         const value = spheres[s] ?? 0;
-        const [nx, ny] = polar(150, deg);
-        // Étiquette au-dessus du nœud dans la moitié haute, en dessous ailleurs : jamais sur les anneaux.
-        const ly = Math.sin((deg * Math.PI) / 180) < 0 ? ny - 29 : ny + 37;
+        const [nx, ny] = polar(202, deg);
+        const ly = i === 3 || i === 4 || i === 5 || i === 6 ? ny + 38 : ny - 30;
         const isAffinity = affinity === s;
+        const show = () => {
+          if (window.matchMedia("(hover: none), (max-width: 600px)").matches) {
+            setLocked(locked === s ? null : s);
+            preview(null);
+          } else onRule(s);
+        };
         return (
-          <g key={s} className="wheel-sphere" style={{ ["--sphere" as string]: `var(--s-${id})` }}>
-            <g
-              className="wheel-open"
-              role="button"
-              aria-haspopup="dialog"
-              tabIndex={0}
-              aria-label={`${s} : ${value} sur 5`}
-              onClick={() => onRule(s)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onRule(s);
-                }
-              }}
-            >
-              <circle cx={nx} cy={ny} r={21} className={`wheel-node${isAffinity ? " is-affinity" : ""}`} />
-              {isAffinity && <circle cx={nx} cy={ny} r={25} className="wheel-node-ring" />}
-              <path d={RUNES[id]} transform={`translate(${nx - 12} ${ny - 12})`} className="wheel-rune" />
-              <text x={nx} y={ly} textAnchor="middle" className="wheel-label">
+          <g key={s} data-sphere={rune} className={`wheel-sphere${current === s ? " active" : ""}`}
+            onPointerEnter={e => { if (e.pointerType !== "touch" && canHover()) preview(s); }}>
+            <g className="wheel-open" role="button" tabIndex={0} aria-label={`${s} · ${value} sur 5${isAffinity ? ", affinité" : ""}`}
+              onClick={show} onFocus={e => { if (e.currentTarget.matches(":focus-visible")) preview(s); }} onKeyDown={e => activate(e, show)}
+              onPointerEnter={e => { if (e.pointerType !== "touch" && canHover()) preview(s); }}>
+              <path className="wheel-slice" d={sector(145,250,deg-20,deg+20)} />
+              {Array.from({ length: 5 }, (_, k) => <path key={k} d={sector(247,250,deg-19+k*8,deg-13+k*8)}
+                fill="var(--sphere)" opacity={k < value ? 1 : .22} />)}
+              <path className="wheel-spoke" d={`M${polar(145,deg-20)}L${polar(250,deg-20)}`} />
+              <circle cx={nx} cy={ny} r="20" className="wheel-node"/>
+              {isAffinity && <g transform={`translate(${nx} ${ny})`} className="wheel-affinity">
+                <circle r="26" fill="none" stroke="var(--sphere)" />
+                <path d="M-32 0l6 -4 6 4-6 4ZM32 0l-6 -4-6 4 6 4Z" fill="var(--sphere)" />
+              </g>}
+              <path d={RUNES[rune]} transform={`translate(${nx} ${ny}) scale(1.25) translate(-12 -12)`} className="wheel-rune" />
+              <text className="wheel-label" x={nx} y={ly}>
                 {s}
-                <tspan className="wheel-num" dx={5}>
-                  {value}
-                </tspan>
               </text>
             </g>
             {Array.from({ length: 5 }, (_, k) => {
               const n = k + 1;
-              const [dx, dy] = polar(116, deg - 16 + k * 8);
-              const on = n <= value;
+              const a = deg - 16 + k * 8;
+              const [dx, dy] = polar(162, a);
               const { kind, title } = actionFor(s, n);
-              const dot = <circle cx={dx} cy={dy} r={5} className={`wheel-dot${on ? " is-on" : ""}${kind ? ` is-${kind}` : ""}`} />;
-              if (!kind)
-                return (
-                  <g key={n} aria-hidden="true">
-                    {title && <title>{title}</title>}
-                    {dot}
-                  </g>
-                );
-              const act = () => onAction({ sphere: s, kind, value: n });
-              return (
-                <g
-                  key={n}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={title}
-                  className="wheel-hit"
-                  onClick={act}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      act();
-                    }
-                  }}
-                >
-                  <title>{title}</title>
-                  <circle cx={dx} cy={dy} r={10} className="wheel-hit-area" />
-                  {dot}
-                </g>
-              );
+              const act = () => { if (kind) onAction({ sphere: s, kind, value: n }); };
+              return <g key={n} className="wheel-hit" aria-label={title} role={kind ? "button" : undefined}
+                tabIndex={kind ? 0 : undefined} onPointerEnter={e => { if (e.pointerType !== "touch" && canHover()) preview(s,n); }}
+                onFocus={() => preview(s,n)} onClick={e => {
+                  if (!canHover() || (typeof PointerEvent !== "undefined" && e.nativeEvent instanceof PointerEvent && e.nativeEvent.pointerType === "touch")) {
+                    setLocked(s); preview(null);
+                  } else act();
+                }}
+                onKeyDown={e => activate(e, act)}>
+                <path d={sector(144,178,a-4,a+4)} fill="transparent" />
+                <circle cx={dx} cy={dy} r="6.3" className={`wheel-dot${n <= value ? " is-on" : ""}${kind ? ` is-${kind}` : ""}`} />
+              </g>;
             })}
           </g>
         );
       })}
     </svg>
-  );
+    {current && <RankFan paradox={props.paradox} quintessence={props.quintessence} sphere={current} rank={spheres[current] ?? 0} hovered={hovered} {...{ onRule, onAction, actionFor }} />}
+  </div>;
 }

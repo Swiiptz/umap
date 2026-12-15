@@ -1,0 +1,115 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useBackend } from "../data/BackendProvider";
+import { useCollection } from "../data/usePlaces";
+import { newId } from "../data/places";
+import { ficheTitle, fold, kindOf, sortFiches, type Fiche } from "../data/chronique";
+import { type Character } from "../rules/m20";
+import { Rune } from "../ui/runes";
+import { WikiArrow } from "../ui/WikiArrow";
+import { characterPath } from "../sheet/useCharacter";
+
+const displayName = (c: Character) => c.identity?.name?.trim() || "Sans nom";
+const byName = (a: string,b: string) => a.localeCompare(b,"fr", { numeric:true });
+
+/** Les données de jeu des PNJ restent privées, séparées des récits de la Chronique. */
+export function NpcRoster() {
+  const all = useCollection<Character>("npcs");
+  const journal = useCollection<Fiche>("journal");
+  const backend = useBackend();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [form, setForm] = useState<string | null>(null);
+  const [group, setGroup] = useState("");
+  const [name, setName] = useState("");
+  const [link, setLink] = useState("");
+  const [archives, setArchives] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error,setError] = useState("");
+  const names = [...new Set((all ?? []).map(f => f.data.npcGroup?.trim()).filter((v): v is string => !!v))].sort(byName);
+  const profiles = sortFiches((journal ?? []).filter(f => kindOf(f.data) === "pnj"));
+  const list = (all ?? []).filter(({data}) => !!data.archived === archives);
+  const groups = new Map<string,typeof list>();
+  for (const f of list) {
+    const key = f.data.npcGroup?.trim() || "";
+    if (!fold([displayName(f.data), f.data.identity?.concept, key].join(" ")).includes(fold(query.trim()))) continue;
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key)!.push(f);
+  }
+  const open = (id = "", c?: Character) => {
+    setError("");
+    setForm(id);
+    setGroup(c?.npcGroup ?? "");
+    setLink(c?.journalId ?? "");
+    setName(c?.identity?.name ?? "");
+  };
+  async function save(archive?: boolean) {
+    if (form === null || pending || (!form && !name.trim())) return;
+    setPending(true);
+    setError("");
+    try {
+      const id = form || newId();
+      const path = characterPath(id, true);
+      const npcGroup = names.find(g => fold(g) === fold(group.trim())) ?? group.trim();
+      if (form) {
+        await backend.modifyDoc<Character>(path, c => {
+          if (!c) throw new Error();
+          return archive === undefined ? { npcGroup, journalId: link } : { archived: archive };
+        });
+      } else {
+        await backend.setDoc<Character>(path, { identity: { name: name.trim() }, npcGroup, journalId: link, arete: 1, willpower: 5 });
+        navigate(`/personnages/pnj/${id}?vue=identite`);
+      }
+      setForm(null);
+    } catch { setError("Impossible d’enregistrer ce PNJ."); }
+    finally { setPending(false); }
+  }
+  return <section className="npc-roster" aria-label="Personnages non joueurs">
+    <div className="directory-tools">
+      <h2><Rune name="visage" />PNJ <span>{list.length}</span></h2>
+      <button type="button" className="btn btn-small" onClick={() => open()}>+ Nouveau PNJ</button>
+      {all?.some(f => f.data.archived) && <button type="button" className="btn btn-small" aria-pressed={archives} onClick={() => {setArchives(!archives); setForm(null);}}>Archives</button>}
+      <label className="field"><input type="search" aria-label="Rechercher un PNJ" placeholder="Nom, concept ou groupe…" value={query} onChange={e => setQuery(e.target.value)}/></label>
+    </div>
+    {form !== null && <form className="panel npc-form" onSubmit={e => {e.preventDefault(); void save();}} onKeyDown={e => { if (e.key === "Escape") setForm(null); }}>
+      {form ? <strong>{name || "Sans nom"}</strong> : <label className="field">Nom du PNJ<input required autoFocus value={name} onChange={e => setName(e.target.value)} /></label>}
+      <label className="field">Groupe
+        <input list="npc-groups" autoFocus={!!form} placeholder="Choisir ou créer un groupe" value={group} onChange={e => setGroup(e.target.value)} />
+        <datalist id="npc-groups">{names.map(g => <option value={g} key={g}/>)}</datalist>
+      </label>
+      <label className="field">Lien avec la Chronique
+        <select value={link} onChange={e => {
+          setLink(e.target.value);
+          const f = profiles.find(f => f.id === e.target.value);
+          if (!form && !name && f) setName(ficheTitle(f.data));
+        }}>
+          <option value="">Aucun</option>
+          {profiles.map(f => <option value={f.id} key={f.id}>{ficheTitle(f.data)}</option>)}
+        </select>
+      </label>
+      <div className="npc-actions">
+        <button type="submit" className="btn btn-small btn-primary" disabled={pending}>{form ? "Enregistrer" : "Créer la fiche"}</button>
+        <button type="button" className="btn btn-small" onClick={() => setForm(null)}>Annuler</button>
+        {form && <button type="button" className="btn btn-small" disabled={pending} onClick={() => void save(!archives)}>{archives ? "Restaurer" : "Archiver"}</button>}
+      </div>
+      {error && <span role="alert">{error}</span>}
+    </form>}
+    {!all ? <p role="status">Ouverture des PNJ…</p> : !groups.size && <p className="list-meta">{query ? "Aucun PNJ trouvé." : "Aucune fiche dans cette liste."}</p>}
+    {[...groups.keys()].sort((a,b) => !a ? 1 : !b ? -1 : byName(a,b)).map(key => {
+      const people = groups.get(key)!;
+      return <details key={key} className="npc-group" open>
+        <summary>{key || "Sans groupe"} <span>{people.length}</span></summary>
+        <ul>{people.sort((a,b) => byName(displayName(a.data),displayName(b.data))).map(({id,data:c}) =>
+          <li key={id}>
+            <Link to={`/personnages/pnj/${id}`}><span>{displayName(c)}<small>{c.identity?.concept || c.identity?.faction || "PNJ"}</small></span><WikiArrow/></Link>
+            <button type="button" className="btn btn-small" aria-label={`Classer ${displayName(c)}`} onClick={e => {
+              open(id,c);
+              e.currentTarget.closest("section")?.scrollIntoView({block:"start"});
+            }}>Classer</button>
+          </li>)}
+        </ul>
+      </details>;
+    })}
+    <Link to="/chronique/pnj">PNJ et factions de la Chronique <WikiArrow/></Link>
+  </section>;
+}

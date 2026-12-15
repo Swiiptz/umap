@@ -1,5 +1,5 @@
-import { Suspense, useLayoutEffect, useMemo } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
@@ -15,6 +15,7 @@ export interface PlacedModel {
   size: number;
   selected: boolean;
   hidden: boolean;
+  preview?: boolean;
 }
 
 interface View {
@@ -57,34 +58,76 @@ function ObliqueCamera({ view, width, height, mapHeight }: { view: View; width: 
   return null;
 }
 
-function Model({ item }: { item: PlacedModel }) {
+function contactTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 96;
+  const ctx = canvas.getContext("2d")!;
+  const gradient = ctx.createRadialGradient(48,48,0,48,48,48);
+  gradient.addColorStop(0,"#fff");
+  gradient.addColorStop(.52,"#ffffffad");
+  gradient.addColorStop(1,"#ffffff00");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,96,96);
+  return new THREE.CanvasTexture(canvas);
+}
+
+function Model({ item, contact }: { item: PlacedModel; contact: THREE.Texture }) {
   const { scene } = useGLTF(modelUrl(item.model));
-  const { object, scale, offset } = useMemo(() => {
+  const { object, footprint, offset, materials } = useMemo(() => {
     const clone = SkeletonUtils.clone(scene);
+    const materials: THREE.Material[] = [];
+    if (item.preview) {
+      const ghost = (source: THREE.Material) => {
+        const mat = source.clone();
+        mat.transparent = true;
+        mat.opacity *= .56;
+        mat.depthWrite = false;
+        materials.push(mat);
+        return mat;
+      };
+      clone.traverse(child => {
+        if (child instanceof THREE.Mesh) child.material = Array.isArray(child.material) ? child.material.map(ghost) : ghost(child.material);
+      });
+    }
     const box = new THREE.Box3().setFromObject(scene);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
     const footprint = Math.max(size.x, size.z) || 1;
-    const k = modelFootprint(item.model, item.size) / footprint;
-    return { object: clone, scale: k, offset: [-center.x, -box.min.y, -center.z] as [number, number, number] };
-  }, [scene, item.model, item.size]);
+    return { object: clone, footprint, materials, offset: [-center.x, -box.min.y, -center.z] as [number, number, number] };
+  }, [scene, item.preview]);
+  useEffect(() => () => materials.forEach(m => m.dispose()), [materials]);
+  const scale = modelFootprint(item.model, item.size) / footprint;
+  const stage = useRef<THREE.Group>(null);
+  const elapsed = useRef(item.preview || matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0);
+  useFrame(({invalidate},dt) => {
+    if (!stage.current || elapsed.current >= 1) return;
+    elapsed.current = Math.min(1, elapsed.current+Math.min(dt,.035)/.2);
+    const t = elapsed.current;
+    stage.current.position.y = 11 * (1-t)**3;
+    stage.current.scale.setScalar(1 - .11 * (1-t)**2 + .046 * Math.sin(t*Math.PI));
+    invalidate();
+  });
   const ground = modelFootprint(item.model, item.size) * 0.48;
 
   return (
     <group position={[item.x, 0, item.y]} rotation-y={(-item.rotation * Math.PI) / 180}>
       {/* ombre de contact : un disque sombre et doux pour poser le modèle sur la carte */}
-      <mesh rotation-x={-Math.PI / 2} position-y={0.05} renderOrder={-1}>
-        <circleGeometry args={[ground, 32]} />
-        <meshBasicMaterial color="#05060f" transparent opacity={0.16} depthWrite={false} />
+      <mesh rotation-x={-Math.PI / 2} position={[ground*.12,.05,-ground*.12]} renderOrder={-1}>
+        <planeGeometry args={[ground*3,ground*2.7]} />
+        <meshBasicMaterial map={contact} color="#090718" transparent opacity={item.preview ? .24 : .54} depthWrite={false} />
       </mesh>
+      {item.selected && <mesh rotation-x={-Math.PI / 2} position-y={.06}>
+        <planeGeometry args={[ground*3.5,ground*3.5]} />
+        <meshBasicMaterial map={contact} color={item.preview ? "#67dcff" : "#ffd891"} transparent opacity={.42} depthWrite={false}/>
+      </mesh>}
       {(item.selected || item.hidden) && (
         <mesh rotation-x={-Math.PI / 2} position-y={0.1}>
           <ringGeometry args={[ground * 1.08, ground * 1.08 + 1.2, 48]} />
-          <meshBasicMaterial color={item.selected ? "#ecdcb0" : "#8f8670"} transparent opacity={item.selected ? 0.95 : 0.6} depthWrite={false} />
+          <meshBasicMaterial color={item.preview ? "#72e0fb" : item.selected ? "#ffe5a7" : "#8f8670"} transparent opacity={item.selected ? 0.95 : 0.6} depthWrite={false} />
         </mesh>
       )}
-      <group scale={scale}>
-        <primitive object={object} position={offset} />
+      <group ref={stage}>
+        <group scale={scale}><primitive object={object} position={offset} /></group>
       </group>
     </group>
   );
@@ -103,15 +146,17 @@ export default function ModelLayer({
   height: number;
   mapHeight: number;
 }) {
+  const contact = useMemo(contactTexture,[]);
+  useEffect(() => () => contact.dispose(), [contact]);
   return (
     <Canvas className="pm-models" flat frameloop="demand" dpr={[1, 2]} gl={{ alpha: true, antialias: true }} camera={{ manual: true }} style={{ pointerEvents: "none" }}>
       <ObliqueCamera view={view} width={width} height={height} mapHeight={mapHeight} />
-      <hemisphereLight args={["#fff6e4", "#3a3550", 1.1]} />
+      <hemisphereLight args={["#ececff", "#4b395e", 1.35]} />
       <directionalLight position={[-1.4, 2, 1.6]} intensity={2.6} color="#fff1d6" />
-      <directionalLight position={[1.2, 1, -0.6]} intensity={0.5} color="#cfd8ff" />
+      <directionalLight position={[1.2, 1, -0.6]} intensity={1.05} color="#a6dcff" />
       {models.map((m) => (
         <Suspense key={m.key} fallback={null}>
-          <Model item={m} />
+          <Model item={m} contact={contact} />
         </Suspense>
       ))}
     </Canvas>

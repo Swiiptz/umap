@@ -387,3 +387,8 @@
 .wiki-directory-groups { display: block; columns: 13rem auto; column-gap: var(--space-6); }
 .wiki-directory-group { margin: 0; padding-top: var(--space-5); }
 .wiki-directory-group.is-spheres { column-span: all; grid-column: auto; }
+
+.wiki-page:not(.wiki-page-article) :is(.page-head, .page-body) { width: min(1120px,100%); }
+.wiki-recent { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; font-size: 1rem; }
+.wiki-recent span { color: var(--text-muted); }
+.wiki-recent button { margin-left:auto; }

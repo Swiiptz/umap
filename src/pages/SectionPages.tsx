@@ -1,201 +1,137 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { CharacterSheet } from "../sheet/CharacterSheet";
 import { useSession } from "../auth/SessionProvider";
-import type { DocSnapshot } from "../data/backend";
 import { useBackend, useDoc } from "../data/BackendProvider";
-import { ComingNext, PageFrame } from "./PageFrame";
-import { PIN_COLORS, mapImage, paths, pinIcon, type Favorites, type Pin, type PlaceMap } from "../data/places";
-import { useMaps } from "../data/usePlaces";
-import { PinGlyph } from "../ui/PinGlyph";
+import { PageFrame } from "./PageFrame";
+import { PIN_COLORS, mapImage, paths, pinIcon, seenBy, isRevealed, toggleFavorite, type Favorites, type Fog, type Pin, type PlaceMap, type PlaceNotes } from "../data/places";
+import { useCollection, useMaps } from "../data/usePlaces";
+import { realmById } from "../data/cosmology";
+import { fold } from "../data/chronique";
+import { MapGlyph, PinGlyph } from "../ui/PinGlyph";
+import { WikiArrow } from "../ui/WikiArrow";
+import { Sigil } from "../ui/Celestial";
+import { NpcRoster } from "./NpcRoster";
+import { Rune, SPHERES } from "../ui/runes";
+import { sphereId } from "../sheet/SphereWheel";
+import { HEALTH_LEVELS, readHealth, xpTotals, type Character } from "../rules/m20";
+import type { DocSnapshot } from "../data/backend";
 
-function useCollection<T>(path: string): DocSnapshot<T>[] | undefined {
-  const backend = useBackend();
-  const [docs, setDocs] = useState<DocSnapshot<T>[] | undefined>(undefined);
-  useEffect(() => backend.subscribeCollection<T>(path, setDocs), [backend, path]);
-  return docs;
-}
 
 export function LieuxPage() {
-  const { user, role } = useSession();
+  const { user } = useSession();
   const favorites = useDoc<Favorites>(paths.favorites(user.uid));
-  const { maps: allMaps } = useMaps();
-  if (favorites === undefined) return <PageFrame sphere="matiere" title="Lieux" />;
-  const maps = allMaps.filter((m) => favorites?.maps?.includes(m.key) || favorites?.pins?.some((p) => p.startsWith(m.key + "/")));
+  const { maps, loaded } = useMaps();
+  const [bookmarks, setBookmarks] = useState(false);
+  const [search, setSearch] = useState("");
+  const favored = (m: PlaceMap) => !!(favorites?.maps?.includes(m.key) || favorites?.pins?.some(p => p.startsWith(m.key + "/")));
+  const list = maps.filter(m => (!bookmarks || favored(m)) && fold([m.name, m.subtitle, realmById.get(m.realm)?.name].join(" ")).includes(fold(search.trim())))
+    .sort((a,b) => Number(favored(b))-Number(favored(a)) || a.name.localeCompare(b.name, "fr"));
   return (
-    <PageFrame sphere="matiere" title="Lieux">
-      {maps.length === 0 ? (
-        <div className="list places-empty">
-          <p>Aucun lieu favori.</p>
-          <Link to="/" className="btn">
-            Ouvrir l'Atlas
-          </Link>
-        </div>
-      ) : (
-        <ul className="list places-list">
-          {maps.map((m) => (
-            <FavoritePlace key={m.key} map={m} pinIds={(favorites?.pins ?? []).filter((p) => p.startsWith(m.key + "/")).map((p) => p.slice(m.key.length + 1))} isMj={role === "mj"} />
-          ))}
-        </ul>
-      )}
+    <PageFrame sphere="matiere" title="Lieux" className="collection-page">
+      <div className="directory-tools">
+        <button type="button" className="btn btn-small" aria-pressed={!bookmarks} onClick={() => setBookmarks(false)}>Toutes les cartes · {maps.length}</button>
+        <button type="button" className="btn btn-small" aria-pressed={bookmarks} onClick={() => setBookmarks(true)}><MapGlyph name="favori"/>Favoris</button>
+        <label className="field"><input type="search" aria-label="Rechercher une carte" placeholder="Lieu ou royaume…" value={search} onChange={e => setSearch(e.target.value)}/></label>
+      </div>
+      {!loaded || favorites === undefined ? <p role="status">Ouverture des cartes…</p> :
+        list.length ? <ul className="place-cards">
+          {list.map(m => <PlaceCard key={m.key} map={m} favorites={favorites} />)}
+        </ul> :
+        <section className="panel"><p>{search ? "Aucune carte ne correspond à la recherche." : bookmarks ? "Utilise l’étoile d’une carte ou d’un point pour le retrouver ici." : "Aucune carte ouverte pour le moment."}</p>
+          <Link to="/" className="btn">Ouvrir l’Atlas<WikiArrow /></Link>
+        </section>}
     </PageFrame>
   );
 }
 
-function FavoritePlace({ map, pinIds, isMj }: { map: PlaceMap; pinIds: string[]; isMj: boolean }) {
-  const pins = useCollection<Pin>(paths.pins(map.key));
-  const favPins = (pins ?? []).filter((p) => pinIds.includes(p.id) && (isMj || !p.data.hidden));
+function PlaceCard({ map, favorites }: { map: PlaceMap; favorites: Favorites | null }) {
+  const { role, user } = useSession();
+  const backend = useBackend();
+  const [error,setError] = useState(false);
+  const favorite = favorites?.maps?.includes(map.key) ?? false;
+  const ids = (favorites?.pins ?? []).filter(p => p.startsWith(map.key + "/")).map(p => p.slice(map.key.length + 1));
+  const pins = useCollection<Pin>(ids.length ? paths.pins(map.key) : null);
+  const notes = useDoc<PlaceNotes>(ids.length ? paths.notes(user.uid,map.key) : null);
+  const fog = useDoc<Fog>(ids.length ? paths.fog(map.key) : null);
+  const points = ids.flatMap(id => {
+    const mine = notes?.pins?.[id];
+    const data = mine ?? pins?.find(p => p.id === id)?.data;
+    if (!data || (role !== "mj" && (data.hidden || !seenBy(data.only,user.uid) || (!mine && (fog === undefined || !isRevealed(fog,data.x*map.width,data.y*map.height)))))) return [];
+    return [{ key: (mine ? "p:" : "s:")+id, data }];
+  });
   return (
-    <li className="places-item">
-      <Link to={`/lieux/${map.key}`} className="places-map">
-        <img src={mapImage(map)} alt="" width={120} height={90} loading="lazy" />
-        <span>
-          <span className="list-title">{map.name}</span>
-          <span className="list-meta">{map.subtitle}</span>
-        </span>
+    <li className="place-card">
+      <Link to={`/lieux/${map.key}`}>
+        <img src={mapImage(map)} alt="" loading={map.key === "edinburgh" ? "eager" : "lazy"} decoding="async" />
+        <div><h2>{map.name}</h2><p>{map.subtitle}</p>
+          <small>{realmById.get(map.realm)?.name} <WikiArrow /></small>
+        </div>
       </Link>
-      {favPins.length > 0 && (
-        <ul className="places-pins">
-          {favPins.map(({ id, data }) => (
-            <li key={id} style={{ ["--pin" as string]: data.color ?? PIN_COLORS[0] }}>
-              <PinGlyph icon={pinIcon(data.icon)} size={16} />
-              {data.name}
-            </li>
-          ))}
-        </ul>
-      )}
+      <button type="button" className="btn place-star" aria-label={`Favori · ${map.name}`} aria-pressed={favorite} onClick={() => {
+        setError(false);
+        void backend.modifyDoc<Favorites>(paths.favorites(user.uid), prev => ({ maps: toggleFavorite(prev?.maps, map.key) })).catch(() => setError(true));
+      }}><MapGlyph name="favori" filled={favorite} size={20} /></button>
+      {error && <p role="alert">Impossible d’enregistrer ce favori.</p>}
+      {points.length > 0 && <div className="places-pins">
+        {points.map(({ key, data }) => <Link key={key} to={`/lieux/${map.key}`}
+          state={{ focus: { map: map.key, item: key, x: data.x, y: data.y, at: Date.now(), zoom: 2.5 } }}
+          style={{ ["--pin" as string]: data.color ?? PIN_COLORS[0] }}>
+          <PinGlyph icon={pinIcon(data.icon)} size={16}/>{data.name}
+        </Link>)}
+      </div>}
     </li>
   );
 }
 
-interface CharacterSummary {
-  identity?: { name?: string; concept?: string; faction?: string };
-  creationMode?: boolean;
-}
-
 export function PersonnagesPage() {
-  const { role } = useSession();
-  return role === "mj" ? <AllCharacters /> : <OwnCharacter />;
+  const { user, role } = useSession();
+  const characters = useCollection<Character>(role === "mj" ? "characters" : null)?.filter(c => c.id !== user.uid);
+  return role === "mj" ? <PageFrame title="Personnages" sphere="psyche" className="collection-page">
+    <h2 className="roster-title"><Rune name="assemblee"/>Personnages joueurs <span>{characters?.length}</span></h2>
+    <CharacterList characters={characters}/>
+    <NpcRoster />
+  </PageFrame> : <CharacterSheet uid={user.uid} />;
 }
 
-/** Le MJ lit toute la collection ; un joueur ne lit que sa propre fiche, comme l'ancien site. */
-function AllCharacters() {
-  const characters = useCollection<CharacterSummary>("characters");
-  return <CharacterList role="mj" visible={characters} />;
-}
-
-/** Un joueur arrive directement sur sa fiche. */
-function OwnCharacter() {
-  const { user } = useSession();
-  return <CharacterSheet uid={user.uid} />;
-}
-
-/** Fiche d'un personnage précis (le MJ y arrive depuis la liste). */
-export function CharacterPage() {
+export function CharacterPage({ npc = false }: { npc?: boolean }) {
   const { uid } = useParams();
   const { user, role } = useSession();
-  if (!uid || (role !== "mj" && uid !== user.uid)) return <Navigate to="/personnages" replace />;
-  return <CharacterSheet uid={uid} />;
+  if (!uid || uid.includes("/") || (role !== "mj" && (npc || uid !== user.uid))) return <Navigate to="/personnages" replace />;
+  return <CharacterSheet uid={uid} npc={npc} />;
 }
 
-function CharacterList({ role, visible }: { role: "mj" | "joueur"; visible: DocSnapshot<CharacterSummary>[] | undefined }) {
-
-  return (
-    <PageFrame
-      sphere="psyche"
-      title="Personnages"
-      intro={role === "mj" ? "Toutes les fiches des joueurs." : "Ta fiche de personnage. Chaque fiche n'est visible que par son joueur et le MJ."}
-    >
-      {visible === undefined ? (
-        <p className="empty">Chargement des fiches…</p>
-      ) : visible.length === 0 ? (
-        <p className="empty">Aucune fiche pour l'instant.</p>
-      ) : (
-        <ul className="list">
-          {visible.map((c) => (
-            <li key={c.id}>
-              <span>
-                <Link className="list-title" to={`/personnages/${c.id}`}>
-                  {c.data.identity?.name || "Sans nom"}
-                </Link>
-                <span className="list-meta">
-                  {[c.data.identity?.concept, c.data.identity?.faction].filter(Boolean).join(" · ")}
-                </span>
-              </span>
-              <span className={c.data.creationMode ? "tag" : "tag tag-quiet"}>{c.data.creationMode ? "En création" : "En campagne"}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </PageFrame>
-  );
-}
-
-interface JournalEntry {
-  title?: string;
-  date?: string;
-}
-
-/** Date de séance lisible en français (« 21 nov. 2026 ») ; une valeur illisible reste telle quelle. */
-function formatDate(date?: string) {
-  if (!date) return "";
-  const d = new Date(date);
-  return Number.isNaN(d.getTime()) ? date : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
-}
-
-export function ChroniquePage() {
-  const entries = useCollection<JournalEntry>("journal");
-  return (
-    <PageFrame sphere="temps" title="Chronique" intro="Le carnet de campagne, la chronologie, le codex et les documents, saison par saison.">
-      <h2>Saison 1 · Édimbourg</h2>
-      {entries === undefined ? (
-        <p className="empty">Chargement du carnet…</p>
-      ) : entries.length === 0 ? (
-        <p className="empty">Aucune séance racontée pour l'instant.</p>
-      ) : (
-        <ul className="list">
-          {entries.map((e) => (
-            <li key={e.id}>
-              <span className="list-title">{e.data.title || "Séance sans titre"}</span>
-              <span className="list-meta num">{formatDate(e.data.date)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <ComingNext step="À venir, étapes 6 et 7">
-        Carnet et chronologie par saison, puis codex, documents, PNJ, factions et inventaire.
-      </ComingNext>
-    </PageFrame>
-  );
-}
-
-export function MjPage() {
-  const backend = useBackend();
-  const canReset = backend.kind === "mock" && "resetDemo" in backend;
-  return (
-    <PageFrame sphere="prime" title="Tableau de bord MJ" intro="État des PJ, déblocages, XP et préparation de séance.">
-      <ComingNext step="À venir, étape 8">
-        Le tableau de bord et le mode table arrivent à l'étape 8.
-      </ComingNext>
-      {canReset && (
-        <section className="panel">
-          <h2>Données de démo</h2>
-          <p className="list-meta">Remet la base locale de démonstration dans son état initial. N'affecte jamais la vraie campagne.</p>
-          <button type="button" className="btn" onClick={() => (backend as typeof backend & { resetDemo(): void }).resetDemo()}>
-            Réinitialiser la démo
-          </button>
-        </section>
-      )}
-    </PageFrame>
-  );
+export function CharacterList({ characters }: { characters?: DocSnapshot<Character>[] }) {
+  if (!characters) return <p role="status">Chargement des fiches…</p>;
+  if (!characters.length) return <p className="empty">Aucune fiche pour l’instant.</p>;
+  return <div className="character-list">
+    {characters.map(({id,data:c}) => {
+      const identity = c.identity;
+      const affinity = SPHERES.find(s => s === sphereId(identity?.affinitySphere ?? "")) ?? "prime";
+      const wounds = readHealth(c.health).filter(Boolean).length;
+      return <Link key={id} to={`/personnages/${id}`} className="character-card" data-sphere={affinity}>
+        <div className="character-summary">
+          <Sigil rune={affinity}/>
+          <div><h2>{identity?.name || "Sans nom"}</h2><p>{[identity?.concept,identity?.faction].filter(Boolean).join(" · ")}</p></div>
+          <WikiArrow/>
+        </div>
+        <dl>
+          <div><dt>Arété</dt><dd>{c.arete ?? 1}</dd></div>
+          <div><dt>Volonté</dt><dd>{Math.max(0,(c.willpower ?? 5) - (c.willpowerSpent ?? 0))}</dd></div>
+          <div><dt>Quintessence</dt><dd>{c.quintessence ?? 0}</dd></div>
+          <div><dt>Paradoxe</dt><dd>{c.paradox ?? 0}</dd></div>
+          <div><dt>XP</dt><dd>{xpTotals(c).available}</dd></div>
+        </dl>
+        <footer><span>{c.creationMode ? "En création" : "En campagne"}</span><span className={wounds ? "wounded" : ""}>{wounds ? HEALTH_LEVELS[wounds - 1].label : "Indemne"}</span></footer>
+      </Link>;
+    })}
+  </div>;
 }
 
 export function NotFoundPage() {
   return (
-    <PageFrame sphere="entropie" title="Ce chemin se perd dans l'Umbra" intro="Cette page n'existe pas, ou plus.">
-      <Link to="/" className="btn">
-        Revenir à l'Atlas
-      </Link>
+    <PageFrame sphere="entropie" title="Ce chemin se perd dans l’Umbra" intro="Cette page n’existe pas, ou plus.">
+      <Link to="/" className="btn">Revenir à l’Atlas</Link>
     </PageFrame>
   );
 }

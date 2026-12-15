@@ -253,7 +253,7 @@ function Island({ realm, skin }: { realm: Realm; skin: Skin }) {
 /** Orbe de Sphère : une bulle de verre colorée, avec un liseré de lumière. */
 /** Halo doux, fixe (pas de post-traitement, donc aucun clignotement). */
 let haloTexture: THREE.Texture | null = null;
-function getHalo() {
+export function getHalo() {
   if (haloTexture) return haloTexture;
   const c = document.createElement("canvas");
   c.width = c.height = 128;

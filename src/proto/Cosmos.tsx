@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, Line, OrbitControls, Sparkles, Stars } from "@react-three/drei";
-import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
+import { Firmament, LightDial, RealmAura } from "./CelestialLight";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { REALMS, STRATES, isVisible, realmById, type Realm, type Strate } from "../data/cosmology";
@@ -11,6 +11,9 @@ import { HorizonAurora } from "./livingModels";
 
 export interface CosmosProps {
   skin: Skin;
+  still?: boolean;
+  recenter?: number;
+  zoom?: { factor: number };
   unlocked: Set<string>;
   reveal: { id: string; at: number } | null;
   selected: string | null;
@@ -64,21 +67,21 @@ function LabelLayout() {
     }
     for (const e of LABELS.values()) {
       const want = shown.has(e.el) ? "1" : "0";
-      if (e.el.dataset.show !== want) e.el.dataset.show = want;
+      if (e.el.dataset.show !== want) {
+        e.el.dataset.show = want;
+        e.el.inert = want === "0";
+      }
     }
   });
   return null;
 }
-
-/** Post-traitement (lueur) : coupé le temps de diagnostiquer le clignotement. */
-const EFFECTS_ON = false;
 
 const BACKGROUND: Record<Skin, string> = {
   planetarium: "#060818",
   rosace: "#0b0910",
   carte: "#0f2a2a",
   diagramme: "#000000",
-  gravure: "#0d1026",
+  gravure: "#030616",
 };
 
 /** Un royaume est visible s'il est révélé et que son parent l'est aussi. */
@@ -87,7 +90,8 @@ export default function Cosmos(props: CosmosProps) {
   return (
     <Canvas
       camera={{ position: [0, 14, 40], fov: 40 }}
-      dpr={[1, 2]}
+      dpr={[1, 1.65]}
+      frameloop={props.still ? "demand" : "always"}
       onPointerMissed={() => onSelect(null)}
       gl={{ antialias: true }}
     >
@@ -105,21 +109,23 @@ export default function Cosmos(props: CosmosProps) {
       )}
       {skin === "gravure" && <HorizonAurora radius={15.5} dim={props.focus !== null && props.focus !== "horizon" && props.focus !== "lointaine"} />}
       <Strata skin={skin} overlay={props.overlay} focus={props.focus} />
-      {skin === "gravure" && <SeeThroughFloor />}
+      {skin === "gravure" && <>
+        <LightDial dim={!!props.selected || props.focus === "sombre"} />
+        <SeeThroughFloor />
+      </>}
       {props.unlocked.has("horizon") && props.focus === "lointaine" && (
         <group position={[0, 14, -40]} scale={1.4}>
           <Shenti skin={skin} />
         </group>
       )}
-      <LeyLines skin={skin} unlocked={props.unlocked} />
+      {!props.selected && <LeyLines skin={skin} unlocked={props.unlocked} />}
       <Sparkles count={90} scale={[46, 22, 46]} size={1.8} speed={0.15} opacity={0.35} color={skin === "diagramme" ? "#ffffff" : "#e6d6a8"} />
       <Suspense fallback={null}>
         <Realms {...props} />
       </Suspense>
       <LabelLayout />
       {skin === "gravure" && <FlyKeys />}
-      <CameraRig selected={props.selected} focus={props.focus} />
-      {EFFECTS_ON && <Effects skin={skin} />}
+      <CameraRig selected={props.selected} focus={props.focus} still={props.still} recenter={props.recenter} zoom={props.zoom} />
     </Canvas>
   );
 }
@@ -164,9 +170,9 @@ function FloorGeometry() {
     if (ref.current) ref.current.rotation.z += dt * 0.006;
   });
   return (
-    <group position={[0, -0.22, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+    <group position={[0, 0.63, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <group ref={ref} scale={1.62}>
-        <SacredGeometry ink="#c8b47a" opacity={0.8} paper="#0d1026" />
+        <SacredGeometry ink="#e5c584" opacity={0.34} paper="#0d1026" />
       </group>
     </group>
   );
@@ -174,14 +180,16 @@ function FloorGeometry() {
 
 /** Balade : ZQSD / WASD / flèches pour glisser sur le disque, R / F pour monter ou descendre, Maj pour aller vite. */
 function FlyKeys() {
+  const invalidate = useThree(s => s.invalidate);
   const keys = useRef(new Set<string>());
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null;
   const camera = useThree((s) => s.camera);
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || t?.closest("input,textarea,select,dialog,[contenteditable=true]")) return;
       keys.current.add(e.code);
+      invalidate();
     };
     const up = (e: KeyboardEvent) => keys.current.delete(e.code);
     const clear = () => keys.current.clear();
@@ -193,7 +201,7 @@ function FlyKeys() {
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", clear);
     };
-  }, []);
+  }, [invalidate]);
   const fwd = useMemo(() => new THREE.Vector3(), []);
   const right = useMemo(() => new THREE.Vector3(), []);
   const move = useMemo(() => new THREE.Vector3(), []);
@@ -217,6 +225,7 @@ function FlyKeys() {
     move.normalize().multiplyScalar(speed);
     camera.position.add(move);
     controls.target.add(move);
+    invalidate();
     controls.update();
   });
   return null;
@@ -226,7 +235,7 @@ function FlyKeys() {
 function Backdrop({ skin }: { skin: Skin }) {
   if (skin === "carte") return <PaintedNebula />;
   if (skin === "planetarium") return <Stars radius={60} depth={30} count={4000} factor={2.6} saturation={0} fade speed={0.3} />;
-  if (skin === "gravure") return <Stars radius={60} depth={30} count={2600} factor={2.2} saturation={0} fade speed={0.2} />;
+  if (skin === "gravure") return <Firmament />;
   if (skin === "rosace") return <Stars radius={70} depth={20} count={900} factor={2} saturation={0.4} fade speed={0.2} />;
   return <Stars radius={70} depth={20} count={600} factor={2} saturation={0} fade speed={0} />;
 }
@@ -382,8 +391,8 @@ function SacredGeometry({ ink = "#f4f1ea", opacity = 1, paper = "#000000" }: { i
     <group>
       <Line points={circle(11.8)} color={ink} lineWidth={2.2} transparent={faded} opacity={opacity} />
       <Line points={circle(12.15)} color={ink} lineWidth={1} transparent={faded} opacity={opacity} />
-      <Line points={triangle(11.8, Math.PI / 2)} color={ink} lineWidth={1.6} transparent={faded} opacity={opacity} />
-      <Line points={triangle(11.8, -Math.PI / 2)} color={ink} lineWidth={1.6} transparent={faded} opacity={opacity} />
+      <Line points={triangle(11.8, Math.PI / 2)} color={ink} lineWidth={faded ? 1.1 : 1.6} transparent={faded} opacity={faded ? .16 : opacity} />
+      <Line points={triangle(11.8, -Math.PI / 2)} color={ink} lineWidth={faded ? 1.1 : 1.6} transparent={faded} opacity={faded ? .16 : opacity} />
       {[3.4, 5.6, 8.6].map((r) => (
         <Line key={r} points={circle(r)} color={ink} lineWidth={0.8} transparent opacity={0.55 * opacity} />
       ))}
@@ -511,7 +520,7 @@ function Shenti({ skin }: { skin: Skin }) {
 }
 
 /** Royaumes révélés, avec leur apparition animée et leur étiquette. */
-function Realms({ skin, unlocked, reveal, selected, onSelect, overlay, focus }: CosmosProps) {
+function Realms({ skin, unlocked, reveal, selected, onSelect, overlay, focus, still }: CosmosProps) {
   return (
     <group>
       {REALMS.filter((r) => isVisible(r, unlocked)).map((r) => (
@@ -519,7 +528,7 @@ function Realms({ skin, unlocked, reveal, selected, onSelect, overlay, focus }: 
           key={`${r.id}-${skin}`}
           realm={r}
           skin={skin}
-          revealAt={reveal?.id === r.id ? reveal.at : null}
+          revealAt={!still && reveal?.id === r.id ? reveal.at : null}
           selected={selected === r.id}
           onSelect={onSelect}
           overlay={overlay}
@@ -554,11 +563,19 @@ function RealmNode({
   const ref = useRef<THREE.Group>(null);
   const flash = useRef<THREE.Mesh>(null);
   const [hover, setHover] = useState(false);
+  const leaving = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const highlight = (on: boolean) => {
+    if (leaving.current !== null) clearTimeout(leaving.current);
+    if (on) setHover(true);
+    else leaving.current = setTimeout(() => setHover(false), 80);
+  };
+  useEffect(() => () => { if (leaving.current !== null) clearTimeout(leaving.current); }, []);
   const isRing = realm.shape === "horizon";
   const bob = useMemo(() => seeded(realm.id)() * Math.PI * 2, [realm.id]);
 
   useEffect(() => {
-    document.body.style.cursor = hover ? "pointer" : "";
+    if (!hover) return;
+    document.body.style.cursor = "pointer";
     return () => {
       document.body.style.cursor = "";
     };
@@ -591,7 +608,7 @@ function RealmNode({
         entry = { el, world: labelWorld, priority };
         LABELS.set(realm.id, entry);
       }
-      entry.priority = priority;
+      entry.priority = otherSide && !selected && !hover ? -1 : priority;
       labelWorld.set(world.x, world.y + labelOffset * realm.size, world.z);
     }
     const g = ref.current;
@@ -607,29 +624,38 @@ function RealmNode({
         flash.current.scale.setScalar(realm.size * (1 + t * 4));
       }
     }
-    const target = (hover || selected ? 1.12 : 1) * k;
+    const target = (selected ? 1.08 : hover ? 1.035 : 1) * k;
     g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, target * realm.size, revealAt !== null && k < 1 ? 1 : 0.15));
     if (!isRing && realm.shape !== "ink") g.position.y = Math.sin(clock.elapsedTime * 0.6 + bob) * 0.08;
   });
 
-  const labelOffset = realm.shape === "chalice" ? 5.4 : realm.shape === "storm" ? 0.9 : realm.shape === "bowl" ? 0.55 : realm.shape === "ink" ? 0.2 : realm.shape === "orb" ? 1.5 : realm.shape === "earth" ? 1.75 : 1.3;
+  const labelOffset = realm.shape === "chalice" ? 6.35 : realm.shape === "storm" ? 0.9 : realm.shape === "bowl" ? 0.55 : realm.shape === "ink" ? 0.2 : realm.shape === "orb" ? 1.5 : realm.shape === "earth" ? 1.75 : 1.3;
 
   return (
     <group position={realm.pos}>
-      <group
-        ref={ref}
-        scale={revealAt !== null ? 0.001 : realm.size}
+      {skin === "gravure" && <RealmAura realm={realm} active={selected || hover}
+        revealing={revealAt !== null && performance.now() - revealAt < 1600} />}
+      {/* Zone fixe indépendante du flottement, de l'échelle et des effets transparents. */}
+      <mesh scale={realm.size} position-y={realm.shape === "chalice" ? 2.5 * realm.size : 0}
         onClick={(e) => {
+          if (e.delta > 5) return;
           e.stopPropagation();
           onSelect(realm.id);
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
-          setHover(true);
+          highlight(true);
         }}
-        onPointerOut={() => setHover(false)}
+        onPointerOut={() => highlight(false)}
       >
-        <RealmModel realm={realm} skin={skin} />
+        {realm.shape === "chalice" ? <capsuleGeometry args={[1.18, 3.25, 6, 14]}/> :
+          <sphereGeometry args={[realm.shape === "earth" ? 1.29 : 1.07, 24, 16]} />}
+        <meshBasicMaterial colorWrite={false} depthWrite={false} />
+      </mesh>
+      <group ref={ref} scale={revealAt !== null ? 0.001 : realm.size}>
+        <Suspense fallback={<Halo color={realm.accent} size={2.6} opacity={.8} />}>
+          <RealmModel realm={realm} skin={skin} />
+        </Suspense>
       </group>
       {/* ancrage : un fil de lumière jusqu'au sol et un cercle qui marque sa place sur la carte */}
       {skin === "gravure" && DISC_STRATES.has(realm.strate) && (
@@ -654,6 +680,8 @@ function RealmNode({
             type="button"
             className={`realm-label realm-label-${skin}${selected ? " is-selected" : ""}${MAJOR.has(realm.id) ? " is-major" : ""}`}
             style={{ ["--realm" as string]: realm.accent }}
+            onPointerEnter={() => highlight(true)}
+            onPointerLeave={() => highlight(false)}
             onClick={() => onSelect(realm.id)}
           >
             {realm.name.split(" —")[0]}
@@ -672,7 +700,7 @@ function RealmNode({
 }
 
 /** Caméra : vue d'ensemble plongeante ; chaque strate a son point de vue ; un royaume choisi attire la caméra. */
-const ELEVATION = 0.72;
+const ELEVATION = 0.58;
 
 /** Points de vue par strate : cible, distance, inclinaison (radians au-dessus du disque). */
 const VIEWS: Record<Strate, { target: [number, number, number]; dist: number; elev: number }> = {
@@ -688,12 +716,15 @@ const VIEWS: Record<Strate, { target: [number, number, number]; dist: number; el
 /** Rayon de chaque strate (bord extérieur), pour la cadrer à l'écran. */
 const STRATE_RADIUS: Record<Strate, number> = { centre: 3.5, proche: 9.5, moyenne: 15.4, horizon: 16.5, lointaine: 22, haut: 5, sombre: 6.5 };
 
-function CameraRig({ selected, focus }: { selected: string | null; focus: Strate | null }) {
+function CameraRig({ selected, focus, recenter, zoom, still }: Pick<CosmosProps, "selected" | "focus" | "recenter" | "zoom" | "still">) {
   const controls = useRef<OrbitControlsImpl>(null);
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const scene = useThree((s) => s.scene);
-  const focusUntil = useRef(0);
+  const flight = useRef<number | null>(null);
+  const from = useRef(new THREE.Vector3());
+  const fromCam = useRef(new THREE.Vector3());
+  const initialized = useRef(false);
   const goal = useRef(new THREE.Vector3());
   const goalCam = useRef(new THREE.Vector3());
   const home = useRef(44);
@@ -709,7 +740,7 @@ function CameraRig({ selected, focus }: { selected: string | null; focus: Strate
       cam.updateProjectionMatrix();
     }
     const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-    home.current = Math.min(95, Math.max(16 / t, 22 / (t * aspect)));
+    home.current = Math.min(100, Math.max(17.6 / t, 23 / (t * aspect)));
     // le brouillard suit la distance : il estompe l'arrière du disque sans jamais avaler le devant
     if (scene.fog instanceof THREE.Fog) {
       scene.fog.near = home.current + 12;
@@ -720,7 +751,7 @@ function CameraRig({ selected, focus }: { selected: string | null; focus: Strate
   useEffect(() => {
     const c = controls.current;
     if (!c) return;
-    const az = Math.atan2(camera.position.x - c.target.x, camera.position.z - c.target.z);
+    const az = !focus && !selected ? 0 : Math.atan2(camera.position.x - c.target.x, camera.position.z - c.target.z);
     const place = (target: [number, number, number], dist: number, elev: number) => {
       goal.current.set(...target);
       goalCam.current.set(
@@ -735,14 +766,22 @@ function CameraRig({ selected, focus }: { selected: string | null; focus: Strate
       // la trajectoire ne traverse ni la Terre ni le Haut-Umbra
       const radial = Math.hypot(r.pos[0], r.pos[2]);
       const yaw = radial > 0.5 ? Math.atan2(r.pos[0], r.pos[2]) : Math.atan2(camera.position.x - c.target.x, camera.position.z - c.target.z);
-      const d = 4.5 + r.size * 2.5; // assez près pour voir la miniature
+      const d = (r.shape === "chalice" ? 9 : Math.max(3, r.size * (r.shape === "serpent" ? 7 : 5.3)))
+        * (size.width < 900 ? 1.23 : 1); // assez près pour voir la miniature
       const elev = r.strate === "sombre" ? 0.35 : 0.55;
       goal.current.set(...r.pos);
+      if (r.shape === "chalice") goal.current.y += r.size * 2.55;
+      if (size.width < 900) goal.current.y -= d * .23;
       goalCam.current.set(
         r.pos[0] + Math.sin(yaw) * Math.cos(elev) * d,
-        r.pos[1] + Math.sin(elev) * d,
+        r.pos[1] + Math.sin(elev) * d + (r.shape === "chalice" ? 1.8 : 0),
         r.pos[2] + Math.cos(yaw) * Math.cos(elev) * d,
       );
+      if (size.width >= 900) {
+        const offset = new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)).multiplyScalar(-d * .085);
+        goalCam.current.add(offset);
+        goal.current.add(offset);
+      }
     } else if (focus) {
       const v = VIEWS[focus];
       // cadrer la strate selon la forme de l'écran : en hauteur sur grand écran, en largeur en portrait
@@ -754,15 +793,39 @@ function CameraRig({ selected, focus }: { selected: string | null; focus: Strate
     } else {
       place([0, 0, 0], home.current, ELEVATION);
     }
-    focusUntil.current = performance.now() + 1600;
-  }, [selected, focus, camera, size.width, size.height]);
+    if (!initialized.current || still) {
+      initialized.current = true;
+      c.target.copy(goal.current);
+      camera.position.copy(goalCam.current);
+      c.update();
+      flight.current = null;
+    } else {
+      from.current.copy(c.target);
+      fromCam.current.copy(camera.position);
+      flight.current = performance.now();
+    }
+  }, [selected, focus, camera, size.width, size.height, recenter, still]);
+
+  useEffect(() => {
+    const c = controls.current;
+    if (!zoom || !c) return;
+    const dist = camera.position.distanceTo(c.target);
+    if (!dist) return;
+    flight.current = null;
+    camera.position.sub(c.target).setLength(THREE.MathUtils.clamp(dist * zoom.factor, 1.6, 106)).add(c.target);
+    c.update();
+  }, [zoom, camera]);
 
   useFrame(() => {
     const c = controls.current;
-    if (!c || performance.now() > focusUntil.current) return;
-    c.target.lerp(goal.current, 0.07);
-    camera.position.lerp(goalCam.current, 0.07);
+    if (!c || flight.current === null) return;
+    const t = Math.min(1, (performance.now() - flight.current) / 1050);
+    const k = t * t * (3 - 2 * t);
+    c.target.lerpVectors(from.current, goal.current, k);
+    camera.position.lerpVectors(fromCam.current, goalCam.current, k);
+    camera.position.y += (focus === "sombre" ? -1 : 1) * Math.sin(t*Math.PI) * Math.min(4, fromCam.current.distanceTo(goalCam.current)*.12);
     c.update();
+    if (t >= 1) flight.current = null;
   });
 
   return (
@@ -770,10 +833,11 @@ function CameraRig({ selected, focus }: { selected: string | null; focus: Strate
       ref={controls}
       makeDefault
       target={[0, 0, 0]}
-      enableDamping
+      onStart={() => { flight.current = null; }}
+      enableDamping={!still}
       dampingFactor={0.08}
-      minDistance={5}
-      maxDistance={85}
+      minDistance={1.6}
+      maxDistance={106}
       minPolarAngle={0.1}
       maxPolarAngle={Math.PI - 0.3}
       enablePan
@@ -839,7 +903,11 @@ function SeeThroughFloor() {
       if (!mat || o.renderOrder === FLOOR_ORDER) return;
       const transparent = Array.isArray(mat) ? mat.some((m) => m.transparent) : mat.transparent;
       if (!transparent) return;
-      box.setFromObject(o);
+      const geometry = (o as THREE.Mesh).geometry;
+      if (!geometry) return;
+      if (!geometry.boundingBox) geometry.computeBoundingBox();
+      if (!geometry.boundingBox) return;
+      box.copy(geometry.boundingBox).applyMatrix4(o.matrixWorld);
       if (!box.isEmpty()) o.renderOrder = box.max.y < -0.35 ? UNDER_ORDER : o.renderOrder === UNDER_ORDER ? 0 : o.renderOrder;
     });
   });
@@ -872,9 +940,10 @@ function Strata({ skin, overlay, focus }: { skin: Skin; overlay: RefObject<HTMLD
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]} renderOrder={soft ? FLOOR_ORDER : -2}>
         <circleGeometry args={[soft ? 23.5 : 22.2, 160]} />
         <meshBasicMaterial
+          depthWrite={!soft}
           color={floor}
           transparent={soft || focus === "sombre"}
-          opacity={focus === "sombre" ? 0.35 : soft ? 0.86 : 1}
+          opacity={focus === "sombre" ? 0.35 : soft ? 0.76 : 1}
           alphaMap={soft ? fadeRing(0, 21.4, 2.1) : null}
           side={THREE.FrontSide}
         />
@@ -957,25 +1026,11 @@ function LeyLine({ realm, skin }: { realm: Realm; skin: Skin }) {
   const color = skin === "diagramme" ? "#ffffff" : realm.accent;
   return (
     <group>
-      <Line points={pts} color={color} lineWidth={0.7} transparent opacity={0.18} />
+      <Line points={pts} color={color} lineWidth={1} transparent opacity={0.36} />
       <group ref={spark}>
-        <Halo color={color} size={0.45} opacity={0.8} />
+        <Halo color={color} size={1.18} opacity={1} />
+        <mesh><sphereGeometry args={[.044,8,6]} /><meshBasicMaterial color="#fff4dd" toneMapped={false}/></mesh>
       </group>
     </group>
-  );
-}
-
-function Effects({ skin }: { skin: Skin }) {
-  if (skin === "diagramme") return null;
-  return (
-    <EffectComposer>
-      <Bloom
-        intensity={skin === "gravure" ? 0.8 : skin === "rosace" ? 1.1 : skin === "planetarium" ? 0.9 : 0.35}
-        luminanceThreshold={skin === "gravure" ? 0.9 : skin === "carte" ? 0.75 : 0.35}
-        luminanceSmoothing={0.3}
-        mipmapBlur
-      />
-      <Vignette eskil={false} offset={0.25} darkness={skin === "carte" ? 0.75 : 0.6} />
-    </EffectComposer>
   );
 }

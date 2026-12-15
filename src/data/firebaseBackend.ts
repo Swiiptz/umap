@@ -13,6 +13,7 @@ import {
   getDocs,
   getFirestore,
   onSnapshot,
+  runTransaction,
   setDoc as fbSetDoc,
 } from "firebase/firestore";
 import { firebaseConfig } from "../config";
@@ -49,6 +50,15 @@ export function createFirebaseBackend(): Backend {
     },
     async setDoc(path, data, options) {
       await fbSetDoc(doc(db, path), data, { merge: options?.merge ?? false });
+    },
+    async modifyDoc<T extends object>(path: string | string[], patch: (data: T | null, path: string) => Partial<T>) {
+      const refs = (Array.isArray(path) ? path : [path]).map(key => doc(db, key));
+      await runTransaction(db, async tx => {
+        const snaps = await Promise.all(refs.map(ref => tx.get(ref)));
+        for (const snap of snaps) {
+          tx.set(snap.ref, patch(snap.exists() ? snap.data() as T : null, snap.ref.path), { merge: true });
+        }
+      });
     },
     async deleteDoc(path) {
       await fbDeleteDoc(doc(db, path));

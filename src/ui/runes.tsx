@@ -66,6 +66,38 @@ export const RUNES = {
   secret: "M3.5 12c4.5-5.5 12.5-5.5 17 0-4.5 5.5-12.5 5.5-17 0zM12 10.5v3M4 20L20 4",
   apport: "M19 3C11.5 5 7.5 10.5 6.5 18M6.5 18L4 21M10 11.5l5 .5M8.5 15l4 .3",
   sceau: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v10M7.7 9.5l8.6 5M16.3 9.5l-8.6 5",
+
+  // sigils de la Chronique : un trait par famille de fiche
+  // carnet : hampe-reliure entre deux pages
+  carnet: "M12 5v15M12 5C9.5 4 6.5 4 4 5v14c2.5-1 5.5-1 8 0M12 5c2.5-1 5.5-1 8 0v14c-2.5-1-5.5-1-8 0",
+  // visage : un ovale sur sa hampe, deux points de regard
+  visage: "M12 3.5c3 0 5 2.5 5 5.75S15 15 12 15s-5-2.5-5-5.75S9 3.5 12 3.5zM12 15v6M8 21h8M10 9v.5M14 9v.5",
+  // bannière : hampe portant une flamme fourchue
+  banniere: "M6 3v18M6 4.5h12l-3.5 4 3.5 4H6",
+  // missive : pli fermé, cachet sous le rabat
+  missive: "M3.5 6h17v12h-17zM3.5 6l8.5 6.5L20.5 6M12 12.5v3.5",
+  // grimoire : volume fermé, nerf du dos, fermoir
+  grimoire: "M6 3.5h12v17H6zM9 3.5v17M18 10.5h-3v3h3",
+  // jalon : hampe du temps marquée de deux losanges et de leurs repères
+  jalon: "M12 3v18M12 5.5l2 2-2 2-2-2zM12 14.5l2 2-2 2-2-2zM15 7.5h5M4 16.5h5",
+  // assemblée : trois hampes sous un même toit
+  assemblee: "M6 9v9M12 6v12M18 9v9M3.5 18h17M6 9l6-3 6 3",
+  // cliché : cadre, soufflet et œil
+  cliche: "M4 7h16v12H4zM9 7l1.5-2.5h3L15 7M12 10a3 3 0 1 1 0 6 3 3 0 0 1 0-6z",
+  // gazette : colonnes et gros titre
+  gazette: "M4 4.5h16v15H4zM7 8h10M7 11.5h4M7 14.5h4M7 17h4M13.5 11.5h3.5v5.5h-3.5z",
+  // rapport : feuillet corné, lignes tapées
+  rapport: "M6 3.5h9l3 3v14H6zM15 3.5v3h3M9 10.5h6M9 13.5h6M9 16.5h3",
+  // pièce : objet quelconque, une marque en T
+  piece: "M5 4.5h14v15H5zM9 9h6M12 9v6.5",
+
+  // outils d'écriture
+  liste: "M9 6h11M9 12h11M9 18h11M4 6h1.5M4 12h1.5M4 18h1.5",
+  numeros: "M10 6h10M10 12h10M10 18h10M4.5 4v4M3.5 10.5h2.5l-2.5 3.5h2.5M3.5 16.5h2.5v3.5h-2.5M4.5 18.25h1.5",
+  citation: "M5 5v14M9 8h11M9 12h11M9 16h7",
+  filet: "M3.5 12h17M9 8.5l3 3.5 3-3.5M9 15.5l3-3.5 3 3.5",
+  annuler: "M8.5 5.5L4 10l4.5 4.5M4 10h10.5a4.5 4.5 0 0 1 0 9H11",
+  refaire: "M15.5 5.5L20 10l-4.5 4.5M20 10H9.5a4.5 4.5 0 0 0 0 9H13",
 } as const;
 
 export type RuneName = keyof typeof RUNES;

@@ -26,6 +26,8 @@ export interface Backend {
 
   getDoc<T>(path: string): Promise<T | null>;
   setDoc<T extends object>(path: string, data: T, options?: { merge?: boolean }): Promise<void>;
+  /** Fusion atomique pour les opérations à plusieurs auteurs (royaumes et XP). */
+  modifyDoc<T extends object>(path: string | string[], patch: (data: T | null, path: string) => Partial<T>): Promise<void>;
   deleteDoc(path: string): Promise<void>;
   listCollection<T>(path: string): Promise<DocSnapshot<T>[]>;
 

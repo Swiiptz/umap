@@ -161,6 +161,7 @@ function RuneFrieze() {
 
 const NAV: { id: Strate | null; label: string }[] = [
   { id: null, label: "Vue d'ensemble" },
+  { id: "centre", label: "Terre" },
   { id: "haut", label: "Haut-Umbra" },
   { id: "proche", label: "Umbra proche" },
   { id: "moyenne", label: "Umbra moyenne" },
@@ -170,7 +171,7 @@ const NAV: { id: Strate | null; label: string }[] = [
 ];
 
 /** Les strates de l'Umbra, de haut en bas : la légende sert aussi à naviguer. */
-export function StrataNav({ focus, unlocked, onFocus }: { focus: Strate | null; unlocked: Set<string>; onFocus(f: Strate | null): void }) {
+export function StrataNav({ focus, unlocked, onFocus, discoveredOnly = false }: { focus: Strate | null; unlocked: Set<string>; discoveredOnly?: boolean; onFocus(f: Strate | null): void }) {
   const count = (s: Strate) => {
     const all = REALMS.filter((r) => r.strate === s);
     return { seen: all.filter((r) => isVisible(r, unlocked)).length, total: all.length };
@@ -189,13 +190,14 @@ export function StrataNav({ focus, unlocked, onFocus }: { focus: Strate | null; 
       <ol ref={listRef}>
         {NAV.map((n) => {
           const c = n.id ? count(n.id) : null;
+          if (discoveredOnly && c && !c.seen) return null;
           return (
             <li key={n.id ?? "all"}>
               <button type="button" aria-current={focus === n.id ? "true" : undefined} onClick={() => onFocus(n.id)}>
                 <span>{n.label}</span>
                 {c && (
                   <span className="strata-count">
-                    {c.seen}/{c.total}
+                    {discoveredOnly ? c.seen : `${c.seen}/${c.total}`}
                   </span>
                 )}
               </button>
@@ -211,8 +213,10 @@ export function StrataNav({ focus, unlocked, onFocus }: { focus: Strate | null; 
 export function RealmSheet({ realm, onClose, actions }: { realm: Realm; onClose(): void; actions?: ReactNode }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    closeRef.current?.focus({ preventScroll: true });
+  }, [realm]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector("dialog[open]") && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [realm, onClose]);

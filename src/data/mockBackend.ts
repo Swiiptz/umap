@@ -109,6 +109,18 @@ export function createMockBackend(): Backend & { resetDemo(): void } {
       persist();
       notify(path);
     },
+    async modifyDoc<T extends object>(path: string | string[], patch: (data: T | null, path: string) => Partial<T>) {
+      const paths = Array.isArray(path) ? path : [path];
+      const next = { ...docs };
+      for (const key of paths) {
+        assertDocPath(key);
+        const data = key in docs ? clone(docs[key]) as T : null;
+        next[key] = clone({ ...data, ...patch(data, key) });
+      }
+      docs = next;
+      persist();
+      paths.forEach(notify);
+    },
     async deleteDoc(path) {
       assertDocPath(path);
       const { [path]: _removed, ...rest } = docs;

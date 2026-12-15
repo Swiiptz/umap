@@ -3,12 +3,14 @@ import { HashRouter, Navigate, Route, Routes, useParams } from "react-router-dom
 import { LoginPage } from "./auth/LoginPage";
 import { SessionProvider, useSessionState } from "./auth/SessionProvider";
 import { BackendProvider } from "./data/BackendProvider";
-import { CharacterPage, ChroniquePage, LieuxPage, MjPage, NotFoundPage, PersonnagesPage } from "./pages/SectionPages";
+import { MjPage } from "./pages/MjPage";
+import { CharacterPage, LieuxPage, NotFoundPage, PersonnagesPage } from "./pages/SectionPages";
 import { RulesPage } from "./pages/RulesPage";
 import { PlaceMapPage } from "./pages/PlaceMapPage";
 import { AppShell } from "./shell/AppShell";
 
 // La scène 3D est lourde : chargée seulement quand on ouvre l'Atlas.
+const ChroniquePage = lazy(() => import("./pages/chronique/ChroniquePage").then((m) => ({ default: m.ChroniquePage })));
 const AtlasPage = lazy(() => import("./pages/AtlasPage").then((m) => ({ default: m.AtlasPage })));
 
 const ProtoPage = lazy(() => import("./proto/ProtoPage").then((m) => ({ default: m.ProtoPage })));
@@ -40,7 +42,7 @@ function Gate() {
 
   return (
     <Routes>
-      <Route path="essai/:variant" element={<Essai />} />
+      <Route path="essai/:variant" element={isMj ? <Essai /> : <Navigate to="/" replace />} />
       <Route path="essai" element={<Navigate to="/essai/planetarium" replace />} />
       <Route element={<AppShell />}>
         <Route
@@ -54,10 +56,18 @@ function Gate() {
         <Route path="lieux" element={<LieuxPage />} />
         <Route path="lieux/:place" element={<PlaceMapPage />} />
         <Route path="personnages" element={<PersonnagesPage />} />
+        <Route path="personnages/pnj/:uid" element={<CharacterPage npc />} />
         <Route path="personnages/:uid" element={<CharacterPage />} />
         <Route path="regles/:article?" element={<RulesPage />} />
         <Route path="wiki" element={<Navigate to="/regles" replace />} />
-        <Route path="chronique" element={<ChroniquePage />} />
+        <Route
+          path="chronique/:kind?/:id?"
+          element={
+            <Suspense fallback={<Boot label="Ouverture de la chronique…" />}>
+              <ChroniquePage />
+            </Suspense>
+          }
+        />
         <Route path="mj" element={isMj ? <MjPage /> : <Navigate to="/" replace />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

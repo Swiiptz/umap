@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ruleArticle, rulePath, searchRules, wikiSections } from "../rules/wikiIndex";
 import { RuleArticleContent, type RuleTarget } from "../sheet/RulePanel";
 import { Rune, type RuneName } from "../ui/runes";
 import { sphereId } from "../sheet/SphereWheel";
 import { WikiArrow } from "../ui/WikiArrow";
+import { useSession } from "../auth/SessionProvider";
 import { PageFrame } from "./PageFrame";
 import "./rules.css";
 
@@ -32,6 +33,19 @@ const relatedByKind: Record<string, string[]> = {
 
 export function RulesPage() {
   const { article: slug } = useParams();
+  const storage = "umbra:rules:" + useSession().user.uid;
+  const [recent,setRecent] = useState<string[]>(() => {
+    try {
+      const list: unknown = JSON.parse(localStorage.getItem(storage) || "[]");
+      return Array.isArray(list) ? list.filter(k => typeof k === "string" && ruleArticle(k)).slice(0,5) : [];
+    } catch { return []; }
+  });
+  useEffect(() => {
+    if (slug && ruleArticle(slug)) setRecent(prev => [slug,...prev.filter(k => k !== slug)].slice(0,5));
+  },[slug]);
+  useEffect(() => {
+    try { localStorage.setItem(storage, JSON.stringify(recent)); } catch { /* Stockage local indisponible. */ }
+  },[recent,storage]);
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const top = useRef<HTMLDivElement>(null);
@@ -63,7 +77,7 @@ export function RulesPage() {
   }, [pathname, slug, slug ? search : ""]);
 
   const article = slug ? ruleArticle(slug) : undefined;
-  const from = typeof state?.from === "string" && /^\/personnages(?:\/[^/]+)?$/.test(state.from) ? state.from : undefined;
+  const from = typeof state?.from === "string" && /^\/personnages(?:\/pnj)?(?:\/[^/?]+)?(?:\?vue=[a-z]+)?$/.test(state.from) ? state.from : undefined;
   const index = typeof state?.index === "string" && /^\/regles(?:\?.*)?$/.test(state.index) ? state.index : "/regles";
   const target: RuleTarget | undefined = article
     ? { ...(rulePath(state?.target?.name ?? "") === pathname ? state.target : undefined), name: article.name }
@@ -133,6 +147,11 @@ export function RulesPage() {
           }}>Effacer les filtres</button>
         </div>}
       </div>
+      {!filtering && recent.length > 0 && <nav className="wiki-recent" aria-label="Consultations récentes">
+        <span>Consultés récemment</span>
+        {recent.map(k => <Link key={k} to={`/regles/${k}`}>{ruleArticle(k)?.name}</Link>)}
+        <button type="button" className="rule-name is-link" onClick={() => setRecent([])}>Effacer</button>
+      </nav>}
       {!filtering && <div className="wiki-directory-nav">
         <Link className="wiki-start-link" to={rulePath(campaignBrief)!}><Rune name="apport" />{campaignBrief}<WikiArrow /></Link>
         <nav aria-label="Aller à une catégorie"><ul>{wikiSections.map(section =>

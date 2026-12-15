@@ -27,11 +27,11 @@ export interface Trait {
   max: number;
 }
 
-export const characterPath = (uid: string) => `characters/${uid}`;
+export const characterPath = (uid: string, npc = false) => `${npc ? "npcs" : "characters"}/${uid}`;
 
-export function useCharacter(uid: string) {
+export function useCharacter(uid: string, npc = false) {
   const backend = useBackend();
-  const path = characterPath(uid);
+  const path = characterPath(uid, npc);
   const data = useDoc<Character>(path);
   /** Écriture fusionnée : on passe toujours les objets imbriqués en entier (le faux Firebase fusionne à plat). */
   const save = useCallback((patch: Partial<Character>) => backend.setDoc<Partial<Character>>(path, patch, { merge: true }), [backend, path]);
@@ -81,7 +81,7 @@ export function purchasePatch(c: Character, t: Trait, justification: string, fre
     note: justification.trim() || "Sans justification",
     at: Date.now(),
     trait: `${t.name} ${t.current} → ${next}`,
-    category: free ? "Ajustement MJ" : undefined,
+    ...(free ? { category: "Ajustement MJ" } : {}),
   };
   return { ...traitPatch(c, t, next), xpLog: [...(c.xpLog ?? []), entry], xp: free ? available : available - cost };
 }

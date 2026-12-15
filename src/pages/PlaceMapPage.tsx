@@ -1,4 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useMapView } from "./map/useMapView";
+import { fold } from "../data/chronique";
+import { Component, type ReactNode, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useSession } from "../auth/SessionProvider";
 import { useBackend, useDoc } from "../data/BackendProvider";
@@ -40,10 +42,19 @@ import {
   type Stroke,
 } from "../data/places";
 import { useCollection, useMaps } from "../data/usePlaces";
+import { AutoText } from "../ui/autosave";
+import { InChronicle } from "./chronique/InChronicle";
 import { MapGlyph, PinGlyph, type UiGlyph } from "../ui/PinGlyph";
 import { AddMapForm, ParentSelect, PinForm, ZoneForm, type CharacterChoice, type LinkTarget, type ZoneDraft } from "./map/MapForms";
 import type { PlacedModel } from "./map/ModelLayer";
 import "./place-map.css";
+
+class ModelBoundary extends Component<{ children: ReactNode; onError(): void },{ failed:boolean }> {
+  state = {failed:false};
+  static getDerivedStateFromError() { return {failed:true}; }
+  componentDidCatch() { this.props.onError(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
 
 const ModelLayer = lazy(() => import("./map/ModelLayer"));
 
@@ -51,11 +62,6 @@ type PanelTab = "lieu" | "points" | "notes" | "mj";
 type Mode = "explorer" | "pion" | "point" | "texte" | "modele" | "surligner" | "gomme" | "zone" | "brume";
 type Scope = "shared" | "private";
 type Layer = "traits" | "zones" | "textes" | "modeles" | "prives";
-interface View {
-  x: number;
-  y: number;
-  s: number;
-}
 interface Item {
   key: string;
   id: string;
@@ -102,7 +108,7 @@ export function PlaceMapPage() {
   const { place } = useParams();
   const { maps, all, loaded } = useMaps();
   const map = maps.find((m) => m.key === place);
-  if (!map && !loaded) return <p className="sheet-state">Ouverture de la carte…</p>;
+  if (!loaded) return <p className="sheet-state">Ouverture de la carte…</p>;
   if (!map) {
     // le lieu existe mais n'est pas (encore) ouvert à ce personnage
     if (all.some((m) => m.key === place))
@@ -166,6 +172,16 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const [fogWidth, setFogWidth] = useState(FOG_WIDTHS[1]);
   const [modelGroup, setModelGroup] = useState<ModelGroup>("Ville moderne");
   const [modelChoice, setModelChoice] = useState(MODELS[0].id);
+  const [modelSearch,setModelSearch] = useState("");
+  const [modelAngle,setModelAngle] = useState(0);
+  const [modelSize,setModelSize] = useState(1);
+  const [flatModels,setFlatModels] = useState(false);
+  const [cursor,setCursor] = useState<{x:number;y:number} | null>(null);
+  const cursorFrame = useRef(0);
+  useEffect(() => {
+    setCursor(null);
+    return () => cancelAnimationFrame(cursorFrame.current);
+  }, [mode,paletteOpen]);
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<{
     item: Item | null;
@@ -240,13 +256,13 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       items.filter(({ data, scope }) => {
         if (data.hidden && !isMj) return false;
         if (!isMj && !seenBy(data.only, user.uid)) return false;
-        if (!isMj && scope !== "private" && !isRevealed(fog, data.x * W, data.y * H)) return false;
+        if (!isMj && scope !== "private" && (fog === undefined || !isRevealed(fog, data.x * W, data.y * H))) return false;
         if (scope === "private" && hiddenLayers.has("prives")) return false;
         if (data.kind === "label") return !hiddenLayers.has("textes");
         if (data.kind === "model") return !hiddenLayers.has("modeles");
         return !hiddenIcons.has(pinIcon(data.icon));
       }),
-    [items, isMj, fog, W, H, hiddenIcons, hiddenLayers],
+    [items, isMj, fog, W, H, hiddenIcons, hiddenLayers,user.uid],
   );
   const pins = visible.filter((i) => !i.data.kind || i.data.kind === "pin");
   const labels = visible.filter((i) => i.data.kind === "label");
@@ -258,7 +274,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const lines = strokes.filter((s) => s.data.kind !== "zone" && !hiddenLayers.has("traits"));
   const selectedItem = items.find((i) => i.key === selected);
   // pions de cette carte. Un joueur ne voit ni les PNJ cachés ni ceux restés dans le brouillard
-  const here = (pions ?? []).filter(({ data }) => data.map === map.key && (isMj || !data.npc || (!data.hidden && isRevealed(fog, data.x * W, data.y * H))));
+  const here = (pions ?? []).filter(({ data }) => data.map === map.key && (isMj || !data.npc || (fog !== undefined && !data.hidden && isRevealed(fog, data.x * W, data.y * H))));
   const selectedPion = here.find((p) => `pion:${p.id}` === selected);
   const myPion = pions?.find((p) => p.id === user.uid);
 
@@ -280,7 +296,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
 
   // ---------------------------------------------------------------- vue : déplacer et zoomer
   const viewport = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<View>({ x: 0, y: 0, s: 1 });
+  const { view, setView, stop } = useMapView();
   // échelle propre des points et des pions dans la carte, et celle qui garde leurs noms lisibles à taille fixe
   const pinK = Math.max(PIN_WORLD, PIN_MIN_SCREEN / view.s);
   const nameK = 1 / (pinK * view.s);
@@ -288,7 +304,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const fit = useRef(1);
   const touched = useRef(false);
   /** Ajuste la carte à la zone visible, en laissant la place du rail d'outils. */
-  const recenter = useCallback(() => {
+  const recenter = useCallback((ease = false) => {
     const el = viewport.current;
     if (!el || el.clientWidth < 2) return;
     const narrow = el.clientWidth < 700 || window.matchMedia("(max-width: 900px)").matches;
@@ -297,8 +313,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     const h = el.clientHeight - inset.t - inset.b;
     const s = Math.min(w / W, h / H);
     fit.current = s;
-    setView({ s, x: inset.l + (w - W * s) / 2, y: inset.t + (h - H * s) / 2 });
-  }, [W, H]);
+    setView({ s, x: inset.l + (w - W * s) / 2, y: inset.t + (h - H * s) / 2 }, ease);
+  }, [W, H, setView]);
   useLayoutEffect(() => {
     const el = viewport.current;
     if (!el) return;
@@ -318,7 +334,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   useEffect(() => {
     const from = (location.state as { from?: string } | null)?.from;
     const el = viewport.current;
-    if (arrived.current || !from || !el || sharedPins === undefined) return;
+    if (arrived.current || !from || !el || sharedPins === undefined || fog === undefined || notes === undefined) return;
     arrived.current = true;
     const target = visible.find((i) => i.data.link?.map === from);
     if (!target) return;
@@ -330,7 +346,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       y: el.clientHeight / 2 - target.data.y * H * s,
     });
     setSelected(target.key);
-  }, [location.state, sharedPins, visible, W, H]);
+  }, [location.state, sharedPins, fog, notes, visible, setView, W, H]);
 
   // le MJ montre un lieu à la table : la vue se centre dessus, avec un signal qui s'éteint
   const lastFocus = useRef(0);
@@ -338,14 +354,14 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   useEffect(() => {
     const f = (location.state as { focus?: Spotlight } | null)?.focus;
     const el = viewport.current;
-    if (!f || f.map !== map.key || f.at <= lastFocus.current || !el || sharedPins === undefined) return;
+    if (!f || f.map !== map.key || f.at <= lastFocus.current || !el || sharedPins === undefined || fog === undefined || notes === undefined) return;
     lastFocus.current = f.at;
     touched.current = true;
     const s = fit.current * f.zoom;
     setView({ s, x: el.clientWidth / 2 - f.x * W * s, y: el.clientHeight / 2 - f.y * H * s });
     if (f.item && (visible.some((i) => i.key === f.item) || f.item.startsWith("pion:"))) setSelected(f.item);
     setBeacon({ x: f.x, y: f.y, at: f.at });
-  }, [location.state, sharedPins, visible, W, H, map.key]);
+  }, [location.state, sharedPins, fog, notes, visible, setView, W, H, map.key]);
   useEffect(() => {
     if (!beacon) return;
     const t = setTimeout(() => setBeacon(null), 3200);
@@ -364,7 +380,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     clearTimeout(settle.current);
     settle.current = setTimeout(() => el.classList.remove("is-moving"), 160);
   };
-  const zoomAt = useCallback((factor: number, cx: number, cy: number) => {
+  const zoomAt = useCallback((factor: number, cx: number, cy: number, ease = true) => {
     touched.current = true;
     moving();
     setView((v) => {
@@ -373,8 +389,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       const s = Math.min(max, Math.max(fit.current * 0.8, v.s * factor));
       const k = s / v.s;
       return { s, x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k };
-    });
-  }, []);
+    }, ease);
+  }, [setView]);
   const zoomCenter = (f: number) => zoomAt(f, (viewport.current?.clientWidth ?? 0) / 2, (viewport.current?.clientHeight ?? 0) / 2);
 
   useEffect(() => {
@@ -583,6 +599,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest(".pm-item")) return;
+    stop();
     viewport.current?.setPointerCapture(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 2) {
@@ -603,6 +620,13 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (mode === "modele" && !paletteOpen && e.pointerType !== "touch") {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const p = { x: e.clientX-rect.left, y:e.clientY-rect.top };
+      const blocked = (e.target as Element).closest(".pm-item") || e.buttons;
+      cancelAnimationFrame(cursorFrame.current);
+      cursorFrame.current = requestAnimationFrame(() => setCursor(blocked ? null : p));
+    }
     const prev = pointers.current.get(e.pointerId);
     if (!prev || !gesture.current) return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -611,7 +635,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       const [a, b] = [...pointers.current.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       const r = viewport.current!.getBoundingClientRect();
-      zoomAt(d / g.pinch, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+      zoomAt(d / g.pinch, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, false);
       g.pinch = d;
       return;
     }
@@ -709,6 +733,9 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
         },
       });
     else if (mode === "modele") {
+      if (p.x < 0 || p.x > W || p.y < 0 || p.y > H) return;
+      cancelAnimationFrame(cursorFrame.current);
+      setCursor(null);
       const entry = modelById(modelChoice);
       setSelected(
         savePin(
@@ -718,8 +745,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             name: entry?.label ?? "Modèle",
             ...rel,
             model: modelChoice,
-            rotation: 0,
-            size: 1,
+            rotation: modelAngle,
+            size: modelSize,
           },
           false,
         ),
@@ -1012,6 +1039,14 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       hidden: !!data.hidden,
     };
   });
+  const searchModels = fold(modelSearch.trim());
+  const choices = mode !== "modele" ? [] : MODELS.filter(x => searchModels ? fold(`${x.group} ${x.label}`).includes(searchModels) : x.group === modelGroup);
+  if (mode === "modele" && !paletteOpen && cursor) {
+    const x = (cursor.x-view.x)/view.s, y = (cursor.y-view.y)/view.s;
+    if (x >= 0 && x <= W && y >= 0 && y <= H && (isMj || (fog !== undefined && isRevealed(fog,x,y)))) {
+      placed.push({key:"preview",model:modelChoice,x,y,rotation:modelAngle,size:modelSize,preview:true,selected:true,hidden:false});
+    }
+  }
   const showNames = view.s > fit.current * 1.4;
   const pointCount = pins.length + models.length;
   const hiddenCount = hiddenLayers.size + hiddenIcons.size;
@@ -1030,7 +1065,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     document.getElementById(`pm-tab-${next.id}`)?.focus();
   };
   const tools = TOOLS.filter((t) => isMj || !t.mj);
-  const fogOn = !!fog?.enabled;
+  const fogOn = !!fog?.enabled || (!isMj && fog === undefined);
   const transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`;
   const fogPath = (pts: { x: number; y: number }[]) => (pts.length === 1 ? `M${pts[0].x} ${pts[0].y}l0.1 0` : strokePath(pts));
 
@@ -1038,7 +1073,9 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   return (
     <div className="place-map">
       <div className="pm-stage">
-        <div ref={viewport} className={`pm-viewport is-${mode}`} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+        <div ref={viewport} className={`pm-viewport is-${mode}`} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
+          onPointerLeave={() => { cancelAnimationFrame(cursorFrame.current); setCursor(null); }}
+          onPointerCancel={e => { pointers.current.delete(e.pointerId); gesture.current = null; setStroke(null); setCursor(null); }}>
           <div className="pm-world" style={{ width: W, height: H, transform }}>
             <img src={mapImage(map)} width={W} height={H} alt={`Carte de ${map.name}`} draggable={false} />
             <svg className="pm-strokes" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
@@ -1057,10 +1094,15 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             </svg>
           </div>
 
-          {placed.length > 0 && box.w > 1 && (
-            <Suspense fallback={null}>
-              <ModelLayer models={placed} view={view} width={box.w} height={box.h} mapHeight={H} />
-            </Suspense>
+          {flatModels ? <div className="pm-world" style={{width:W,height:H,transform,pointerEvents:"none"}}>
+            {placed.map(m => <img key={m.key} alt="" className="pm-flat-model" src={modelPreview(m.model)}
+              style={{left:m.x,top:m.y,width:modelFootprint(m.model,m.size),opacity:m.preview ? .6 : 1}}/>)}
+          </div> : (placed.length > 0 || mode === "modele") && box.w > 1 && (
+            <ModelBoundary onError={() => setFlatModels(true)}>
+              <Suspense fallback={null}>
+                <ModelLayer models={placed} view={view} width={box.w} height={box.h} mapHeight={H} />
+              </Suspense>
+            </ModelBoundary>
           )}
 
           <div className="pm-world pm-world-over" style={{ width: W, height: H, transform }}>
@@ -1157,8 +1199,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                   title={item.data.name}
                   {...itemHandlers(item)}
                 >
-                  {(selected === item.key || showNames) && (
-                    <span className="pm-model-name" style={{ ["--inv" as string]: 1 / view.s }}>
+                  {(
+                    <span className={`pm-model-name${showNames ? "" : " is-quiet"}`} style={{ ["--inv" as string]: 1 / view.s }}>
                       {item.data.link && <MapGlyph name={item.data.sealed ? "prive" : "portail"} size={13} />}
                       {item.data.name}
                     </span>
@@ -1247,6 +1289,20 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
           </div>
         </div>
 
+        {view.s > fit.current * 1.45 && !fogOn && mode === "explorer" && (
+          <button type="button" className="pm-overview" aria-label="Se repérer sur la carte" title="Centrer sur cette zone"
+            onClick={e => {
+              const rect=e.currentTarget.getBoundingClientRect();
+              if (!e.detail) { recenter(true); return; }
+              const x = (e.clientX-rect.left)/rect.width, y = (e.clientY-rect.top)/rect.height;
+              setView({...view, x:box.w/2-x*W*view.s, y:box.h/2-y*H*view.s},true);
+            }}>
+            <img src={mapImage(map)} alt=""/>
+            <span style={{ left:`${-100*view.x/(W*view.s)}%`,top:`${-100*view.y/(H*view.s)}%`,
+              width:`${100*box.w/(W*view.s)}%`,height:`${100*box.h/(H*view.s)}%` }}/>
+          </button>
+        )}
+
         {/* ---------------------------------------------------------------- barre d'outils */}
         <div className="pm-hud">
           <nav className="pm-rail" aria-label="Outils de la carte">
@@ -1283,7 +1339,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
               <button type="button" className="pm-tool" aria-label="Dézoomer" data-tip="Dézoomer" onClick={() => zoomCenter(1 / 1.4)}>
                 <MapGlyph name="moins" />
               </button>
-              <button type="button" className="pm-tool" aria-label="Recentrer la carte" data-tip="Recentrer" onClick={() => ((touched.current = false), recenter())}>
+              <button type="button" className="pm-tool" aria-label="Recentrer la carte" data-tip="Recentrer" onClick={() => ((touched.current = false), recenter(true))}>
                 <MapGlyph name="recentrer" />
               </button>
             </div>
@@ -1414,17 +1470,29 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
               )}
             </div>
           )}
+          {mode === "modele" && !paletteOpen && <div className="pm-flyout pm-placement">
+            <button type="button" className="pm-chip" onClick={() => setPaletteOpen(true)} title="Changer de modèle">
+              <img src={modelPreview(modelChoice)} alt=""/>{modelById(modelChoice)?.label}
+            </button>
+            <button type="button" className="pm-tool" aria-label="Tourner avant la pose" onClick={() => setModelAngle(a => (a+45)%360)}><MapGlyph name="tourner"/></button>
+            <label>{modelAngle}° · {Math.round(modelSize*100)} %
+              <input aria-label="Taille avant la pose" type="range" min={.4} max={4} step={.1} value={modelSize} onChange={e => setModelSize(Number(e.target.value))}/>
+            </label>
+          </div>}
           {mode === "modele" && paletteOpen && (
             <div className="pm-flyout pm-palette" role="group" aria-label="Modèles 3D">
-              <div className="pm-chips" role="tablist" aria-label="Familles">
+              <label className="field"><input type="search" value={modelSearch} onChange={e => setModelSearch(e.target.value)}
+                placeholder="Rechercher dans toutes les familles…" aria-label="Rechercher un modèle" /></label>
+              {!searchModels && <div className="pm-chips" role="tablist" aria-label="Familles">
                 {MODEL_GROUPS.map((g) => (
                   <button key={g} type="button" role="tab" aria-selected={modelGroup === g} className="pm-chip" onClick={() => setModelGroup(g)}>
                     {g}
                   </button>
                 ))}
-              </div>
+              </div>}
+              {!choices.length && <span role="status">Aucun modèle trouvé.</span>}
               <ul className="pm-palette-grid">
-                {MODELS.filter((x) => x.group === modelGroup).map((x) => (
+                {choices.map((x) => (
                   <li key={x.id}>
                     <button
                       type="button"
@@ -1432,7 +1500,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                       aria-pressed={modelChoice === x.id}
                       onClick={() => {
                         setModelChoice(x.id);
-                        if (window.matchMedia("(max-width: 900px)").matches) setPaletteOpen(false);
+                        setPaletteOpen(false);
+                        setModelAngle(0); setModelSize(1);
                       }}
                     >
                       <img src={modelPreview(x.id)} alt="" width={56} height={56} loading="lazy" />
@@ -1575,6 +1644,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                     </section>
                   )}
 
+                  <InChronicle mapKey={map.key} />
+
                   {(inner.length > 0 || isMj) && (
                     <section aria-labelledby="pm-inner">
                       <h2 id="pm-inner">Cartes intérieures {inner.length > 0 && <span className="num">{inner.length}</span>}</h2>
@@ -1683,15 +1754,15 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                 <section aria-labelledby="pm-notes">
                   <h2 id="pm-notes">Mes notes</h2>
                   <AutoText
+                    readFirst
                     label="Mes notes sur ce lieu"
                     value={notes?.text ?? ""}
                     rows={14}
                     onSave={(text) =>
                       backend.setDoc(paths.notes(user.uid, map.key), {
-                        ...(notes ?? {}),
                         text,
                         updatedAt: Date.now(),
-                      })
+                      }, { merge: true })
                     }
                   />
                 </section>
@@ -2150,75 +2221,3 @@ function ItemDetail({
 }
 
 /** Zone de texte enregistrée quand on la quitte. */
-/**
- * Champ de texte qui s'enregistre tout seul : 0,8 s après la dernière frappe, en quittant le champ,
- * en changeant de carte ou en fermant l'onglet. Tant qu'on n'y tape pas, il suit les changements venus d'ailleurs.
- */
-function AutoText({ label, value, rows = 4, onSave }: { label: string; value: string; rows?: number; onSave(text: string): Promise<unknown> }) {
-  const [text, setText] = useState(value);
-  const [state, setState] = useState<"idle" | "dirty" | "saving" | "saved" | "error">("idle");
-  const dirty = useRef(false);
-  const latest = useRef(text);
-  latest.current = text;
-  const save = useRef(onSave);
-  save.current = onSave;
-
-  useEffect(() => {
-    if (!dirty.current) setText(value);
-  }, [value]);
-
-  const flush = useCallback(() => {
-    if (!dirty.current) return;
-    dirty.current = false;
-    setState("saving");
-    save.current(latest.current).then(
-      () => setState((s) => (dirty.current ? s : "saved")),
-      () => {
-        dirty.current = true;
-        setState("error");
-      },
-    );
-  }, []);
-
-  // enregistrement après une courte pause dans la frappe
-  useEffect(() => {
-    if (state !== "dirty") return;
-    const t = setTimeout(flush, 800);
-    return () => clearTimeout(t);
-  }, [text, state, flush]);
-  // « Enregistré » s'efface après un moment
-  useEffect(() => {
-    if (state !== "saved") return;
-    const t = setTimeout(() => setState("idle"), 2500);
-    return () => clearTimeout(t);
-  }, [state]);
-  // rien ne se perd en changeant de carte ou en fermant l'onglet
-  useEffect(() => {
-    window.addEventListener("pagehide", flush);
-    return () => {
-      window.removeEventListener("pagehide", flush);
-      flush();
-    };
-  }, [flush]);
-
-  const status = { idle: "", dirty: "Enregistrement…", saving: "Enregistrement…", saved: "Enregistré", error: "Échec de l'enregistrement" }[state];
-  return (
-    <div className="pm-autotext">
-      <textarea
-        className="pm-text"
-        aria-label={label}
-        value={text}
-        rows={rows}
-        onChange={(e) => {
-          dirty.current = true;
-          setText(e.target.value);
-          setState("dirty");
-        }}
-        onBlur={flush}
-      />
-      <span className={`pm-save-state${state === "error" ? " is-error" : ""}`} role="status">
-        {status}
-      </span>
-    </div>
-  );
-}

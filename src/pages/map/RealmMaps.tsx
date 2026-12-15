@@ -23,7 +23,7 @@ export function RealmMaps({ realm }: { realm: Realm }) {
 
   return (
     <>
-      <ul className="realm-maps" aria-label={`Cartes · ${realm.name}`}>
+      {list.length > 0 && <ul className="realm-maps" aria-label={`Cartes · ${realm.name}`}>
         {list.map((m) => (
           <li key={m.key}>
             <Link to={`/lieux/${m.key}`} className="realm-map">
@@ -39,17 +39,12 @@ export function RealmMaps({ realm }: { realm: Realm }) {
             </Link>
           </li>
         ))}
-        {isMj && (
-          <li>
-            <button type="button" className="realm-map is-add" onClick={() => setAdding(true)}>
-              <span className="realm-map-plus">
-                <MapGlyph name="plus" size={22} />
-              </span>
-              <span className="realm-map-name">Ajouter une carte</span>
-            </button>
-          </li>
-        )}
-      </ul>
+      </ul>}
+      {isMj && (
+        <button type="button" className="btn btn-small realm-add" onClick={() => setAdding(true)}>
+          <MapGlyph name="plus" /> Ajouter une carte
+        </button>
+      )}
       {error && (
         <p className="pm-form-error" role="alert">
           {error}

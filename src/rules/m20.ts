@@ -178,6 +178,10 @@ export interface Focus {
 }
 
 export interface Character {
+  /** Classement privé des fiches de la collection npcs. */
+  npcGroup?: string;
+  journalId?: string;
+  archived?: boolean;
   ownerEmail?: string;
   identity?: Identity;
   attributes?: Record<string, number>;

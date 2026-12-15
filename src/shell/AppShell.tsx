@@ -1,8 +1,10 @@
+import { useEffect, useRef, useState, useLayoutEffect } from "react";
+import { MapGlyph } from "../ui/PinGlyph";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useSession, type Role } from "../auth/SessionProvider";
 import { useBackend } from "../data/BackendProvider";
 import { TableSpotlight } from "./TableSpotlight";
-import { AtlasSeal, Rune, RUNES, type RuneName, type SphereId } from "../ui/runes";
+import { AtlasSeal, Rune, type SphereId } from "../ui/runes";
 import "./shell.css";
 
 interface NavItem {
@@ -27,18 +29,6 @@ function currentSphere(pathname: string): SphereId {
   return match?.sphere ?? "correspondance";
 }
 
-/** Frise de runes sous le bandeau : le bord gravé de la planche. */
-function Frieze() {
-  const names = Object.keys(RUNES) as RuneName[];
-  return (
-    <div className="shell-frieze" aria-hidden="true">
-      {Array.from({ length: 64 }, (_, i) => (
-        <Rune key={i} name={names[i % names.length]} size={12} />
-      ))}
-    </div>
-  );
-}
-
 /**
  * Bandeau gravé en haut : le titre de l'Atlas, les sections en petites capitales, le compte.
  * Sur téléphone, les sections passent dans une barre en bas.
@@ -48,11 +38,39 @@ export function AppShell() {
   const backend = useBackend();
   const { pathname } = useLocation();
   const items = NAV.filter((item) => item.roles.includes(role));
+  const [table, setTable] = useState(false);
+  const main = useRef<HTMLElement>(null);
+  const section = items.find(item => item.sphere === currentSphere(pathname));
+  const toggleTable = () => {
+    if (table) {
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    } else if (document.fullscreenEnabled) {
+      void document.documentElement.requestFullscreen().catch(() => {});
+    }
+    setTable(!table);
+  };
+  useEffect(() => {
+    const exit = () => { if (!document.fullscreenElement) setTable(false); };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) exit();
+    };
+    document.addEventListener("fullscreenchange", exit);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("fullscreenchange", exit);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    main.current?.scrollTo(0, 0);
+    document.title = (section?.label ?? "Atlas") + " · Atlas de l’Umbra";
+    return () => { document.title = "Atlas de l’Umbra"; };
+  }, [pathname, section]);
   const onAtlas = pathname === "/";
   const onMap = /^\/lieux\/[^/]+/.test(pathname);
 
   return (
-    <div className={`shell${onAtlas ? " shell-atlas" : ""}${onMap ? " shell-map" : ""}`} data-sphere={currentSphere(pathname)}>
+    <div className={`shell${table ? " is-table" : ""}${onAtlas ? " shell-atlas" : ""}${onMap ? " shell-map" : ""}`} data-sphere={currentSphere(pathname)}>
       <header className="shell-head">
         <NavLink to="/" className="shell-brand" aria-label="Atlas de l'Umbra, accueil">
           <AtlasSeal size={34} />
@@ -64,7 +82,7 @@ export function AppShell() {
               <li key={item.to}>
                 <NavLink to={item.to} end={item.to === "/"} className="shell-link" data-sphere={item.sphere}>
                   <Rune name={item.sphere} size={18} className="shell-rune" />
-                  <span className="shell-label">{item.label}</span>
+                  <span className="shell-label">{item.to === "/personnages" && role === "joueur" ? "Ma fiche" : item.label}</span>
                 </NavLink>
               </li>
             ))}
@@ -75,14 +93,18 @@ export function AppShell() {
           <span className="shell-user" title={user.email}>
             {role === "mj" ? "MJ" : user.email.split("@")[0]}
           </span>
-          <button type="button" className="shell-signout" onClick={() => void signOut()}>
-            Se déconnecter
+          <button type="button" className="shell-action" title="Mode table · Plein écran" aria-label="Mode table · Plein écran" onClick={toggleTable}>
+            <MapGlyph name="recentrer" size={20} />
+          </button>
+          <button type="button" className="shell-action" aria-label="Se déconnecter" title="Se déconnecter" onClick={() => void signOut()}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg>
           </button>
         </div>
       </header>
-      <Frieze />
+      <div className="shell-frieze" aria-hidden="true" />
+      {table && <button className="shell-exit-table" type="button" onClick={toggleTable} aria-label="Quitter le mode table" title="Quitter le mode table"><MapGlyph name="recentrer" /></button>}
       <TableSpotlight />
-      <main className="shell-main">
+      <main ref={main} className="shell-main">
         <Outlet />
       </main>
     </div>

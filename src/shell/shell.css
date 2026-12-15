@@ -119,38 +119,43 @@
   white-space: nowrap;
   color: var(--text);
 }
-.shell-signout {
-  min-height: 44px;
-  padding: 0 var(--space-1);
-  border: 0;
-  background: none;
-  color: var(--text-faint);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-  text-decoration-color: var(--line-strong);
+
+.shell-action, .shell-exit-table {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  border: none;
+  background: transparent;
   cursor: pointer;
+  color: var(--text-muted);
 }
-.shell-signout:hover {
-  color: var(--text);
-}
-
-/* Frise : une ligne de runes entre deux doubles filets d'or */
+.shell-action:hover, .shell-exit-table:hover { color: var(--gold); }
+.shell-account { gap: 2px; }
+.shell-demo, .shell-user { margin-right: 10px; }
+.shell-head { background: #0a1021; }
+.shell-link.active { color: var(--gold-bright); background: linear-gradient(transparent, #e2bf840b); }
+.shell-link.active::after { bottom: 0; height: 2px; }
+.shell-rune { width: 20px; height: 20px; }
 .shell-frieze {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  overflow: hidden;
-  border-block: 3px double var(--line-strong);
-  background: var(--ink-1);
-  color: var(--gold);
-  opacity: 0.9;
-}
-.shell-frieze svg {
-  flex: none;
-  opacity: 0.7;
+  background: repeating-linear-gradient(90deg, transparent 0 7px, var(--line) 7px 8px);
+  border-block: 1px solid var(--line);
 }
 
+.shell.is-table { display: block; }
+.shell.is-table .shell-head, .shell.is-table .shell-frieze { display: none; }
+.shell.is-table .shell-main { height: 100%; }
+.shell-exit-table {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 0 0 0 4px;
+  border: 1px solid var(--line);
+  background: var(--plate);
+  z-index: 25;
+}
 .shell-main {
   position: relative;
   min-width: 0;
@@ -163,13 +168,13 @@
 }
 
 /* Écran moyen : les noms de section se resserrent */
-@media (max-width: 1100px) {
+@media (max-width: 1170px) {
   .shell-head {
     gap: var(--space-3);
     padding: 0 var(--space-4);
   }
   .shell-link {
-    padding: 0 var(--space-2);
+    padding: 0 6px;
     font-size: 1rem;
   }
   .shell-user {
@@ -180,7 +185,7 @@
 /* Téléphone et tablette portrait : titre et compte en haut, sections dans une barre en bas */
 @media (max-width: 899px) {
   .shell {
-    grid-template-rows: 52px minmax(0, 1fr) var(--bar-height);
+    grid-template-rows: 52px minmax(0, 1fr) calc(var(--bar-height) + env(safe-area-inset-bottom));
   }
   .shell-frieze {
     display: none;
@@ -199,7 +204,7 @@
     right: 0;
     bottom: 0;
     z-index: 20;
-    height: var(--bar-height);
+    height: calc(var(--bar-height) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
     border-top: 3px double var(--line-strong);
     background: var(--ink-1);
@@ -227,7 +232,7 @@
   }
   .shell-account {
     margin-left: auto;
-    gap: var(--space-2);
+    gap: 0;
   }
   .shell-main {
     grid-row: 2;

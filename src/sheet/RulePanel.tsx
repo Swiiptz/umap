@@ -35,7 +35,7 @@ export function RuleName({ target, children }: { target: RuleTarget; children?: 
 }
 
 function QuickRule({ target, onClose }: { target: RuleTarget; onClose(): void }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const entry = ruleFor(target.name);
@@ -90,7 +90,7 @@ function QuickRule({ target, onClose }: { target: RuleTarget; onClose(): void })
           <p>M20 évoque aussi le rang 10. Le supplément ne lui attribue aucun pouvoir par Sphère.</p>
         </details>}
         {example && <p className="rule-quick-example"><strong>En jeu</strong> {example}</p>}
-        <Link className="btn rule-quick-link" to={to} state={{ from: pathname, target }}>Voir tous les détails dans le wiki<WikiArrow /></Link>
+        <Link className="btn rule-quick-link" to={to} state={{ from: pathname + search, target }}>Voir tous les détails dans le wiki<WikiArrow /></Link>
       </div>
     </dialog>
   );

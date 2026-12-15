@@ -1,3 +1,4 @@
+import type { Backend } from "./backend";
 import type { RuneName, SphereId } from "../ui/runes";
 
 /**
@@ -238,4 +239,19 @@ export const UNLOCK_CODES: Record<string, string> = {
 /** Un royaume est visible quand il est révélé, et son royaume parent aussi. */
 export function isVisible(r: Realm, unlocked: Set<string>) {
   return unlocked.has(r.id) && (!r.parent || unlocked.has(r.parent));
+}
+
+export interface Discoveries { list?: string[] }
+
+export function changeDiscovery(backend: Backend, realm: Realm, open: boolean) {
+  return backend.modifyDoc<Discoveries>("shared/unlocked", doc => {
+    const next = new Set(doc?.list ?? ["earth"]);
+    if (open) {
+      if (realm.parent && !next.has(realm.parent)) throw new Error("Le royaume parent est encore caché.");
+      next.add(realm.id);
+    } else if (realm.id !== "earth") {
+      next.delete(realm.id);
+    }
+    return { list: [...next] };
+  });
 }

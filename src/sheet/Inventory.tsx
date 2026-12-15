@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { newId } from "../data/places";
+import { Rune } from "../ui/runes";
 import type { Character } from "../rules/m20";
 import { ATTRIBUTES, ABILITY_GROUPS, SPHERES } from "../rules/m20";
 import { bonusesFor, ITEM_TYPES, type InventoryItem } from "../rules/inventory";
@@ -15,6 +17,8 @@ const TRAITS = [...Object.values(ATTRIBUTES).flat(), ...ABILITY_GROUPS.flatMap(g
 export function Inventory({ c, editable, save }: { c: Character; editable: boolean; save(p: Partial<Character>): Promise<void> }) {
   const [error, setError] = useState("");
   const items = c.inventory ?? [];
+  const [fresh,setFresh] = useState("");
+  const [confirm,setConfirm] = useState("");
   const latest = useRef(items);
   useEffect(() => { latest.current = items; }, [items]);
   const put = (inventory: InventoryItem[]) => {
@@ -24,8 +28,12 @@ export function Inventory({ c, editable, save }: { c: Character; editable: boole
   };
   const update = (id: string, patch: Partial<InventoryItem>) => put(latest.current.map(item => item.id === id ? { ...item, ...patch } : item));
   return <div className="inventory">
-    <div className="inventory-list">
-      {items.map(item => <details key={item.id} className="inventory-item">
+    {items.length === 0 && <div className="inventory-empty">
+      <Rune name="piece" size={38}/>
+      <div><h3>Inventaire vide</h3><p>Ajoute un objet, puis active-le pour afficher ses bonus sur les traits concernés.</p></div>
+    </div>}
+    {items.length > 0 && <div className="inventory-list">
+      {items.map(item => <details key={item.id} className="inventory-item" open={fresh === item.id}>
         <summary>{item.name || "Objet"} · {item.type} · ×{item.quantity}{item.active ? " · Actif" : ""}</summary>
         <div className="cs-fields">
           <label className="field"><span className="field-label">Nom</span><input disabled={!editable} defaultValue={item.name} onBlur={e => { if (e.target.value !== item.name) update(item.id, { name: e.target.value }); }} /></label>
@@ -51,10 +59,16 @@ export function Inventory({ c, editable, save }: { c: Character; editable: boole
           })}
           {editable && <button className="btn" type="button" onClick={() => update(item.id, { bonuses: [...item.bonuses, { trait: "Force", dice: 0, difficulty: 0 }] })}>Ajouter un bonus</button>}
         </div>
-        {editable && <button className="btn" type="button" onClick={() => put(latest.current.filter(x => x.id !== item.id))}>Retirer l'objet</button>}
+        {editable && (confirm === item.id ? <div className="inventory-confirm">
+          <button type="button" className="btn btn-small" onClick={() => setConfirm("")}>Annuler</button>
+          <button className="btn btn-small" type="button" onClick={() => { put(latest.current.filter(x => x.id !== item.id)); setConfirm(""); }}>Confirmer le retrait</button>
+        </div> : <button className="btn btn-quiet" type="button" onClick={() => setConfirm(item.id)}>Retirer l’objet</button>)}
       </details>)}
-    </div>
-    {editable && <button type="button" className="btn" onClick={() => put([...latest.current, { id: crypto.randomUUID(), name: "Objet", type: "équipement", description: "", quantity: 1, active: false, bonuses: [] }])}>Ajouter un objet</button>}
+    </div>}
+    {editable && <button type="button" className="btn btn-primary" onClick={() => {
+      const id = newId();
+      setFresh(id);
+      put([...latest.current, { id, name: "Objet", type: "équipement", description: "", quantity: 1, active: false, bonuses: [] }]); }}>Ajouter un objet</button>}
     {error && <p role="alert">{error}</p>}
   </div>;
 }

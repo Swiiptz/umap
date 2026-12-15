@@ -1,9 +1,10 @@
+import { IslandDetails } from "./IslandDetails";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Sparkles, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import type { Realm } from "../data/cosmology";
-import { Halo, islandGeometry, seeded, terrainGeometry } from "./realmModels";
+import { Halo, getHalo, islandGeometry, seeded, terrainGeometry } from "./realmModels";
 
 /**
  * Royaumes « vivants » de la Gravure céleste : miniatures éclairées et colorées,
@@ -12,8 +13,7 @@ import { Halo, islandGeometry, seeded, terrainGeometry } from "./realmModels";
 
 const NATURE_URL = `${import.meta.env.BASE_URL}models/nature.glb`;
 const PROPS_URL = `${import.meta.env.BASE_URL}models/props.glb`;
-useGLTF.preload(NATURE_URL);
-useGLTF.preload(PROPS_URL);
+
 
 type Prop =
   // nature (Stylized Nature MegaKit)
@@ -71,7 +71,7 @@ const RECIPES: Record<string, Recipe> = {
   pangaea: { ground: "#4f8a3a", rock: "#6a5a44", props: [["CommonTree_3", 4, 0.7], ["Fern_1", 6, 0.35], ["TwistedTree_1", 1, 0.75]], fireflies: "#c8ff9a", waterfall: "#a8e0ff" },
   wolfshome: { ground: "#5a7a4a", rock: "#5c5248", props: [["Pine_1", 4, 0.75], ["Pine_3", 3, 0.6], ["Rock_Medium_1", 2, 0.3]] },
   erebus: { ground: "#4a4656", rock: "#2c2a33", props: [["DeadTree_1", 3, 0.9], ["DeadTree_3", 2, 1.1], ["Rock_Medium_2", 2, 0.35]], fireflies: "#9aa0ff", glowCrack: "#7a80ff" },
-  legendaire: { ground: "#6a8a4a", rock: "#6a6250", props: [["TwistedTree_3", 1, 0.5], ["Wall_Arch", 2, 0.4], ["Vase_Rubble_Medium", 2, 0.12], ["Chest_Armature", 1, 0.1], ["Coin_Pile", 2, 0.06], ["Grass_Common_Tall", 4, 0.12], ["Fern_1", 3, 0.14]], fireflies: "#d8ffb0" },
+  legendaire: { ground: "#587845", rock: "#6a6250", props: [["TwistedTree_3", 1, 0.65], ["Vase_Rubble_Medium", 2, 0.12], ["Chest_Armature", 1, 0.1], ["Coin_Pile", 2, 0.06], ["Grass_Common_Tall", 4, 0.12], ["Fern_1", 3, 0.14]], fireflies: "#d8ffb0" },
   flux: { ground: "#5a4a7a", rock: "#3a2a4a", props: [["Mushroom_Common", 6, 0.3], ["Rock_Medium_2", 2, 0.3]], crystals: "#c08af0", glowCrack: "#c08af0" },
   battleground: { ground: "#6a5040", rock: "#5a3a3a", props: [["Banner_1", 3, 0.75], ["WeaponStand", 2, 0.32], ["Shield_Wooden", 3, 0.2], ["Sword_Bronze", 4, 0.28], ["Torch_Metal", 3, 0.38], ["DeadTree_1", 1, 0.6]], glowCrack: "#ff7050" },
   abyss: { ground: "#2a2220", rock: "#26201e", props: [["Rock_Medium_1", 4, 0.4], ["Rock_Medium_2", 3, 0.35]], glowCrack: "#ff5a2a" },
@@ -120,6 +120,15 @@ export function LivingIsland({ realm }: { realm: Realm }) {
     const rand = seeded(realm.id);
     const { g: base, rim } = islandGeometry(rand);
     const top = terrainGeometry(rand, rim, 0.12);
+    const colors = new Float32Array(top.attributes.position.count * 3);
+    const stone = new THREE.Color(recipe.rock);
+    for (let i=0; i<colors.length/3; i++) {
+      const x = top.attributes.position.getX(i), z = top.attributes.position.getZ(i);
+      const edge = Math.pow(Math.hypot(x,z) / rim(Math.atan2(z,x)), 5);
+      const shade = .92 + .16 * Math.sin(x*11+z*2)*Math.cos(8*z);
+      new THREE.Color(recipe.ground).lerp(stone, .63*edge).multiplyScalar(shade).toArray(colors,i*3);
+    }
+    top.setAttribute("color",new THREE.BufferAttribute(colors,3));
     const spots = (n: number, r: number) =>
       Array.from({ length: n }, (_, i) => {
         const a = (i / n) * Math.PI * 2 + rand() * 0.9;
@@ -137,7 +146,8 @@ export function LivingIsland({ realm }: { realm: Realm }) {
         const b = new THREE.Box3().setFromObject(obj);
         const c = b.getCenter(new THREE.Vector3());
         obj.position.set(-c.x, -b.min.y, -c.z); // posé au sol, centré
-        placed.push({ obj, p: [x, 0.05, z], s: (size / Math.max(b.max.y - b.min.y, 0.001)) * (0.8 + rand() * 0.4), ry });
+        const px = realm.id === "legendaire" && Math.abs(x) < .33 ? (x < 0 ? -.38 : .38) : x;
+        placed.push({ obj, p: [px, 0.055, z], s: (size / Math.max(b.max.y - b.min.y, 0.001)) * (0.8 + rand() * 0.4), ry });
       }
     }
     const crystals = recipe.crystals
@@ -145,17 +155,19 @@ export function LivingIsland({ realm }: { realm: Realm }) {
       : [];
     const columns = recipe.ruins ? spots(6, 0.7).map(([x, z]) => ({ p: [x, 0, z] as [number, number, number], h: 0.15 + rand() * 0.45 })) : [];
     const towers = recipe.towers ? spots(recipe.fortress ? 4 : 6, 0.62).map(([x, z]) => ({ p: [x, 0, z] as [number, number, number], h: 0.35 + rand() * 1 })) : [];
-    return { base, top, placed, crystals, columns, towers };
+    return { base, top, rim, placed, crystals, columns, towers };
   }, [realm.id, props, recipe]);
 
   const rockM = useMemo(() => stdMat(recipe.rock), [recipe.rock]);
-  const groundM = useMemo(() => stdMat(recipe.ground, { flatShading: false }), [recipe.ground]);
+  const groundM = useMemo(() => stdMat("#ffffff", { flatShading: false, vertexColors: true }), []);
   const stoneM = useMemo(() => stdMat("#c9c0a8"), []);
 
   return (
     <group>
       <mesh geometry={built.base} material={rockM} />
+      <group position-y={-.89}><Halo color={realm.accent} size={2.2} opacity={.46} /></group>
       <mesh geometry={built.top} material={groundM} />
+      <IslandDetails id={realm.id} rim={built.rim} rock={recipe.rock} ground={recipe.ground}/>
       {built.placed.map((p, i) => (
         <group key={i} position={p.p} scale={p.s} rotation={[0, p.ry, 0]}>
           <primitive object={p.obj} />
@@ -163,6 +175,7 @@ export function LivingIsland({ realm }: { realm: Realm }) {
       ))}
       {built.crystals.map((c, i) => (
         <group key={i} position={c.p} rotation={[c.tilt, c.ry, c.tilt * 0.5]}>
+          <group position-y={c.h}><Halo color={recipe.crystals!} size={.74} opacity={.95}/></group>
           <mesh position={[0, c.h / 2, 0]} material={glowMat(recipe.crystals!, 1.6)}>
             <cylinderGeometry args={[0.05, 0.08, c.h, 6]} />
           </mesh>
@@ -181,6 +194,7 @@ export function LivingIsland({ realm }: { realm: Realm }) {
           <mesh position={[0, t.h / 2 + 0.04, 0]} material={rockM}>
             <boxGeometry args={[0.15, t.h, 0.15]} />
           </mesh>
+          <group position-y={t.h + .27}><Halo color={recipe.towers!} size={.6} opacity={.65}/></group>
           {/* fenêtres allumées */}
           <mesh position={[0, t.h * 0.7, 0.076]} material={glowMat(recipe.towers!, 2)}>
             <planeGeometry args={[0.05, t.h * 0.35]} />
@@ -275,7 +289,7 @@ function Waterfall({ id, color }: { id: string; color: string }) {
   });
   return (
     <points ref={ref} geometry={geo}>
-      <pointsMaterial color={color} size={0.05} transparent opacity={0.75} depthWrite={false} />
+      <pointsMaterial map={getHalo()} color={color} size={0.079} transparent opacity={0.75} depthWrite={false} />
     </points>
   );
 }
@@ -292,6 +306,8 @@ export function LivingOrb({ realm }: { realm: Realm }) {
           uColor: { value: new THREE.Color(realm.accent) },
           uDeep: { value: new THREE.Color(realm.accent).multiplyScalar(0.25) },
           uSeed: { value: seeded(realm.id)() * 10 },
+          earth: { value: realm.id === "earth-globe" },
+          rocky: { value: ["moon", "mercury", "mars", "pluto"].includes(realm.id) },
         },
         vertexShader: /* glsl */ `
           varying vec3 vN; varying vec3 vP; varying vec3 vV;
@@ -303,7 +319,7 @@ export function LivingOrb({ realm }: { realm: Realm }) {
             gl_Position = projectionMatrix * viewMatrix * w;
           }`,
         fragmentShader: /* glsl */ `
-          uniform float uTime; uniform vec3 uColor; uniform vec3 uDeep; uniform float uSeed;
+          uniform float uTime; uniform vec3 uColor; uniform vec3 uDeep; uniform float uSeed; uniform bool earth; uniform bool rocky;
           varying vec3 vN; varying vec3 vP; varying vec3 vV;
           float h(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7)))*43758.5453); }
           float n(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
@@ -311,12 +327,36 @@ export function LivingOrb({ realm }: { realm: Realm }) {
                        mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
           float fbm(vec3 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*n(p); p*=2.1; a*=0.5;} return v; }
           void main(){
-            vec3 p = vP*2.2 + vec3(uSeed);
-            float bands = fbm(vec3(p.x*0.6, p.y*3.0 + fbm(p + uTime*0.08)*2.0, p.z*0.6) + uTime*0.05);
-            vec3 col = mix(uDeep, uColor, smoothstep(0.25, 0.8, bands));
-            float light = clamp(dot(normalize(vN), normalize(vec3(-0.5,0.7,0.6)))*0.6+0.5, 0.15, 1.0);
-            float rim = pow(1.0 - max(dot(normalize(vN), vV), 0.0), 2.5);
-            gl_FragColor = vec4(col*light + uColor*rim*1.4, 1.0);
+            vec3 N=normalize(vN), V=normalize(vV);
+            vec3 sun=normalize(vec3(-.72,.45,.26));
+            float sunDot=dot(N,sun);
+            float light=smoothstep(-.25,.78,sunDot);
+            float rim=pow(1.-clamp(dot(N,V),0.,1.),2.4);
+            vec3 p=normalize(vP);
+            vec3 col;
+            if(earth){
+              // Rivages, calottes, nuages mobiles et lumières sur la face nocturne.
+              float height=fbm(p*3.1+vec3(3.2,0.,1.4))+.09*fbm(p*21.);
+              float land=smoothstep(.563,.577,height);
+              float polar=smoothstep(.83,1.,abs(p.y)+.08*n(p*23.));
+              float cloud=fbm(p*6.+vec3(uTime*.03,fbm(p*4.)*2.,0.));
+              float coast=exp(-abs(height-.566)*36.);
+              vec3 ocean=mix(vec3(.026,.13,.32),vec3(.09,.59,.78),coast);
+              vec3 soil=mix(vec3(.12,.48,.41),vec3(.79,.73,.46),smoothstep(.59,.77,height));
+              col=mix(ocean,soil,land);
+              col=mix(col,vec3(.83,.94,1.),max(polar,smoothstep(.52,.76,cloud)*.89));
+              float glint=pow(max(0.,dot(reflect(-sun,N),V)),38.);
+              col+=vec3(.59,.82,1.)*glint*(1.-land);
+              float beacons=smoothstep(.64,.85,n(p*120.))*land*(.5+coast);
+              col=col*(.24+1.01*light)+vec3(1.,.61,.21)*beacons*(1.-light);
+              col+=vec3(.33,.86,1.)*rim*1.35;
+            }else{
+              vec3 t=p*2.2+vec3(uSeed);
+              float bands=rocky ? fbm(t*2.5)+.1*n(p*52.) : fbm(vec3(t.x*.6,t.y*3.+fbm(t+uTime*.06)*2.,t.z*.6)+uTime*.035);
+              col=mix(uDeep,uColor,smoothstep(.25,.78,bands))*(.2+.95*light);
+              col+=mix(uColor,vec3(.88,.9,1.),.38)*rim*1.1;
+            }
+            gl_FragColor=vec4(col,1.);
           }`,
       }),
     [realm.accent, realm.id],
@@ -324,11 +364,11 @@ export function LivingOrb({ realm }: { realm: Realm }) {
   const spin = useRef<THREE.Mesh>(null);
   useFrame((_, dt) => {
     mat.uniforms.uTime.value += dt;
-    if (spin.current) spin.current.rotation.y += dt * 0.1;
+    if (spin.current) spin.current.rotation.y += Math.min(dt,.1) * (realm.id === "earth-globe" ? .011 : .056);
   });
   return (
     <group>
-      <Halo color={realm.accent} size={3.6} opacity={0.45} />
+      <Halo color={realm.accent} size={4.25} opacity={0.72} />
       <mesh ref={spin} material={mat}>
         <sphereGeometry args={[1, 64, 48]} />
       </mesh>
@@ -364,7 +404,7 @@ function OrbitDust({ color }: { color: string }) {
   return (
     <group rotation={[0.45, 0, 0.2]}>
       <points ref={ref} geometry={geo}>
-        <pointsMaterial color={color} size={0.035} transparent opacity={0.85} depthWrite={false} />
+        <pointsMaterial map={getHalo()} color={color} size={0.065} transparent opacity={0.85} depthWrite={false} />
       </points>
     </group>
   );
@@ -404,7 +444,7 @@ export function LivingEarth({ realm }: { realm: Realm }) {
             vec2 q = vec2(atan(vP.z,vP.x)*6.0, vP.y*7.0);
             float hex = abs(sin(q.x+uTime*0.3)*sin(q.y-uTime*0.2));
             float veil = smoothstep(0.92, 1.0, hex)*0.6 + rim;
-            gl_FragColor = vec4(vec3(0.6,0.95,1.0)*veil, veil*0.55);
+            gl_FragColor = vec4(vec3(0.6,0.95,1.0)*veil, veil*0.32);
           }`,
         transparent: true,
         depthWrite: false,
@@ -414,11 +454,12 @@ export function LivingEarth({ realm }: { realm: Realm }) {
   );
   useFrame((_, dt) => {
     shell.uniforms.uTime.value += dt;
-    if (globe.current) globe.current.rotation.y += dt * 0.06;
+    if (globe.current) globe.current.rotation.y += Math.min(dt,.1) * .026;
   });
   return (
     <group>
-      <group ref={globe}>
+      <Halo color="#51c5ff" size={7.8} opacity={.49} />
+      <group ref={globe} rotation-z={-.37}>
         <LivingOrb realm={{ ...realm, accent: "#5fb8d8", id: "earth-globe" }} />
       </group>
       <mesh material={shell} scale={1.28}>
@@ -454,7 +495,7 @@ export function Maelstrom({ realm }: { realm: Realm }) {
     <group>
       <Halo color={realm.accent} size={4} opacity={0.3} />
       <points ref={ref} geometry={geo}>
-        <pointsMaterial color={realm.accent} size={0.04} transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} />
+        <pointsMaterial map={getHalo()} color={realm.accent} size={0.04} transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} />
       </points>
       <mesh position={[0, -0.95, 0]}>
         <sphereGeometry args={[0.16, 20, 14]} />
@@ -479,12 +520,12 @@ export function HorizonAurora({ radius, dim }: { radius: number; dim: boolean })
           float h(float x){ return fract(sin(x*127.1)*43758.5453); }
           float n(float x){ float i=floor(x), f=fract(x); return mix(h(i),h(i+1.0),f*f*(3.0-2.0*f)); }
           void main(){
-            float x = vUv.x*60.0;
+            float x = vUv.x*100.0;
             float curtain = n(x + uTime*0.6)*0.6 + n(x*2.3 - uTime*0.4)*0.4;
             float fade = smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.35, 1.0, vUv.y));
             vec3 col = mix(vec3(0.95,0.82,0.45), vec3(0.55,0.95,0.85), n(x*0.3+uTime*0.1));
-            float a = curtain * fade * 0.42 * uDim;
-            gl_FragColor = vec4(col*a*1.6, a);
+            float a = curtain * fade * 0.38 * uDim;
+            gl_FragColor = vec4(col*.83, a);
           }`,
         transparent: true,
         depthWrite: false,
@@ -652,7 +693,7 @@ function Fall({ from, color, height, count = 60, spread = 0.12, speed = 0.3, siz
   });
   return (
     <points geometry={geo}>
-      <pointsMaterial color={color} size={size} transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} />
+      <pointsMaterial map={getHalo()} color={color} size={size} transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} />
     </points>
   );
 }
@@ -712,7 +753,7 @@ export function ShroudVortex({ realm }: { realm: Realm }) {
   return (
     <group>
       <points ref={ref} geometry={geo}>
-        <pointsMaterial color="#7d7896" size={0.06} transparent opacity={0.55} depthWrite={false} />
+        <pointsMaterial map={getHalo()} color="#7d7896" size={0.06} transparent opacity={0.55} depthWrite={false} />
       </points>
       <mesh material={rim} position={[0, 0.07, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[1.1, 0.025, 6, 64]} />

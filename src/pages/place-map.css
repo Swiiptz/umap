@@ -822,9 +822,6 @@
 }
 
 /* état d'enregistrement d'un texte : discret, à droite sous le champ */
-.pm-autotext { display: grid; gap: 2px; }
-.pm-save-state { justify-self: end; min-height: 1.25rem; color: var(--text-faint); font-family: var(--font-label); font-style: italic; font-size: var(--text-s); }
-.pm-save-state.is-error { color: var(--danger); }
 
 /* ---------- pions : jeton rond aux initiales, taille constante quel que soit le zoom */
 .pm-pion {
@@ -960,3 +957,38 @@
 /* noms des points et des pions : taille fixe à l'écran, alors que la marque suit la carte */
 .pm-pin > .pm-pin-name { transform: scale(var(--name-k, 1)); transform-origin: 50% 100%; }
 .pm-pion > .pm-pin-name { transform: scale(var(--name-k, 1)); transform-origin: 50% 0; }
+
+.pm-palette .field input { width: 100%; min-height: 40px; }
+.pm-palette .pm-model-tile { font-size: .86rem; height: 100%; }
+.pm-model-tile img { transition: transform var(--dur-m) var(--ease-out); }
+.pm-model-tile:is(:hover,:focus-visible) img { transform: translateY(-2px) scale(1.12); }
+.pm-flyout.pm-placement { display: flex; align-items: center; padding: 6px; max-width: 100%; flex-wrap: wrap; }
+.pm-placement .pm-chip { display: inline-flex; gap: 6px; align-items: center; max-width: 166px; line-height: 1.15; white-space: normal; text-align: left; }
+.pm-placement .pm-chip img { width: 36px; height: 36px; object-fit: contain; }
+.pm-placement input { display: block; width: 110px; accent-color: var(--gold); margin: 0; }
+.pm-placement label { color: var(--text-muted); font-size: var(--text-s); }
+.pm-placement button { min-height: 42px; }
+.pm-model-name { position: absolute; bottom: -3px; border-radius: 3px; background: var(--plate); padding: 2px 6px; }
+.pm-model-handle:not(:hover, :focus-visible, .is-selected) .pm-model-name.is-quiet { display:none; }
+.pm-flat-model { position: absolute; transform: translate(-50%, -68%); object-fit: contain; filter: drop-shadow(0 3px 4px #0a0c1a7d); }
+.pm-overview {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  width: min(154px, 23%);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  overflow: hidden;
+  padding: 0;
+  background: var(--ink-1);
+  cursor: crosshair;
+  box-shadow: 0 2px 12px #0204157a;
+}
+.pm-overview img { display: block; width: 100%; opacity: .7; }
+.pm-overview span { position: absolute; outline: 2px solid #fff4bf; box-shadow: 0 0 0 250px #030e26a3; pointer-events: none; }
+@media (max-width: 900px) {
+  .pm-overview { top: 10px; bottom: auto; right: 10px; }
+  .pm-flyout.pm-placement { gap: 6px; }
+  .pm-placement .pm-chip { max-width: 126px; }
+  .pm-placement input { width: 94px; }
+}

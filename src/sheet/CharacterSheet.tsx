@@ -1,5 +1,9 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useBackend } from "../data/BackendProvider";
+import { awardXp } from "../data/experience";
+import { GM_UID } from "../config";
+import { useCollection } from "../data/usePlaces";
 import { useSession } from "../auth/SessionProvider";
 import {
   ABILITY_GROUPS,
@@ -35,6 +39,9 @@ import {
 import { Rune, SPHERES as SPHERE_IDS } from "../ui/runes";
 import { bonusesFor, type InventoryItem } from "../rules/inventory";
 import { Inventory, InventoryContext, TraitBonus } from "./Inventory";
+import { Sigil } from "../ui/Celestial";
+import { AutoText } from "../ui/autosave";
+import { DiceTray } from "./DiceTray";
 import { Dots } from "./Dots";
 import { ruleFor } from "../rules/wiki";
 import { RuleName, RuleProvider, useRule, type RuleTarget } from "./RulePanel";
@@ -42,22 +49,45 @@ import { SphereWheel, sphereId } from "./SphereWheel";
 import { affinityChoices, blockOf, costOf, purchasePatch, refundPatch, traitPatch, useCharacter, type Trait } from "./useCharacter";
 import "./sheet.css";
 
-export function CharacterSheet({ uid }: { uid: string }) {
-  return <RuleProvider key={uid}><SheetBody uid={uid} /></RuleProvider>;
+const PANES = [
+  ["seance", "En séance", "prime"],
+  ["traits", "Traits", "vie"],
+  ["identite", "Identité", "visage"],
+  ["inventaire", "Inventaire", "piece"],
+  ["experience", "Expérience", "temps"],
+  ["notes", "Notes", "carnet"],
+] as const;
+
+export function CharacterSheet({ uid, npc = false }: { uid: string; npc?: boolean }) {
+  return <RuleProvider key={`${npc}-${uid}`}><SheetBody uid={uid} npc={npc} /></RuleProvider>;
 }
 
-function SheetBody({ uid }: { uid: string }) {
+function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
   const openRule = useRule();
-  const { data, save } = useCharacter(uid);
+  const { data, save } = useCharacter(uid, npc);
   const session = useSession();
   const isMj = session.role === "mj";
   const editable = isMj || session.user.uid === uid;
   const [buying, setBuying] = useState<Trait | null>(null);
 
+  const [params] = useSearchParams();
+  const panes = npc ? PANES.filter(([k]) => k !== "experience") : PANES;
+  const pane = panes.find(([key]) => params.get("vue") === key)?.[0] ?? "seance";
+  const [dice, setDice] = useState(false);
+  const [error, setError] = useState("");
+
   if (data === undefined) return <p className="sheet-state">Ouverture de la fiche…</p>;
-  if (data === null) return <p className="sheet-state">Cette fiche n'existe pas encore.</p>;
+  if (npc && data === null) return <p className="sheet-state">PNJ introuvable. <Link to="/personnages">Toutes les fiches</Link></p>;
+  if (data === null) return <section className="sheet-state">
+    <h1>Nouvelle fiche</h1>
+    <p>Commence par choisir l’identité et les affinités de ton mage.</p>
+    <button type="button" className="btn btn-primary" onClick={() => void save({
+      creationMode: true, ...(isMj ? {} : { ownerEmail: session.user.email }), arete: 1, willpower: 5,
+    }).catch(() => setError("Impossible de créer cette fiche."))}>Créer la fiche</button>
+    {error && <p role="alert">{error}</p>}
+  </section>;
   const c = data;
-  const creation = !!c.creationMode;
+  const creation = npc || !!c.creationMode;
 
   /** Ce que peut faire l'utilisateur sur un trait, selon le mode. */
   const control = (t: Trait) => {
@@ -96,16 +126,16 @@ function SheetBody({ uid }: { uid: string }) {
 
   const id = c.identity ?? {};
   const totals = xpTotals(c);
+  const budget = creation && !npc ? creationBudget(c) : null;
   const affinity = (id.affinitySphere && SPHERE_IDS.find((x) => x === sphereId(id.affinitySphere!))) || "prime";
 
   return (
     <InventoryContext value={c.inventory ?? []}><article className="sheet-page">
       <header className="cs-head">
-        <span className="cs-seal" style={{ ["--sphere" as string]: `var(--s-${affinity})` }} aria-hidden="true">
-          <Rune name={affinity} size={30} />
-        </span>
-        <h1>{id.name || "Sans nom"}</h1>
-        {id.concept && <p className="cs-concept">{id.concept}</p>}
+        <span className="cs-seal" data-sphere={affinity}><Sigil rune={affinity} /></span>
+        <div className="cs-name">
+          <h1>{id.name || "Sans nom"}</h1>
+          {id.concept && <p className="cs-concept">{id.concept}</p>}
         <ul className="cs-meta">
           {(
             [
@@ -123,25 +153,47 @@ function SheetBody({ uid }: { uid: string }) {
               </li>
             ))}
         </ul>
-        <XpGauge totals={totals} creation={creation} onToggle={isMj ? () => void save({ creationMode: !creation }) : undefined} />
+        </div>
+        <div className="cs-balance">
+          {npc ? <>
+            <span className="xp-mode">PNJ · {c.npcGroup || "Sans groupe"}</span>
+            {c.journalId && <Link to={`/chronique/pnj/${c.journalId}`}>Dans la Chronique</Link>}
+          </> : <>
+          <span className="xp-mode">{creation ? "En création" : "En campagne"}</span>
+          <Link to="?vue=experience" className="cs-xp-link"><strong>{totals.available}</strong> XP {pl(totals.available, "disponible")}</Link>
+          </>}
+          {isMj && <Link to="/personnages">Toutes les fiches</Link>}
+        </div>
       </header>
 
-      {editable && creation && <CreationPanel c={c} />}
-
-      {editable ? (
-        <details className="cs-section cs-identity-box">
-          <summary>
-            <h2>Identité</h2>
-          </summary>
-          <IdentityFields c={c} editable={editable} isMj={isMj} save={save} />
-        </details>
-      ) : null}
-
-      <nav className="cs-rules-links" aria-label="Aide de jeu">
-        <RuleName target={{ name: "Système de Mage" }}>Comprendre le système de Mage</RuleName>
-        <Link to="/regles">Toutes les règles</Link>
+      <nav className="cs-tabs" aria-label="Sections de la fiche">
+        {panes.map(([key, title, icon]) => (
+          <Link key={key} to={`?vue=${key}`} aria-current={pane === key ? "page" : undefined}>
+            <Rune name={icon} size={19} />{title}
+          </Link>
+        ))}
+        <button type="button" className="btn btn-small btn-primary" onClick={() => setDice(true)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
+            <path d="M12 2 22 9 19 18 12 22 5 18 2 9ZM12 2 7 12l5 4 5-4ZM2 9l5 3-2 6m14 0-2-6 5-3m-10 7v6"/>
+          </svg>
+          Lancer les dés
+        </button>
       </nav>
 
+      {budget && <details className="cs-budget">
+        <summary>Création · {budget.bonusUsed}/{budget.bonusBudget} points de bonus
+          {budget.issues.length > 0 && <span> · {budget.issues.length} à vérifier</span>}
+        </summary>
+        <CreationPanel c={c} />
+      </details>}
+
+      {pane === "identite" && (
+        <Section title="Identité">
+          <IdentityFields npc={npc} c={c} editable={editable} isMj={isMj} save={save} />
+        </Section>
+      )}
+
+      {pane === "traits" && <>
       <Section title="Attributs" rule>
         <div className="cs-cols">
           {ATTRIBUTE_GROUPS.map((g) => (
@@ -187,8 +239,11 @@ function SheetBody({ uid }: { uid: string }) {
         </div>
       </Section>
 
-      <div className="cs-arcana">
+      </>}
+
+      {pane === "seance" && <div className="cs-arcana">
         <Section title="Sphères" rule className="cs-wheel-section">
+          {id.affinitySphere && <span className="cs-affinity" data-sphere={affinity}><Rune name={affinity} size={18} /> Affinité · {id.affinitySphere}</span>}
           <SphereWheel
             spheres={c.spheres ?? {}}
             arete={c.arete ?? 1}
@@ -200,6 +255,7 @@ function SheetBody({ uid }: { uid: string }) {
               const t = trait("sphere", s, rating(c.spheres, s));
               const k = control(t);
               const v = t.current;
+              if (k.free && n > (c.arete ?? 1)) return { kind: null, title: "Arété insuffisante" };
               if (k.free) return n === v ? (k.canLower ? { kind: "lower", title: `Baisser ${s} à ${n - 1}` } : { kind: null }) : { kind: "set", title: `${s} : ${n}` };
               if (n === v + 1) return k.canRaise ? { kind: "raise", title: `Monter ${s} à ${n} (${costOf(c, t, v)} XP)` } : { kind: null, title: k.blockedReason ?? undefined };
               if (n === v && k.canLower) return { kind: "lower", title: `Baisser ${s} à ${n - 1}` };
@@ -217,11 +273,10 @@ function SheetBody({ uid }: { uid: string }) {
           <ul className="cs-sphere-bonuses">
             {SPHERES.map(name => <SphereBonus key={name} name={name} items={c.inventory ?? []} />)}
           </ul>
-          <ul className="cs-legend">
-            <li className="is-q"><RuleName target={{ name: "Quintessence" }} /></li>
-            <li className="is-p"><RuleName target={{ name: "Paradoxe" }} /></li>
-            <li className="is-pp"><RuleName target={{ name: "Paradoxe permanent" }} /></li>
-          </ul>
+          <p className="cs-hint">
+            <span>Survole une Sphère pour voir ses rangs. Clique sur la rune pour lire la règle.</span>
+            <span>Touche une Sphère pour voir ses rangs et sa règle.</span>
+          </p>
         </Section>
 
         <div className="cs-side">
@@ -255,29 +310,36 @@ function SheetBody({ uid }: { uid: string }) {
             <Health c={c} editable={editable} save={save} />
           </Section>
         </div>
-      </div>
+      </div>}
 
-      <div className="cs-pair">
+      {pane === "identite" && <div className="cs-pair">
         <Section title="Historiques" rule>
           <Backgrounds c={c} editable={editable} canAdd={creation || isMj} control={control} trait={trait} save={save} />
         </Section>
         <Section title="Focus" rule>
           <FocusFields c={c} editable={editable} save={save} />
         </Section>
-      </div>
+      </div>}
 
-      <Section title="Inventaire" rule>
+      {pane === "inventaire" && <Section title="Inventaire" rule>
         <Inventory c={c} editable={editable} save={save} />
-      </Section>
+      </Section>}
 
-      <Section title="Expérience" rule>
-        <XpJournal c={c} isMj={isMj} save={save} />
-      </Section>
+      {pane === "experience" && <Section title="Expérience" rule>
+        <XpGauge totals={totals} creation={creation} onToggle={isMj ? () => void save({ creationMode: !creation }) : undefined} />
+        <XpJournal c={c} isMj={isMj} uid={uid} />
+      </Section>}
 
-      <Section title="Notes">
-        <TextArea label="Notes du personnage" value={c.notes ?? ""} editable={editable} onSave={(notes) => void save({ notes })} rows={6} />
-      </Section>
+      {pane === "notes" && <Section title="Notes">
+        <AutoText readFirst label="Notes du personnage" value={c.notes ?? ""} onSave={notes => save({ notes })} rows={10} />
+      </Section>}
 
+      <nav className="cs-rules-links" aria-label="Aide de jeu">
+        <RuleName target={{ name: "Système de Mage" }}>Comprendre le système de Mage</RuleName>
+        <Link to="/regles">Toutes les règles</Link>
+      </nav>
+
+      {dice && <DiceTray c={c} onClose={() => setDice(false)} />}
       {buying && (
         <PurchaseDialog
           c={c}
@@ -301,6 +363,7 @@ function SphereBonus({ name, items }: { name: string; items: InventoryItem[] }) 
 
 /** Chaque section porte une Sphère : sa rune et son filet de titre prennent sa couleur. */
 const SECTION_SPHERE: Record<string, (typeof SPHERE_IDS)[number]> = {
+  Identité: "psyche",
   Attributs: "vie",
   Capacités: "psyche",
   Sphères: "prime",
@@ -345,7 +408,7 @@ function TraitRow({ t, rule, secondary, ...k }: { t: Trait; rule?: RuleTarget; s
 
 // ---------------------------------------------------------------- identité
 
-function IdentityFields({ c, editable, isMj, save }: { c: Character; editable: boolean; isMj: boolean; save(p: Partial<Character>): Promise<void> }) {
+function IdentityFields({ c, editable, isMj, save, npc }: { npc: boolean; c: Character; editable: boolean; isMj: boolean; save(p: Partial<Character>): Promise<void> }) {
   const id = c.identity ?? {};
   const put = (patch: Partial<Identity>) => void save({ identity: { ...id, ...patch } });
   const sects = Object.keys(SECTS[id.affiliation as Affiliation] ?? {});
@@ -354,7 +417,8 @@ function IdentityFields({ c, editable, isMj, save }: { c: Character; editable: b
     <div className="cs-fields cs-identity">
       <TextField label="Nom" value={id.name ?? ""} editable={editable} onSave={(name) => put({ name })} />
       <TextField label="Concept" value={id.concept ?? ""} editable={editable} onSave={(concept) => put({ concept })} />
-      <TextField label="Joueur ou joueuse" value={id.player ?? ""} editable={editable} onSave={(player) => put({ player })} />
+      {npc ? <TextField label="Groupe de PNJ" value={c.npcGroup ?? ""} editable={editable} onSave={group => void save({npcGroup:group.trim()})} /> :
+      <TextField label="Joueur ou joueuse" value={id.player ?? ""} editable={editable} onSave={(player) => put({ player })} />}
       <Select label="Affiliation" value={id.affiliation} options={[...AFFILIATIONS]} editable={editable} onChange={(affiliation) => put({ affiliation, faction: "", affinitySphere: "" })} />
       <Select label="Secte" value={id.faction} options={sects} editable={editable && sects.length > 0} onChange={(faction) => put({ faction, affinitySphere: "" })} />
       <Select
@@ -395,17 +459,6 @@ function TextField({ label, value, editable, onSave, wide }: { label: string; va
         onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
       />
     </div>
-  );
-}
-
-function TextArea({ label, value, editable, onSave, rows }: { label: string; value: string; editable: boolean; onSave(v: string): void; rows: number }) {
-  const [draft, setDraft] = useState(value);
-  useEffect(() => setDraft(value), [value]);
-  return (
-    <label className="field is-wide">
-      <span className="visually-hidden">{label}</span>
-      <textarea rows={rows} value={draft} readOnly={!editable} onChange={(e) => setDraft(e.target.value)} onBlur={() => draft !== value && onSave(draft)} />
-    </label>
   );
 }
 
@@ -505,6 +558,7 @@ function Wheel({ c, editable, isMj, save }: { c: Character; editable: boolean; i
   const room = WHEEL_SIZE - q - p;
   return (
     <div className="cs-wheel-controls">
+      <span className={`cs-room${room <= 0 ? " is-full" : ""}`} role="status">{room <= 0 ? "Roue pleine" : `${room} ${room === 1 ? "case libre" : "cases libres"} sur ${WHEEL_SIZE}`}</span>
       <Stepper label="Quintessence" value={q} min={0} max={q + Math.max(0, room)} editable={editable} onChange={(v) => void save({ quintessence: v })} />
       <Stepper label="Paradoxe" value={p} min={pp} max={p + Math.max(0, room)} editable={editable} onChange={(v) => void save({ paradox: v })} hint={p >= WHEEL_SIZE ? "Contrecoup imminent" : undefined} />
       <Stepper
@@ -522,10 +576,18 @@ function Wheel({ c, editable, isMj, save }: { c: Character; editable: boolean; i
 function Health({ c, editable, save }: { c: Character; editable: boolean; save(p: Partial<Character>): Promise<void> }) {
   const h = readHealth(c.health);
   const penalty = woundPenalty(h);
+  const count = h.filter(Boolean).length;
   const put = (next: Damage[]) => void save({ health: next });
   const LABEL: Record<Exclude<Damage, "">, string> = { contondant: "contondant", letal: "létal", aggrave: "aggravé" };
   return (
     <div className="health">
+      <details className="health-details">
+        <summary>
+          <span>{count ? HEALTH_LEVELS[count - 1].label : "Indemne"}</span>
+          <span className="health-brief" aria-label={`${count} cases de dégâts sur 7`}>
+            {h.map((d, i) => <span key={i} className={`health-box is-${d || "clear"}`}>{d && DAMAGE_MARK[d]}</span>)}
+          </span>
+        </summary>
       <ol className="health-track">
         {HEALTH_LEVELS.map((lvl, i) => (
           <li key={lvl.label} className={h[i] ? "is-hit" : undefined}>
@@ -537,18 +599,19 @@ function Health({ c, editable, save }: { c: Character; editable: boolean; save(p
           </li>
         ))}
       </ol>
+      </details>
       <p className="health-now">
         Malus aux dés : <strong className="num">{penalty === null ? "hors de combat" : penalty === 0 ? "aucun" : penalty}</strong>
       </p>
       {editable && (
         <div className="health-actions">
-          <button type="button" className="btn btn-small" onClick={() => put(addDamage(h, "contondant"))}>
+          <button type="button" className="btn btn-small" disabled={count === HEALTH_LEVELS.length} onClick={() => put(addDamage(h, "contondant"))}>
             Contondant /
           </button>
-          <button type="button" className="btn btn-small" onClick={() => put(addDamage(h, "letal"))}>
+          <button type="button" className="btn btn-small" disabled={count === HEALTH_LEVELS.length} onClick={() => put(addDamage(h, "letal"))}>
             Létal X
           </button>
-          <button type="button" className="btn btn-small" onClick={() => put(addDamage(h, "aggrave"))}>
+          <button type="button" className="btn btn-small" disabled={count === HEALTH_LEVELS.length} onClick={() => put(addDamage(h, "aggrave"))}>
             Aggravé *
           </button>
           <button type="button" className="btn btn-small" disabled={!h.some(Boolean)} onClick={() => put(healDamage(h))}>
@@ -705,21 +768,22 @@ function XpGauge({ totals, creation, onToggle }: { totals: ReturnType<typeof xpT
   );
 }
 
-function XpJournal({ c, isMj, save }: { c: Character; isMj: boolean; save(p: Partial<Character>): Promise<void> }) {
+function XpJournal({ c, isMj, uid }: { c: Character; isMj: boolean; uid: string }) {
+  const [limit, setLimit] = useState(12);
   const log = [...(c.xpLog ?? [])].reverse();
   return (
     <div className="xp">
       {isMj && (
         <details className="xp-grant-box">
           <summary>Accorder de l'expérience</summary>
-          <XpGrant c={c} save={save} />
+          <XpGrant uid={uid} />
         </details>
       )}
       {log.length === 0 ? (
         <p className="cs-empty">Aucun mouvement d'expérience.</p>
       ) : (
         <ol className="xp-log">
-          {log.slice(0, 12).map((e, i) => (
+          {log.slice(0, limit).map((e, i) => (
             <li key={`${e.at}-${i}`}>
               <span className={`num xp-delta${e.delta < 0 ? " is-spent" : ""}`}>
                 {e.delta > 0 ? `+${e.delta}` : e.delta}
@@ -733,24 +797,38 @@ function XpJournal({ c, isMj, save }: { c: Character; isMj: boolean; save(p: Par
           ))}
         </ol>
       )}
+      {limit < log.length && <button className="btn btn-small" onClick={() => setLimit(limit + 12)}>Voir les opérations précédentes</button>}
     </div>
   );
 }
 
 /** Le MJ accorde l'XP par catégories (p. 335-336), plus un montant libre avec motif. */
-function XpGrant({ c, save }: { c: Character; save(p: Partial<Character>): Promise<void> }) {
+function XpGrant({ uid }: { uid: string }) {
+  const backend = useBackend();
+  const [all, setAll] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [status, setStatus] = useState("");
+  const players = useCollection<Character>(all ? "characters" : null)?.filter(c => c.id !== GM_UID);
+  const recipients = all ? players?.map(c => c.id) ?? [] : [uid];
   const [picked, setPicked] = useState<string[]>([]);
   const [extra, setExtra] = useState(0);
   const [reason, setReason] = useState("");
   const total = picked.length + extra;
-  const grant = () => {
+  const grant = async () => {
+    if (pending || !recipients.length || !total) return;
+    setPending(true);
     const at = Date.now();
     const entries: XpEntry[] = picked.map((category) => ({ delta: 1, note: category, category, at }));
     if (extra > 0) entries.push({ delta: extra, note: reason.trim() || "Montant libre", category: "Libre", at });
-    void save({ xpLog: [...(c.xpLog ?? []), ...entries], xp: xpTotals(c).available + total });
-    setPicked([]);
-    setExtra(0);
-    setReason("");
+    try {
+      await awardXp(backend, recipients, entries);
+      setStatus(all ? `${total} XP par joueur · ${recipients.length} fiches créditées.` : `${total} XP accordés.`);
+      setPicked([]);
+      setExtra(0);
+      setAll(false);
+      setReason("");
+    } catch { setStatus("Échec de l’attribution des XP."); }
+    finally { setPending(false); }
   };
   const toggle = (k: string) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
   const group = (title: string, list: string[]) => (
@@ -768,14 +846,16 @@ function XpGrant({ c, save }: { c: Character; save(p: Partial<Character>): Promi
     <div className="xp-grant">
       {group("Fin de séance", XP_SESSION)}
       {group("Fin de scénario", XP_STORY)}
+      <label className="check"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} />Accorder à tous les joueurs</label>
+      {status && <p role="status">{status}</p>}
       <div className="xp-free">
         <Stepper label="En plus" value={extra} min={0} max={20} editable onChange={setExtra} />
         <label className="field">
           <span className="field-label">Motif</span>
           <input value={reason} onChange={(e) => setReason(e.target.value)} />
         </label>
-        <button type="button" className="btn btn-primary" disabled={total === 0} onClick={grant}>
-          Accorder {total} XP
+        <button type="button" className="btn btn-primary" disabled={!total || !recipients.length || pending} onClick={grant}>
+          Accorder {total} XP{all && ` à chacun des ${recipients.length} joueurs`}
         </button>
       </div>
     </div>

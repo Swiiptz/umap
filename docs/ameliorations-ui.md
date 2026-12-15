@@ -4,11 +4,21 @@ Liste vivante des finitions d'interface repérées mais pas encore faites.
 On coche quand c'est livré, on ajoute dès qu'on remarque quelque chose.
 Priorité : **P1** gêne l'usage · **P2** se remarque · **P3** finition.
 
+## Fiche et notes
+
+- [x] **P1 — Lecture des notes par défaut.** Ouvrir les notes du personnage, des lieux, de la chronique et de la table en lecture. « Modifier » active la saisie et « Terminer » rétablit la lecture.
+- [x] **P1 — Roue des Sphères.** Afficher les cinq rangs au survol, au clavier et au toucher. Distinguer les deux réserves et les cases permanentes.
+- [x] **Chronique.** Adapter le formulaire de création et les informations à chaque type de fiche. Relier documents et événements à une séance.
+- [x] **Glisser-déposer.** Réordonner les blocs en mode édition. Le MJ peut organiser les séances et événements dans la chronologie.
+- [x] **Personnages.** Présenter les fiches joueurs en premier, puis les PNJ du MJ regroupés, filtrables et archivables.
+- [x] **Expérience.** Accorder des XP à un joueur ou à toute la table en une transaction, depuis une fiche ou le tableau de bord MJ.
+- [x] **Atlas.** Stabiliser le survol de la Terre, dégager la vue pendant la lecture et adoucir les effets de lumière.
+
 ## Mouvement et transitions
 
 - [ ] **P2 — Passage Atlas → carte.** Aujourd'hui la carte apparaît d'un coup. Faire grandir la vignette cliquée de la fiche du royaume jusqu'à la carte (View Transitions API, repli en fondu simple).
 - [ ] **P2 — Retour carte → Atlas.** Le chemin inverse : la carte se replie dans sa vignette, la fiche du royaume est déjà ouverte.
-- [ ] **P2 — Zoom et déplacement adoucis.** Molette, boutons + / − et « Recentrer » sautent d'une valeur à l'autre. Interpoler l'échelle et la position sur ~180 ms avec la courbe `--ease-out` ; garder le suivi direct pendant un glisser ou un pincement.
+- [x] **P2 — Zoom et déplacement adoucis.** La molette, les boutons et le recentrage animent la vue sur 180 ms. Le glisser et le pincement suivent le geste directement.
 - [ ] **P2 — Inertie au glisser.** Lâcher la carte en mouvement la laisse glisser un peu, puis s'arrêter (décélération exponentielle, coupée par `prefers-reduced-motion`).
 - [ ] **P3 — Pose d'un modèle 3D.** Le modèle tombe de quelques pixels et se pose avec un léger rebond d'échelle (≤ 200 ms). Même chose, en sens inverse, à la suppression.
 - [ ] **P3 — Pose d'un point ou d'un texte.** Petit fondu + translation de 4 px au lieu d'une apparition sèche.
@@ -19,11 +29,11 @@ Priorité : **P1** gêne l'usage · **P2** se remarque · **P3** finition.
 
 ## Carte des lieux
 
-- [ ] **P1 — Aperçu avant pose.** En mode modèle, montrer le modèle choisi en transparence sous le curseur avant de cliquer (rotation et taille visibles).
+- [x] **P1 — Aperçu avant pose.** En mode modèle, montrer le modèle choisi en transparence sous le curseur avant de cliquer (rotation et taille visibles).
 - [ ] **P2 — Rotation et taille directement sur la carte.** Poignées autour du modèle sélectionné (rotation au cercle, taille au coin), en plus des boutons de la fiche.
-- [ ] **P2 — Recherche dans la palette.** Champ de filtre au-dessus des familles quand la liste dépasse ~100 modèles.
+- [x] **P2 — Recherche dans la palette.** Champ de filtre au-dessus des familles quand la liste dépasse ~100 modèles.
 - [ ] **P2 — Sélection multiple.** Cadre de sélection pour déplacer ou cacher plusieurs éléments à la fois (utile pour préparer une scène).
-- [ ] **P2 — Mini-carte.** Petit aperçu de la carte entière avec le cadre de la vue, en zoom fort.
+- [x] **P2 — Mini-carte.** Petit aperçu de la carte entière avec le cadre de la vue, en zoom fort.
 - [ ] **P2 — Lisibilité des modèles dézoomés.** En dessous d'une certaine échelle, remplacer les modèles par une pastille d'icône pour garder la carte lisible.
 - [ ] **P3 — Ombres portées réelles** des modèles sur la carte (une seule lumière, ombre douce), si le coût reste faible.
 - [ ] **P3 — Retour visuel de l'annulation.** Faire clignoter brièvement l'élément restauré ou retiré par Ctrl+Z.
@@ -47,11 +57,11 @@ Fait :
 - [ ] **P2 — Survol** : léger soulèvement du modèle et son nom en infobulle, pour sentir qu'il est cliquable.
 - [ ] **P2 — Passage verrouillé** : un passage peut être « scellé » par le MJ (visible, mais impossible à traverser tant qu'il ne l'ouvre pas).
 - [ ] **P2 — Couleur du modèle** : teinter un modèle (repaire d'une Tradition, bâtiment de la Technocratie) pour le lire d'un coup d'œil.
-- [ ] **P2 — Visibilité par joueur** : révéler un lieu à un seul personnage plutôt qu'à toute la table.
+- [x] **P2 — Visibilité par joueur** : révéler un lieu à un seul personnage plutôt qu'à toute la table.
 - [ ] **P3 — Sons et ambiance** : une courte ambiance sonore associée à un lieu, jouée à l'ouverture de sa fiche.
 - [ ] **P3 — Modèles animés** (fumée d'une cheminée, rotation d'une antenne, lueur d'un cercle de pierres) pour signaler un lieu actif.
-- [ ] **P3 — Fil d'Ariane des passages** : « Édimbourg › Vieille Ville › Taverne » en haut du carnet quand on est entré par des passages.
-- [ ] **P3 — Arrivée sur une carte sans passage retour** : centrer sur un point d'arrivée défini par le MJ.
+- [x] **P3 — Fil d'Ariane des passages** : « Édimbourg › Vieille Ville › Taverne » en haut du carnet quand on est entré par des passages.
+- [x] **P3 — Arrivée sur une carte sans passage retour** : centrer sur un point d'arrivée défini par le MJ.
 
 ## Atlas et fiche du royaume
 
