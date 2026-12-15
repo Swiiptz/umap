@@ -271,4 +271,10 @@
 .npc-form strong { align-self: center; overflow-wrap: anywhere; }
 .npc-form .btn { padding-inline: 12px; }
 .npc-form .field select { width: 100%; }
+.npc-roster .npc-filter { flex: 0 1 175px; }
+.npc-roster .npc-filter select { min-height: 42px; }
+.npc-roster .npc-group .npc-class { color: var(--gold-bright); font-size: var(--text-s); }
+.npc-roster .npc-group .is-over { color: var(--danger); }
+.npc-group a, .npc-form input { min-width: 0; }
+.npc-form input { width: 100%; }
 .place-card img { background: linear-gradient(110deg, var(--ink-2), var(--ink-3), var(--ink-2)); }

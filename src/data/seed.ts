@@ -32,10 +32,12 @@ export function createDemoDatabase(): Record<string, unknown> {
 
     "npcs/demo-gideon": {
       identity: { name: "Gideon Hale", concept: "Libraire de la Vieille Ville" },
+      npcPower: { tier: "initie", limit: 100 },
       npcGroup: "La Loge du Chardon", journalId: "demo-pnj-gideon", willpower: 6, arete: 2, spheres: { Temps: 2 },
     },
     "npcs/demo-maeve": {
       identity: { name: "Maeve Reid", concept: "Gardienne des archives" },
+      npcPower: { tier: "figurant", limit: 40 },
       npcGroup: "La Loge du Chardon", willpower: 5, arete: 1,
     },
     "npcs/demo-iona": {

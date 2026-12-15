@@ -42,6 +42,8 @@ import { Rune, SPHERES as SPHERE_IDS } from "../ui/runes";
 import { bonusesFor, type InventoryItem } from "../rules/inventory";
 import { Inventory, InventoryContext, TraitBonus } from "./Inventory";
 import { MeritsAndFlaws, MeritSummary } from "./MeritsAndFlaws";
+import { NpcBudget } from "./NpcPower";
+import { npcRankBlock, npcRankCost } from "../rules/npcPower";
 import { Sigil } from "../ui/Celestial";
 import { AutoText } from "../ui/autosave";
 import { DiceTray } from "./DiceTray";
@@ -82,6 +84,7 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
   const pane = panes.find(([key]) => params.get("vue") === key)?.[0] ?? "seance";
   const [dice, setDice] = useState(false);
   const [error, setError] = useState("");
+  const [npcWarning, setNpcWarning] = useState("");
 
   if (data === undefined) return <p className="sheet-state">Ouverture de la fiche…</p>;
   if (npc && data === null) return <p className="sheet-state">PNJ introuvable. <Link to="/personnages">Toutes les fiches</Link></p>;
@@ -103,10 +106,21 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
     const floor = isMj ? t.base : Math.max(t.base, xpFloor(c, t.name));
     const set = (v: number) => {
       const capped = t.kind === "sphere" ? Math.min(v, c.arete ?? 1) : v;
-      void save(traitPatch(c, t, Math.max(floor, Math.min(t.max, capped))));
+      const next = Math.max(floor, Math.min(t.max, capped));
+      if (npc) {
+        const reason = npcRankBlock(c, t.kind, t.name, t.current, next);
+        setNpcWarning(reason ?? "");
+        if (reason) return;
+      }
+      void save(traitPatch(c, t, next)).catch(() => {
+        if (npc) setNpcWarning("Enregistrement du rang impossible.");
+        else setError("Enregistrement du rang impossible.");
+      });
     };
+    const cost = (value: number) => npcRankCost(t.kind, t.name, value, c.identity?.affinitySphere);
     return {
       free: editable && creation,
+      rankCost: npc ? (value: number) => cost(value) - cost(t.current) : undefined,
       blockedReason: blocked,
       canRaise: editable && !blocked,
       canLower: editable && t.current > floor && (creation || isMj),
@@ -117,7 +131,7 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
         name: t.name,
         value: t.current,
         max: t.max,
-        nextCost: creation || t.current >= t.max ? null : costOf(c, t, t.current),
+        nextCost: t.current >= t.max ? null : npc ? cost(t.current + 1) - cost(t.current) : creation ? null : costOf(c, t, t.current),
       } satisfies RuleTarget,
     };
   };
@@ -186,6 +200,9 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
           Lancer les dés
         </button>
       </nav>
+
+      {error && <p role="alert">{error}</p>}
+      {npc && <NpcBudget c={c} save={save} warning={npcWarning} clear={() => setNpcWarning("")} />}
 
       {budget && <details className="cs-budget">
         <summary>Création · {budget.bonusUsed}/{budget.bonusBudget} points de bonus
@@ -266,7 +283,11 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
               const k = control(t);
               const v = t.current;
               if (k.free && n > (c.arete ?? 1)) return { kind: null, title: "Arété insuffisante" };
-              if (k.free) return n === v ? (k.canLower ? { kind: "lower", title: `Baisser ${s} à ${n - 1}` } : { kind: null }) : { kind: "set", title: `${s} : ${n}` };
+              if (k.free) {
+                const change = k.rankCost?.(n === v ? n - 1 : n);
+                const price = change ? ` · ${change > 0 ? "" : "+"}${Math.abs(change)} XP` : "";
+                return n === v ? (k.canLower ? { kind: "lower", title: `Baisser ${s} à ${n - 1}${price}` } : { kind: null }) : { kind: "set", title: `${s} : ${n}${price}` };
+              }
               if (n === v + 1) return k.canRaise ? { kind: "raise", title: `Monter ${s} à ${n} (${costOf(c, t, v)} XP)` } : { kind: null, title: k.blockedReason ?? undefined };
               if (n === v && k.canLower) return { kind: "lower", title: `Baisser ${s} à ${n - 1}` };
               return { kind: null };

@@ -1,5 +1,6 @@
 import type { InventoryItem } from "./inventory";
 import type { MeritOrFlaw } from "./merits";
+import type { NpcPower } from "./npcPower";
 /**
  * Règles de la fiche Mage 20e anniversaire (VF), résumées dans docs/regles-fiche-m20.md.
  * Ce module ne contient que des faits de jeu (listes, chiffres, barèmes) et des fonctions pures :
@@ -181,6 +182,8 @@ export interface Focus {
 export interface Character {
   /** Classement privé des fiches de la collection npcs. */
   npcGroup?: string;
+  /** Sans classe, les PNJ conservent leurs ajustements libres. */
+  npcPower?: NpcPower | null;
   journalId?: string;
   archived?: boolean;
   ownerEmail?: string;

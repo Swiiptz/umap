@@ -8,6 +8,8 @@ import { type Character } from "../rules/m20";
 import { Rune } from "../ui/runes";
 import { WikiArrow } from "../ui/WikiArrow";
 import { characterPath } from "../sheet/useCharacter";
+import { NPC_TIERS, npcBudget, powerLabel, type NpcPower } from "../rules/npcPower";
+import { NpcPowerFields } from "../sheet/NpcPower";
 
 const displayName = (c: Character) => c.identity?.name?.trim() || "Sans nom";
 const byName = (a: string,b: string) => a.localeCompare(b,"fr", { numeric:true });
@@ -21,6 +23,8 @@ export function NpcRoster() {
   const [query, setQuery] = useState("");
   const [form, setForm] = useState<string | null>(null);
   const [group, setGroup] = useState("");
+  const [power, setPower] = useState<NpcPower | null>(null);
+  const [tier, setTier] = useState("");
   const [name, setName] = useState("");
   const [link, setLink] = useState("");
   const [archives, setArchives] = useState(false);
@@ -32,7 +36,8 @@ export function NpcRoster() {
   const groups = new Map<string,typeof list>();
   for (const f of list) {
     const key = f.data.npcGroup?.trim() || "";
-    if (!fold([displayName(f.data), f.data.identity?.concept, key].join(" ")).includes(fold(query.trim()))) continue;
+    if (tier && (f.data.npcPower?.tier ?? "free") !== tier) continue;
+    if (!fold([displayName(f.data), f.data.identity?.concept, key, powerLabel(f.data.npcPower)].join(" ")).includes(fold(query.trim()))) continue;
     if (!groups.has(key)) groups.set(key,[]);
     groups.get(key)!.push(f);
   }
@@ -40,6 +45,7 @@ export function NpcRoster() {
     setError("");
     setForm(id);
     setGroup(c?.npcGroup ?? "");
+    setPower(c ? c.npcPower ?? null : { tier: NPC_TIERS[1].id, limit: NPC_TIERS[1].xp });
     setLink(c?.journalId ?? "");
     setName(c?.identity?.name ?? "");
   };
@@ -54,10 +60,10 @@ export function NpcRoster() {
       if (form) {
         await backend.modifyDoc<Character>(path, c => {
           if (!c) throw new Error();
-          return archive === undefined ? { npcGroup, journalId: link } : { archived: archive };
+          return archive === undefined ? { npcGroup, journalId: link, npcPower: power } : { archived: archive };
         });
       } else {
-        await backend.setDoc<Character>(path, { identity: { name: name.trim() }, npcGroup, journalId: link, arete: 1, willpower: 5 });
+        await backend.setDoc<Character>(path, { identity: { name: name.trim() }, npcGroup, npcPower: power, journalId: link, arete: 1, willpower: 5 });
         navigate(`/personnages/pnj/${id}?vue=identite`);
       }
       setForm(null);
@@ -69,6 +75,11 @@ export function NpcRoster() {
       <h2><Rune name="visage" />PNJ <span>{list.length}</span></h2>
       <button type="button" className="btn btn-small" onClick={() => open()}>+ Nouveau PNJ</button>
       {all?.some(f => f.data.archived) && <button type="button" className="btn btn-small" aria-pressed={archives} onClick={() => {setArchives(!archives); setForm(null);}}>Archives</button>}
+      <label className="field npc-filter"><select aria-label="Filtrer par classe de puissance" value={tier} onChange={e => setTier(e.target.value)}>
+        <option value="">Toutes les classes</option>
+        {NPC_TIERS.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
+        <option value="free">Libre</option>
+      </select></label>
       <label className="field"><input type="search" aria-label="Rechercher un PNJ" placeholder="Nom, concept ou groupe…" value={query} onChange={e => setQuery(e.target.value)}/></label>
     </div>
     {form !== null && <form className="panel npc-form" onSubmit={e => {e.preventDefault(); void save();}} onKeyDown={e => { if (e.key === "Escape") setForm(null); }}>
@@ -77,6 +88,7 @@ export function NpcRoster() {
         <input list="npc-groups" autoFocus={!!form} placeholder="Choisir ou créer un groupe" value={group} onChange={e => setGroup(e.target.value)} />
         <datalist id="npc-groups">{names.map(g => <option value={g} key={g}/>)}</datalist>
       </label>
+      <NpcPowerFields value={power} change={setPower} />
       <label className="field">Lien avec la Chronique
         <select value={link} onChange={e => {
           setLink(e.target.value);
@@ -94,14 +106,17 @@ export function NpcRoster() {
       </div>
       {error && <span role="alert">{error}</span>}
     </form>}
-    {!all ? <p role="status">Ouverture des PNJ…</p> : !groups.size && <p className="list-meta">{query ? "Aucun PNJ trouvé." : "Aucune fiche dans cette liste."}</p>}
+    {!all ? <p role="status">Ouverture des PNJ…</p> : !groups.size && <p className="list-meta">{query || tier ? "Aucun PNJ trouvé." : "Aucune fiche dans cette liste."}</p>}
     {[...groups.keys()].sort((a,b) => !a ? 1 : !b ? -1 : byName(a,b)).map(key => {
       const people = groups.get(key)!;
       return <details key={key} className="npc-group" open>
         <summary>{key || "Sans groupe"} <span>{people.length}</span></summary>
         <ul>{people.sort((a,b) => byName(displayName(a.data),displayName(b.data))).map(({id,data:c}) =>
           <li key={id}>
-            <Link to={`/personnages/pnj/${id}`}><span>{displayName(c)}<small>{c.identity?.concept || c.identity?.faction || "PNJ"}</small></span><WikiArrow/></Link>
+            <Link to={`/personnages/pnj/${id}`}><span>{displayName(c)}
+              <small>{c.identity?.concept || c.identity?.faction}</small>
+              <PowerLine c={c} />
+            </span><WikiArrow/></Link>
             <button type="button" className="btn btn-small" aria-label={`Classer ${displayName(c)}`} onClick={e => {
               open(id,c);
               e.currentTarget.closest("section")?.scrollIntoView({block:"start"});
@@ -112,4 +127,11 @@ export function NpcRoster() {
     })}
     <Link to="/chronique/pnj">PNJ et factions de la Chronique <WikiArrow/></Link>
   </section>;
+}
+
+function PowerLine({ c }: { c: Character }) {
+  const { spent, limit } = npcBudget(c);
+  return <small className={limit !== null && spent > limit ? "npc-class is-over" : "npc-class"}>
+    {powerLabel(c.npcPower)} · {spent}{limit !== null && ` / ${limit}`} XP
+  </small>;
 }

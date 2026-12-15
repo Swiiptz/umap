@@ -1247,6 +1247,31 @@ button.dot:focus-visible {
 .cs-tabs button { margin-left: auto; }
 .cs-budget summary { padding: 8px 12px; color: var(--gold-bright); cursor: pointer; }
 .cs-budget summary span { color: var(--danger); }
+.npc-budget {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--ink-1);
+  border-block: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+.npc-budget:has(details[open]) { position: static; }
+.npc-budget summary { padding: 10px 14px; cursor: pointer; color: var(--gold-bright); }
+.npc-budget summary span:first-child { font: 1.14rem var(--font-label); }
+.npc-budget summary .num { margin-inline: 16px; color: var(--text-muted); }
+.npc-budget summary strong { color: var(--s-esprit); }
+.npc-budget summary .is-over, .npc-budget p[role="alert"] { color: var(--danger); }
+.npc-budget p { margin: 0; padding: 0 14px 10px; }
+.npc-budget-body form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 10px 14px; }
+.npc-budget-body .field { flex: 0 1 210px; }
+.npc-budget-body dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); margin: 10px 14px 16px; gap: 12px; }
+.npc-budget-body dd { margin: 0; font-size: 1.2rem; color: var(--text); }
+@media (max-width: 680px) {
+  .npc-budget summary { font-size: var(--text-s); }
+  .npc-budget summary .num { display: block; margin: 0; }
+  .npc-budget .field { flex: 1 1 140px; }
+}
 .cs-rules-links { display: flex; gap: 20px; flex-wrap: wrap; font-size: 1rem; justify-content: center; color: var(--text-muted); }
 .cs-arcana .cs-side .cs-section { grid-template-columns: minmax(0,1fr); }
 .cs-arcana .cs-side .cs-section:nth-child(2) { position: relative; }

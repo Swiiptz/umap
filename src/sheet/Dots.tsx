@@ -11,6 +11,7 @@ export function Dots({
   canRaise,
   canLower,
   blockedReason,
+  rankCost,
   onRaise,
   onLower,
   onSet,
@@ -24,6 +25,7 @@ export function Dots({
   canRaise: boolean;
   canLower: boolean;
   blockedReason?: string | null;
+  rankCost?(value: number): number;
   onRaise(): void;
   onLower(): void;
   onSet(v: number): void;
@@ -38,13 +40,15 @@ export function Dots({
         const action = free ? (n === value && n > base && canLower ? "lower" : n !== value ? "set" : null) : isNext && canRaise ? "raise" : isLast && canLower ? "lower" : null;
         const title = !action && isNext && blockedReason ? blockedReason : action === "raise" ? `Monter ${label} à ${n}` : action === "lower" ? `Baisser ${label} à ${n - 1}` : action === "set" ? `${label} : ${n}` : undefined;
         if (!action) return <span key={n} className={`dot${filled ? " is-on" : ""}`} title={title} aria-hidden="true" />;
+        const cost = rankCost?.(action === "lower" ? n - 1 : n);
+        const hint = cost ? `${title} · ${cost > 0 ? "" : "+"}${Math.abs(cost)} XP` : title;
         return (
           <button
             key={n}
             type="button"
             className={`dot${filled ? " is-on" : ""} is-${action}`}
-            aria-label={title}
-            title={title}
+            aria-label={hint}
+            title={hint}
             onClick={() => (action === "raise" ? onRaise() : action === "lower" ? onLower() : onSet(Math.max(base, n)))}
           />
         );
