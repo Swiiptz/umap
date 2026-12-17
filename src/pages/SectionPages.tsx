@@ -4,7 +4,7 @@ import { CharacterSheet } from "../sheet/CharacterSheet";
 import { useSession } from "../auth/SessionProvider";
 import { useBackend, useDoc } from "../data/BackendProvider";
 import { PageFrame } from "./PageFrame";
-import { PIN_COLORS, mapImage, paths, pinIcon, seenBy, isRevealed, toggleFavorite, type Favorites, type Fog, type Pin, type PlaceMap, type PlaceNotes } from "../data/places";
+import { PIN_COLORS, mapImage, mapTransition, paths, pinIcon, seenBy, isRevealed, toggleFavorite, type Favorites, type Fog, type Pin, type PlaceMap, type PlaceNotes } from "../data/places";
 import { useCollection, useMaps } from "../data/usePlaces";
 import { realmById } from "../data/cosmology";
 import { fold } from "../data/chronique";
@@ -49,11 +49,15 @@ function PlaceCard({ map, favorites }: { map: PlaceMap; favorites: Favorites | n
   const { role, user } = useSession();
   const backend = useBackend();
   const [error,setError] = useState(false);
+  const [peek,setPeek]=useState(false);
   const favorite = favorites?.maps?.includes(map.key) ?? false;
   const ids = (favorites?.pins ?? []).filter(p => p.startsWith(map.key + "/")).map(p => p.slice(map.key.length + 1));
-  const pins = useCollection<Pin>(ids.length ? paths.pins(map.key) : null);
-  const notes = useDoc<PlaceNotes>(ids.length ? paths.notes(user.uid,map.key) : null);
-  const fog = useDoc<Fog>(ids.length ? paths.fog(map.key) : null);
+  const pins = useCollection<Pin>(ids.length || peek ? paths.pins(map.key) : null);
+  const notes = useDoc<PlaceNotes>(ids.length || peek ? paths.notes(user.uid,map.key) : null);
+  const fog = useDoc<Fog>(ids.length || peek ? paths.fog(map.key) : null);
+  const visibleCount = peek && pins && notes!==undefined && fog!==undefined ? pins.filter(({data:p})=>(!p.kind || p.kind==="pin") && (role==="mj" ||
+              (!p.hidden && seenBy(p.only,user.uid) && isRevealed(fog,p.x*map.width,p.y*map.height)))).length +
+              Object.values(notes?.pins??{}).filter(p=>!p.kind || p.kind==="pin").length : null;
   const points = ids.flatMap(id => {
     const mine = notes?.pins?.[id];
     const data = mine ?? pins?.find(p => p.id === id)?.data;
@@ -61,11 +65,12 @@ function PlaceCard({ map, favorites }: { map: PlaceMap; favorites: Favorites | n
     return [{ key: (mine ? "p:" : "s:")+id, data }];
   });
   return (
-    <li className="place-card">
-      <Link to={`/lieux/${map.key}`}>
-        <img src={mapImage(map)} alt="" loading={map.key === "edinburgh" ? "eager" : "lazy"} decoding="async" />
+    <li className="place-card" onPointerEnter={()=>setPeek(true)} onFocus={()=>setPeek(true)} onBlur={()=>setPeek(false)} onPointerLeave={()=>setPeek(false)}>
+      <Link viewTransition to={`/lieux/${map.key}`}>
+        <img style={{viewTransitionName: mapTransition(map.key)}} src={mapImage(map)} alt="" loading={map.key === "edinburgh" ? "eager" : "lazy"} decoding="async" />
         <div><h2>{map.name}</h2><p>{map.subtitle}</p>
           <small>{realmById.get(map.realm)?.name} <WikiArrow /></small>
+          {visibleCount!==null && <small className="place-count">{visibleCount} {visibleCount===1?"point visible":"points visibles"}</small>}
         </div>
       </Link>
       <button type="button" className="btn place-star" aria-label={`Favori · ${map.name}`} aria-pressed={favorite} onClick={() => {

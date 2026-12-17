@@ -6,7 +6,7 @@ import {
   signOut as fbSignOut,
 } from "firebase/auth";
 import {
-  collection,
+  collection, query, where, and, or,
   deleteDoc as fbDeleteDoc,
   doc,
   getDoc as fbGetDoc,
@@ -16,7 +16,7 @@ import {
   runTransaction,
   setDoc as fbSetDoc,
 } from "firebase/firestore";
-import { firebaseConfig } from "../config";
+import { firebaseConfig, GM_UID } from "../config";
 import { AuthError, type Backend, type DocSnapshot } from "./backend";
 
 /** Backend de production : la vraie base Firestore de la campagne. */
@@ -24,6 +24,29 @@ export function createFirebaseBackend(): Backend {
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
+
+  // À activer uniquement après normalisation des documents historiques.
+  const scoped = import.meta.env.VITE_SCOPED_READS === "true";
+  function source(path:string) {
+    const ref = collection(db,path);
+    const uid = auth.currentUser?.uid;
+    if (!scoped || !uid || uid===GM_UID) return ref;
+    if (path==="pions") return query(ref,where("hidden","==",false));
+    if (path==="journal" || /^realms\/[^/]+\/(pins|strokes)$/.test(path)) {
+      return query(ref,and(where("hidden","==",false),or(where("only","==",[]),where("only","array-contains",uid))));
+    }
+    return ref;
+  }
+  function prepare(path:string,data:object,merge:boolean) {
+    if (!scoped || merge) return data;
+    if (/^pions\//.test(path)) return {hidden:false,...data};
+    if (/^journal\//.test(path)) return {hidden:false,only:[],...data};
+    if (/^realms\/[^/]+\/(pins|strokes)\//.test(path)) {
+      const uid = auth.currentUser?.uid;
+      return {hidden:false,only:[],...data,...(uid && uid!==GM_UID ? {authorUid:uid} : {})};
+    }
+    return data;
+  }
 
   return {
     kind: "firebase",
@@ -49,7 +72,7 @@ export function createFirebaseBackend(): Backend {
       return snap.exists() ? (snap.data() as T) : null;
     },
     async setDoc(path, data, options) {
-      await fbSetDoc(doc(db, path), data, { merge: options?.merge ?? false });
+      await fbSetDoc(doc(db, path), prepare(path,data,!!options?.merge), { merge: options?.merge ?? false });
     },
     async modifyDoc<T extends object>(path: string | string[], patch: (data: T | null, path: string) => Partial<T>) {
       const refs = (Array.isArray(path) ? path : [path]).map(key => doc(db, key));
@@ -64,7 +87,7 @@ export function createFirebaseBackend(): Backend {
       await fbDeleteDoc(doc(db, path));
     },
     async listCollection<T>(path: string) {
-      const snap = await getDocs(collection(db, path));
+      const snap = await getDocs(source(path));
       return snap.docs.map((d): DocSnapshot<T> => ({ id: d.id, data: d.data() as T }));
     },
 
@@ -77,7 +100,7 @@ export function createFirebaseBackend(): Backend {
     },
     subscribeCollection<T>(path: string, callback: (docs: DocSnapshot<T>[]) => void) {
       return onSnapshot(
-        collection(db, path),
+        source(path),
         (snap) => callback(snap.docs.map((d) => ({ id: d.id, data: d.data() as T }))),
         (err) => console.error(`Abonnement refusé ou perdu : ${path}`, err),
       );

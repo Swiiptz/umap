@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { LinkPicker } from "./LinkPicker";
+import { useId, useState } from "react";
 import { DOC_TYPES, ficheTitle, kindOf, sortFiches, type Fiche, type FicheKind } from "../../data/chronique";
 import { Rune } from "../../ui/runes";
 import type { Index } from "./useChronique";
@@ -23,6 +24,25 @@ export function FicheFields({ index, data, onChange, creating = false }: {
   const fields = FIELDS[kind];
   const options = (field: "category" | "season") => [...new Set(index.fiches.map(f => f.data[field]?.trim()).filter(Boolean))].sort();
   const connected = (type: FicheKind) => sortFiches(index.fiches.filter(f => kindOf(f.data) === type));
+  const [picker,setPicker] = useState<"faction"|"seance"|null>(null);
+  const relation = (type:"faction"|"seance",label:string) => {
+    const items = connected(type);
+    const current = items.find(f=>f.id===data[type]);
+    const options = new Map(index.candidates.filter(c=>c.ref.type==="f").map(c=>[c.ref.id,c]));
+    const title = type==="faction" ? "Choisir une faction" : "Choisir une séance";
+    return <div className="field">
+      <span className="field-label">{label}</span>
+      <div className="link-field">
+        <button type="button" className="btn" aria-haspopup="dialog" onClick={()=>setPicker(type)}>
+          {current ? (current.data.number ? current.data.number+". " : "")+ficheTitle(current.data) : title}
+        </button>
+        {data[type] && <button type="button" className="btn" aria-label="Retirer ce lien" onClick={()=>onChange({[type]:""})}>×</button>}
+      </div>
+      {picker===type && <LinkPicker title={title} close={()=>setPicker(null)}
+        options={items.map(f=>options.get(f.id)!)} detail={key=>key==="f:"+data[type]?"Sélection":" " }
+        choose={key=>{onChange({[type]:key.slice(2)});setPicker(null);}}/>}
+    </div>;
+  };
   const field = (k: "lead"|"title"|"when"|"date"|"number"|"category"|"season"|"image"|"place"|"relationship", label: string, hint = "", wide = false) => {
     const update = (v: string) => {
       if (k === "number" && v && (!Number.isInteger(+v) || +v < 1)) return;
@@ -46,12 +66,7 @@ export function FicheFields({ index, data, onChange, creating = false }: {
       {field("date","Date de la partie")}
     </>}
     {kind === "pnj" && <>
-      <label className="field"><span className="field-label">Faction</span>
-        <select value={data.faction || ""} onChange={e => onChange({ faction:e.target.value })}>
-          <option value="">Sans faction</option>
-          {connected("faction").map(f => <option key={f.id} value={f.id}>{ficheTitle(f.data)}</option>)}
-        </select>
-      </label>
+      {relation("faction","Faction")}
       {field("relationship","Relation avec le groupe","Allié, rival, inconnu…")}
     </>}
     {kind === "document" && <label className="field"><span className="field-label">Nature</span>
@@ -59,12 +74,7 @@ export function FicheFields({ index, data, onChange, creating = false }: {
         {DOC_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
       </select>
     </label>}
-    {(kind === "evenement" || kind === "document") && <label className="field"><span className="field-label">{kind === "evenement" ? "Joué pendant" : "Obtenu pendant"}</span>
-      <select value={data.seance || ""} onChange={e => onChange({ seance:e.target.value })}>
-        <option value="">Aucune séance</option>
-        {connected("seance").map(f => <option key={f.id} value={f.id}>{f.data.number ? `${f.data.number}. ` : ""}{ficheTitle(f.data)}</option>)}
-      </select>
-    </label>}
+    {(kind === "evenement" || kind === "document") && relation("seance",kind === "evenement" ? "Joué pendant" : "Obtenu pendant")}
     {(kind === "seance" || kind === "evenement") && <>
       {!data.seance && field("season","Saison","Saison 1")}
       {field("when","Date dans le monde","31 octobre 1999")}

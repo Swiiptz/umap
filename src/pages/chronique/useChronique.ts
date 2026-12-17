@@ -13,6 +13,7 @@ export interface Candidate {
   ref: Ref;
   label: string;
   hint: string;
+  number?: number;
   tone: string;
   rune?: RuneName;
 }
@@ -100,7 +101,7 @@ export function useChronique() {
     };
 
     const candidates: Candidate[] = [
-      ...fiches.map((f) => ({ ref: { type: "f" as RefType, id: f.id }, label: ficheTitle(f.data), ...KIND_LOOK[kindOf(f.data)] })),
+      ...fiches.map((f) => ({ ref: { type: "f" as RefType, id: f.id }, label: ficheTitle(f.data), number:f.data.number, ...KIND_LOOK[kindOf(f.data)] })),
       ...maps.map((m) => ({ ref: { type: "lieu" as RefType, id: m.key }, label: m.name, ...KIND_LOOK.lieu })),
       ...pcs.map((p) => ({ ref: { type: "pj" as RefType, id: p.id }, label: p.name, ...KIND_LOOK.pj })),
     ];

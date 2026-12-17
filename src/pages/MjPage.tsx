@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useBackend, useDoc } from "../data/BackendProvider";
-import { useCollection } from "../data/usePlaces";
+import { useCollection, useMaps } from "../data/usePlaces";
 import { isVisible, REALMS, changeDiscovery, realmById, UNLOCK_CODES, type Discoveries, type Realm } from "../data/cosmology";
-import { kindLabel, kindOf, ficheTitle, sortFiches, fold, type Fiche } from "../data/chronique";
+import { revealEntry, sceneKey, type Scene } from "../data/scene";
+import { ficheVisible, kindLabel, kindOf, ficheTitle, sortFiches, fold, type Fiche } from "../data/chronique";
+import { useSession } from "../auth/SessionProvider";
+import type { DocSnapshot } from "../data/backend";
 import { GM_UID } from "../config";
 import { awardXp } from "../data/experience";
 import type { Character } from "../rules/m20";
@@ -41,7 +44,7 @@ export function MjPage() {
   };
 
   return <PageFrame sphere="prime" title="Tableau de bord MJ" className="collection-page">
-    <CharacterList characters={characters}/>
+    <SessionBoard journal={journal ?? []} characters={characters ?? []}/>
     <div className="gm-tools">
       <section className="panel">
         <h2><Rune name="temps" />Accorder de l’expérience</h2>
@@ -71,6 +74,7 @@ export function MjPage() {
         <Link className="btn btn-small" to="/chronique">Ouvrir la chronique</Link>
       </section>
     </div>
+    <CharacterList characters={characters}/>
     <DiscoveryList/>
     {backend.kind === "mock" && "resetDemo" in backend && <details className="gm-reset">
       <summary>Données de démonstration</summary>
@@ -128,5 +132,112 @@ function DiscoveryList() {
       })}
       {!results.length && <li>Aucun royaume trouvé.</li>}
     </ul>
+  </section>;
+}
+
+
+function SessionBoard({journal, characters}: {
+  journal: DocSnapshot<Fiche>[];
+  characters: DocSnapshot<Character>[];
+}) {
+  const backend = useBackend();
+  const {user} = useSession();
+  const {maps} = useMaps();
+  const storage = `umbra-scene-${backend.kind}-${user.uid}`;
+  const scenePath = sceneKey(user.uid);
+  const scene = useDoc<Scene>(scenePath);
+  const [preview,setPreview] = useState("");
+  const [legacy] = useState<string[]>(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(storage) ?? "[]");
+      return Array.isArray(raw) ? raw.filter(k => typeof k === "string") : [];
+    } catch { return []; }
+  });
+  const pins = scene?.pins ?? legacy;
+  const [audienceIds,setAudienceIds] = useState<string[]>([]);
+  const [confirm,setConfirm] = useState("");
+  const [busy,setBusy] = useState(false);
+  const [status,setStatus] = useState("");
+  const options = [
+    ...maps.map(m => ({to:"/lieux/"+m.key, label:"Lieu · "+m.name, fiche:null})),
+    ...journal.map(f => ({to:`/chronique/${kindOf(f.data)}/${f.id}`, label:kindLabel(kindOf(f.data))+" · "+ficheTitle(f.data), fiche:f})),
+  ];
+  const change = async (key:string,attach:boolean) => {
+    setBusy(true);
+    setConfirm("");
+    setStatus("");
+    try {
+      await backend.modifyDoc<Scene>(scenePath,current=>{
+        const before=current?.pins ?? legacy;
+        return {pins:attach ? [...new Set([...before,key])] : before.filter(k=>k!==key)};
+      });
+    } catch { setStatus("Échec de la synchronisation de la scène."); }
+    finally { setBusy(false); }
+  };
+  const publish = async (fiche: DocSnapshot<Fiche>) => {
+    setBusy(true);
+    try {
+      await revealEntry(backend,user.uid,fiche,audienceIds);
+      setStatus(ficheTitle(fiche.data)+" · Révélé");
+    } catch { setStatus("Révélation impossible. Vérifie la fiche et ses destinataires."); }
+    finally { setBusy(false); setConfirm(""); }
+  };
+  return <section className="panel gm-scene">
+    <h2><Rune name="jalon"/> Scène en cours</h2>
+    <label className="field"><span className="field-label">Épingler dans la scène</span>
+      <select value="" disabled={busy} onChange={e => { if (e.target.value) void change(e.target.value,true); }}>
+        <option value="">Choisir un lieu ou une fiche de la Chronique</option>
+        {options.filter(o => !pins.includes(o.to)).map(o => <option key={o.to} value={o.to}>{o.label}</option>)}
+      </select>
+    </label>
+    {legacy.length>0 && !scene?.pins && <button className="btn btn-small" disabled={busy || scene===undefined}
+      onClick={()=>void change(legacy[0],true)}>Synchroniser les épingles locales</button>}
+    {pins.map(key => {
+      const item = options.find(o => o.to === key);
+      if (!item) return null;
+      const f = item.fiche;
+      const audience = f?.data.only?.length ? f.data.only.map(id => characters.find(c => c.id === id)?.data.identity?.name || "Personnage inconnu").join(", ") : "Toute la table";
+      return <div className="gm-scene-row" key={key}>
+        <Link to={key}>{item.label}</Link>
+        {f?.data.hidden && (confirm === JSON.stringify([key,audience,f.data.only,f.data.updatedAt,f.data.title]) ? <>
+          <div className="gm-targets" role="group" aria-label="Destinataires de la révélation">
+            <button type="button" className="btn btn-small" disabled={busy} aria-pressed={!audienceIds.length}
+              onClick={()=>setAudienceIds([])}>Toute la table</button>
+            {characters.map(c=><button type="button" className="btn btn-small" key={c.id}
+              disabled={busy || (audienceIds.length===1 && audienceIds.includes(c.id))}
+              aria-pressed={audienceIds.includes(c.id)}
+              onClick={()=>setAudienceIds(ids=>ids.includes(c.id)?ids.filter(uid=>uid!==c.id):[...ids,c.id])}>
+              {c.data.identity?.name || "Sans nom"}
+            </button>)}
+          </div>
+          <button type="button" className="btn btn-small" disabled={busy || audienceIds.some(uid=>!characters.some(c=>c.id===uid))} onClick={() => void publish(f)}>Confirmer la révélation</button>
+          <button type="button" className="btn btn-small" disabled={busy} onClick={() => setConfirm("")}>Annuler</button>
+        </> : <button type="button" className="btn btn-small" disabled={busy} onClick={() => {setAudienceIds(f.data.only??[]);setConfirm(JSON.stringify([key,audience,f.data.only,f.data.updatedAt,f.data.title]));}}>Révéler…</button>)}
+        <button type="button" className="btn btn-small" disabled={busy} onClick={() => void change(key,false)}>Détacher</button>
+      </div>;
+    })}
+    {status && <p role="status">{status}</p>}
+    <details className="gm-history">
+      <summary>Visibilité et révélations ({scene?.history?.length??0})</summary>
+      <label className="field">Voir les accès de
+        <select value={preview} onChange={e=>setPreview(e.target.value)}>
+          <option value="">Tous les destinataires</option>
+          {characters.map(c=><option key={c.id} value={c.id}>{c.data.identity?.name || "Sans nom"}</option>)}
+        </select>
+      </label>
+      {preview && <details><summary>Fiches visibles actuellement</summary>
+        {journal.filter(f=>ficheVisible(f.data,false,preview)).map(f=><p key={f.id}>{ficheTitle(f.data)}</p>)}
+      </details>}
+      <h3>Dernières révélations de la scène</h3>
+      {!scene?.history?.some(h=>!preview || !h.only.length || h.only.includes(preview)) && <p>Aucune révélation enregistrée.</p>}
+      {scene?.history?.filter(h=>!preview || !h.only.length || h.only.includes(preview)).map(h=>{
+        const f=journal.find(item=>item.id===h.id);
+        return <article key={h.id+h.at}>
+          <small>{new Date(h.at).toLocaleString("fr-FR")}</small>
+          <strong>{f ? ficheTitle(f.data) : "Fiche supprimée"}</strong>
+          <span>{h.only.length?h.only.map(uid=>characters.find(c=>c.id===uid)?.data.identity?.name??"Inconnu").join(", "):"Toute la table"}</span>
+        </article>;
+      })}
+    </details>
   </section>;
 }

@@ -101,6 +101,8 @@ export const mapAndDescendants = (maps: PlaceMap[], key: string) => {
 };
 
 /** URL d'image d'une carte : chemin relatif au site, ou adresse complète. */
+// Un nom CSS stable, y compris pour les cartes dont la clé commence par un chiffre.
+export const mapTransition = (key: string) => "place-" + CSS.escape(key);
 export const mapImage = (m: PlaceMap) => (/^https?:/.test(m.image) ? m.image : `${import.meta.env.BASE_URL}${m.image}`);
 
 /** Clé de carte lisible à partir d'un nom (« Holyrood Palace » → « holyrood-palace »). */
@@ -207,7 +209,10 @@ export interface PinLink {
   realm?: string;
 }
 
+export const PLANES = ["Physique","Spirituel","Magique","Politique","Enquête"] as const;
+export type Plane = typeof PLANES[number];
 export interface Pin {
+  planes?: Plane[];
   /** Point (par défaut), texte posé sur la carte, ou modèle 3D. */
   kind?: PinKind;
   name: string;
@@ -277,7 +282,22 @@ export const isOpenTo = (access: MapAccess | null | undefined, key: string, uid:
   return o === undefined || o === "all" || o.includes(uid);
 };
 
+export function orderedMaps(maps: PlaceMap[], keys: string[] = []) {
+  const ranks = new Map(keys.map((key,i) => [key,i]));
+  return [...maps].sort((a,b) => (ranks.get(a.key) ?? keys.length) - (ranks.get(b.key) ?? keys.length));
+}
+
+export function moveMap(keys: string[], key: string, target: number) {
+  const from = keys.indexOf(key);
+  if (from < 0 || target < 0 || target >= keys.length) return keys;
+  const next = [...keys];
+  next.splice(from,1);
+  next.splice(target,0,key);
+  return next;
+}
+
 export interface CustomMaps {
+  order?: Record<string, string[]>;
   list?: PlaceMap[];
 }
 
@@ -360,4 +380,15 @@ export function strokePath(points: { x: number; y: number }[]): string {
 export function toggleFavorite(list: string[] | undefined, id: string): string[] {
   const l = list ?? [];
   return l.includes(id) ? l.filter((x) => x !== id) : [...l, id];
+}
+
+/** Déplace le centre du rectangle sans déformer le groupe au bord de la carte. */
+export function groupOffset(points: Pick<Pin,"x"|"y">[], target: Pick<Pin,"x"|"y">) {
+  const offset = (axis: "x" | "y") => {
+    if (!points.length) return 0;
+    const values = points.map(p => p[axis]);
+    const lo = Math.min(...values), hi = Math.max(...values);
+    return Math.max(-lo,Math.min(1-hi,target[axis]-(lo+hi)/2));
+  };
+  return {x:offset("x"), y:offset("y")};
 }

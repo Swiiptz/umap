@@ -1,4 +1,6 @@
 import { useMapView } from "./map/useMapView";
+import { placeNames } from "./map/placeNames";
+import { Ambience } from "./map/Ambience";
 import { fold } from "../data/chronique";
 import { Component, type ReactNode, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -7,7 +9,7 @@ import { useBackend, useDoc } from "../data/BackendProvider";
 import { REALMS, isVisible } from "../data/cosmology";
 import { MODEL_GROUPS, MODELS, modelById, modelFootprint, modelPreview, type ModelGroup } from "../data/models3d";
 import {
-  COLOR_NAME,
+  PLANES, type Plane, COLOR_NAME,
   HIGHLIGHT_COLORS,
   HIGHLIGHT_WIDTHS,
   PIN_COLORS,
@@ -18,7 +20,7 @@ import {
   mapAncestors,
   mapAndDescendants,
   mapTree,
-  mapImage,
+  mapImage, mapTransition, groupOffset,
   newId,
   paths,
   pinIcon,
@@ -59,7 +61,7 @@ class ModelBoundary extends Component<{ children: ReactNode; onError(): void },{
 const ModelLayer = lazy(() => import("./map/ModelLayer"));
 
 type PanelTab = "lieu" | "points" | "notes" | "mj";
-type Mode = "explorer" | "pion" | "point" | "texte" | "modele" | "surligner" | "gomme" | "zone" | "brume";
+type Mode = "groupe" | "explorer" | "pion" | "point" | "texte" | "modele" | "surligner" | "gomme" | "zone" | "brume";
 type Scope = "shared" | "private";
 type Layer = "traits" | "zones" | "textes" | "modeles" | "prives";
 interface Item {
@@ -86,6 +88,7 @@ const TOOLS: {
   { mode: "modele", label: "Poser un modèle 3D", glyph: "modele", key: "M" },
   { mode: "surligner", label: "Surligner", glyph: "surligner", key: "S" },
   { mode: "gomme", label: "Gomme", glyph: "gomme", key: "G" },
+  { mode: "groupe", label: "Sélection multiple", glyph: "recentrer", key: "C", mj: true },
   { mode: "zone", label: "Tracer une zone", glyph: "zone", key: "Z", mj: true },
   { mode: "brume", label: "Brouillard", glyph: "brume", key: "B", mj: true },
 ];
@@ -99,8 +102,8 @@ const LAYERS: { id: Layer; label: string }[] = [
 const FOG_WIDTHS = [40, 90, 160];
 /** Points et pions vivent dans la carte, comme les modèles 3D : leur marque (28 px) couvre environ 24 pixels d'image… */
 const PIN_WORLD = 24 / 28;
-/** …sans descendre sous 14 pixels d'écran, pour rester cliquables en vue d'ensemble. */
-const PIN_MIN_SCREEN = 14 / 28;
+/** …sans descendre sous 24 pixels d'écran, pour rester cliquables en vue d'ensemble. */
+const PIN_MIN_SCREEN = 24 / 28;
 const WIDTH_LABEL = ["Fin", "Moyen", "Épais"];
 const toggleIn = <T,>(set: Set<T>, v: T) => (set.has(v) ? new Set([...set].filter((x) => x !== v)) : new Set([...set, v]));
 
@@ -151,7 +154,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
 
   const sharedPins = useCollection<Pin>(paths.pins(map.key));
   const strokes = useCollection<Stroke>(paths.strokes(map.key)) ?? [];
-  const description = useDoc<{ text?: string }>(paths.description(map.key));
+  const description = useDoc<{ text?: string; ambience?: string }>(paths.description(map.key));
   const notes = useDoc<PlaceNotes>(paths.notes(user.uid, map.key));
   const favorites = useDoc<Favorites>(paths.favorites(user.uid));
   const fog = useDoc<Fog>(paths.fog(map.key));
@@ -164,6 +167,14 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   /** MJ : ce que pose l'outil Pion, un PNJ ou le pion d'un personnage. */
   const [pionChoice, setPionChoice] = useState<string>("npc");
 
+  const [adjust, setAdjust] = useState<Adjustment | null>(null);
+  const [selection, setSelection] = useState<string[]>([]);
+  const [frame, setFrame] = useState<{x:number;y:number;w:number;h:number} | null>(null);
+  const [relocating, setRelocating] = useState(false);
+  const [groupPending, setGroupPending] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [hoverModel, setHoverModel] = useState<string | null>(null);
+  const [imageState, setImageState] = useState<"loading" | "ready" | "failed">("loading");
   const [mode, setMode] = useState<Mode>("explorer");
   // sur petit écran, la palette se replie une fois le modèle choisi pour laisser voir la carte
   const [paletteOpen, setPaletteOpen] = useState(true);
@@ -176,6 +187,19 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const [modelAngle,setModelAngle] = useState(0);
   const [modelSize,setModelSize] = useState(1);
   const [flatModels,setFlatModels] = useState(false);
+  useEffect(() => {
+    const network = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection;
+    if (mode !== "modele" || !paletteOpen || flatModels || modelSearch.trim() ||
+        network?.saveData || network?.effectiveType?.includes("2g")) return;
+    // Limiter la spéculation à la première rangée, après stabilisation de la famille.
+    let active = true;
+    const timer = setTimeout(() => {
+      void import("./map/ModelLayer").then(({preloadModels}) => {
+        if (active) preloadModels(MODELS.filter(m => m.group === modelGroup).slice(0,4).map(m => m.id));
+      }).catch(() => { /* Le rendu normal dispose de son propre repli. */ });
+    },400);
+    return () => { active = false; clearTimeout(timer); };
+  },[mode,paletteOpen,flatModels,modelSearch,modelGroup]);
   const [cursor,setCursor] = useState<{x:number;y:number} | null>(null);
   const cursorFrame = useRef(0);
   useEffect(() => {
@@ -201,9 +225,11 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const [draft, setDraft] = useState<Stroke | null>(null);
   const [fogDraft, setFogDraft] = useState<{ x: number; y: number }[] | null>(null);
   const [hiddenIcons, setHiddenIcons] = useState<Set<PinIcon>>(new Set());
+  const [plane,setPlane] = useState<Plane|null>(null);
   const [hiddenLayers, setHiddenLayers] = useState<Set<Layer>>(new Set());
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
+  const [beacon, setBeacon] = useState<{ x: number; y: number; at: number } | null>(null);
   const [undo, setUndo] = useState<UndoStep[]>([]);
   const [confirm, setConfirm] = useState<"erase" | "fog" | "map" | null>(null);
   // nouvelle carte rangée dans celle-ci ; `from` : le modèle qui y mènera (« Créer l'intérieur »)
@@ -231,8 +257,10 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     const step = undo[undo.length - 1];
     if (!step) return;
     setUndo(undo.slice(0, -1));
+    const restored = step.find(change => change.path.startsWith(paths.pins(map.key)+"/"))?.prev as Pin | null;
+    if (restored) setBeacon({x:restored.x,y:restored.y,at:Date.now()});
     fail(Promise.all([...step].reverse().map((c) => (c.prev ? backend.setDoc(c.path, c.prev) : backend.deleteDoc(c.path)))), "L'annulation n'a pas abouti.");
-  }, [undo, backend, fail]);
+  }, [undo, backend, fail, map.key]);
 
   // ---------------------------------------------------------------- éléments de la carte
   const items: Item[] = useMemo(() => {
@@ -260,10 +288,41 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
         if (scope === "private" && hiddenLayers.has("prives")) return false;
         if (data.kind === "label") return !hiddenLayers.has("textes");
         if (data.kind === "model") return !hiddenLayers.has("modeles");
+        if (plane && !(data.planes?.length ? data.planes.includes(plane) : plane==="Physique")) return false;
         return !hiddenIcons.has(pinIcon(data.icon));
       }),
-    [items, isMj, fog, W, H, hiddenIcons, hiddenLayers,user.uid],
+    [items, isMj, fog, W, H, hiddenIcons, hiddenLayers,user.uid,plane],
   );
+  useEffect(() => {
+    setSelection([]);
+    setFrame(null);
+    setRelocating(false);
+    if (mode === "groupe") setSelected(null);
+  }, [mode]);
+  const group = visible.filter(i => isMj && i.scope === "shared" && selection.includes(i.key));
+  const transformGroup = async (target?: {x:number;y:number}) => {
+    if (groupPending || !group.length || !isMj) return;
+    const entries = new Map(group.map(i => [paths.pin(map.key,i.id),i.data]));
+    const points = group.map(i => i.data);
+    const delta = target ? groupOffset(points,target) : null;
+    const step: UndoStep = [];
+    setGroupPending(true);
+    setError("");
+    try {
+      await backend.modifyDoc<Pin>([...entries.keys()], (data,path) => {
+        const original = entries.get(path);
+        if (!data || !original || original.x !== data.x || original.y !== data.y)
+          throw new Error("La sélection a changé.");
+        step.push({path,prev:data});
+        return { ...(delta ? {x:data.x+delta.x,y:data.y+delta.y} : {hidden:true}),
+          updatedBy:user.email, updatedAt:Date.now() };
+      });
+      setUndo(u => [...u.slice(-49),step.slice(-entries.size)]);
+      setSelection([]);
+      setRelocating(false);
+    } catch { setError("Impossible de modifier le groupe. Vérifie la sélection."); }
+    finally { setGroupPending(false); }
+  };
   const pins = visible.filter((i) => !i.data.kind || i.data.kind === "pin");
   const labels = visible.filter((i) => i.data.kind === "label");
   const models = visible.filter((i) => i.data.kind === "model");
@@ -272,7 +331,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const characterChoices: CharacterChoice[] = (characters ?? []).map((c) => ({ id: c.id, name: c.data.identity?.name || c.id }));
   const audienceOf = (only?: string[]) => (only?.length ? only.map((id) => characterChoices.find((c) => c.id === id)?.name ?? id).join(", ") : null);
   const lines = strokes.filter((s) => s.data.kind !== "zone" && !hiddenLayers.has("traits"));
-  const selectedItem = items.find((i) => i.key === selected);
+  const selectedItem = visible.find((i) => i.key === selected);
   // pions de cette carte. Un joueur ne voit ni les PNJ cachés ni ceux restés dans le brouillard
   const here = (pions ?? []).filter(({ data }) => data.map === map.key && (isMj || !data.npc || (fog !== undefined && !data.hidden && isRevealed(fog, data.x * W, data.y * H))));
   const selectedPion = here.find((p) => `pion:${p.id}` === selected);
@@ -290,9 +349,12 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     const fresh = [...now].filter((k) => !before.has(k) && k.startsWith("s:"));
     if (!fresh.length) return;
     setRevealing(new Set(fresh));
-    const t = setTimeout(() => setRevealing(new Set()), 2200);
-    return () => clearTimeout(t);
   }, [visible, sharedPins, fog, isMj]);
+  useEffect(() => {
+    if (!revealing.size) return;
+    const timer = setTimeout(() => setRevealing(new Set()), 2200);
+    return () => clearTimeout(timer);
+  }, [revealing]);
 
   // ---------------------------------------------------------------- vue : déplacer et zoomer
   const viewport = useRef<HTMLDivElement>(null);
@@ -303,6 +365,9 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const [box, setBox] = useState({ w: 1, h: 1 });
   const fit = useRef(1);
   const touched = useRef(false);
+  const memory = "umbra-map-"+backend.kind+"-"+user.uid+"-"+map.key;
+  const lastView = useRef(view);
+  useLayoutEffect(()=>{lastView.current=view;},[view]);
   /** Ajuste la carte à la zone visible, en laissant la place du rail d'outils. */
   const recenter = useCallback((ease = false) => {
     const el = viewport.current;
@@ -319,14 +384,30 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     const el = viewport.current;
     if (!el) return;
     recenter();
+    try {
+      const v=JSON.parse(localStorage.getItem(memory)??"null");
+      if(v && v.W===W && v.H===H && [v.x,v.y,v.zoom].every(Number.isFinite) && v.zoom>0 && v.zoom<1000) {
+        const s=fit.current*v.zoom;
+        touched.current=true;
+        setView({s,x:el.clientWidth/2-v.x*s,y:el.clientHeight/2-v.y*s});
+      }
+    } catch { /* Stockage local indisponible. */ }
+    const remember=()=>{
+      try {
+        if(!touched.current) {localStorage.removeItem(memory);return;}
+        const {x,y,s}=lastView.current;
+        if(el.clientWidth && el.clientHeight) localStorage.setItem(memory,JSON.stringify({W,H,x:(el.clientWidth/2-x)/s,y:(el.clientHeight/2-y)/s,zoom:s/fit.current}));
+      } catch { /* Stockage local indisponible. */ }
+    };
+    window.addEventListener("pagehide",remember);
     const ro = new ResizeObserver(() => {
       setBox({ w: el.clientWidth, h: el.clientHeight });
       // tant que personne n'a bougé la carte, elle reste ajustée à la zone
       if (!touched.current) recenter();
     });
     ro.observe(el);
-    return () => ro.disconnect();
-  }, [recenter]);
+    return () => {remember();window.removeEventListener("pagehide",remember);ro.disconnect();};
+  }, [recenter,memory,W,H,setView]);
 
   // arrivée par un passage : la carte s'ouvre centrée sur le passage qui ramène d'où l'on vient
   const location = useLocation();
@@ -345,12 +426,12 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       x: el.clientWidth / 2 - target.data.x * W * s,
       y: el.clientHeight / 2 - target.data.y * H * s,
     });
+    setBeacon({x:target.data.x,y:target.data.y,at:Date.now()});
     setSelected(target.key);
   }, [location.state, sharedPins, fog, notes, visible, setView, W, H]);
 
   // le MJ montre un lieu à la table : la vue se centre dessus, avec un signal qui s'éteint
   const lastFocus = useRef(0);
-  const [beacon, setBeacon] = useState<{ x: number; y: number; at: number } | null>(null);
   useEffect(() => {
     const f = (location.state as { focus?: Spotlight } | null)?.focus;
     const el = viewport.current;
@@ -586,6 +667,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     startX: number;
     startY: number;
     pinch?: number;
+    time?: number;
+    velocity?: { x: number; y: number };
   } | null>(null);
 
   /** La zone (la plus récente) qui contient ce point de l'image. */
@@ -603,6 +686,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     viewport.current?.setPointerCapture(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 2) {
+      setFrame(null);
       const [a, b] = [...pointers.current.values()];
       gesture.current = {
         moved: true,
@@ -613,7 +697,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       setStroke(null);
       return;
     }
-    gesture.current = { moved: false, startX: e.clientX, startY: e.clientY };
+    gesture.current = { time: e.timeStamp, moved: false, startX: e.clientX, startY: e.clientY };
     const p = toImage(e.clientX, e.clientY);
     if (mode === "surligner") setStroke({ kind: "line", points: [p] });
     if (mode === "brume") setStroke({ kind: "fog", points: [p] });
@@ -640,6 +724,11 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       return;
     }
     if (Math.hypot(e.clientX - g.startX, e.clientY - g.startY) > 4) g.moved = true;
+    if (mode === "groupe" && !g.pinch) {
+      const a = toImage(g.startX,g.startY), b = toImage(e.clientX,e.clientY);
+      setFrame({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)});
+      return;
+    }
     if (stroke.current) {
       setStroke({
         ...stroke.current,
@@ -649,6 +738,11 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     }
     touched.current = true;
     moving();
+    if (!g.pinch && g.time !== undefined) {
+      const dt = Math.max(8, e.timeStamp - g.time);
+      g.velocity = { x: (e.clientX-prev.x)/dt, y: (e.clientY-prev.y)/dt };
+      g.time = e.timeStamp;
+    }
     setView((v) => ({
       ...v,
       x: v.x + e.clientX - prev.x,
@@ -661,6 +755,20 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     const g = gesture.current;
     if (pointers.current.size > 0) return;
     gesture.current = null;
+    if (mode === "groupe" && isMj && g && !g.pinch) {
+      setFrame(null);
+      if (groupPending) return;
+      const a = toImage(g.startX,g.startY), b = toImage(e.clientX,e.clientY);
+      if (relocating) { void transformGroup(clampRel(b)); return; }
+      const pad = g.moved ? 0 : 14/view.s;
+      const found = visible.filter(i => i.scope === "shared" &&
+        i.data.x*W >= Math.min(a.x,b.x)-pad && i.data.x*W <= Math.max(a.x,b.x)+pad &&
+        i.data.y*H >= Math.min(a.y,b.y)-pad && i.data.y*H <= Math.max(a.y,b.y)+pad);
+      if (g.moved) setSelection(found.map(i => i.key));
+      else if (found.length) setSelection(prev => prev.includes(found[0].key) ? prev.filter(k => k !== found[0].key) : [...prev,found[0].key]);
+      else setSelection([]);
+      return;
+    }
     const done = stroke.current;
     if (done?.kind === "line") {
       setStroke(null);
@@ -693,6 +801,12 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       };
       commit([{ path: paths.fog(map.key), next, prev: fog ?? null }], "Le brouillard n'a pas pu être enregistré.");
       return;
+    }
+    if (g?.moved && g.velocity && g.time !== undefined && e.timeStamp-g.time < 65 &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const { x, y } = g.velocity;
+      const travel = Math.min(60, 110 / Math.max(1, Math.hypot(x,y)));
+      setView(v => ({ ...v, x: v.x + travel*x, y: v.y + travel*y }), true);
     }
     if (!g || g.moved) return;
     const p = toImage(e.clientX, e.clientY);
@@ -817,7 +931,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       return { s, x: el.clientWidth / 2 - p.data.x * W * s, y: el.clientHeight / 2 - p.data.y * H * s };
     });
   };
-  /** MJ : amène les joueurs connectés ici, sur ce point. */
+  /** MJ : invite les joueurs connectés à rejoindre ce point. */
   const showToTable = (at: { x: number; y: number }, zoom: number, item?: string) => {
     const spot: Spotlight = { map: map.key, x: at.x, y: at.y, zoom: Math.max(1, Math.round(zoom * 100) / 100), at: Date.now() };
     if (item) spot.item = item;
@@ -925,6 +1039,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "Escape") {
+        if (toolsOpen) { setToolsOpen(false); return; }
         if (zoneDraft.length) setZoneDraft([]);
         else if (selected) setSelected(null);
         else setMode("explorer");
@@ -936,6 +1051,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       const tool = TOOLS.find((x) => x.key.toLowerCase() === e.key.toLowerCase() && (isMj || !x.mj));
       if (tool) {
         setPaletteOpen(true);
+        setToolsOpen(false);
         setMode(tool.mode);
         setZoneDraft([]);
       }
@@ -979,20 +1095,34 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       group: "Royaumes de l'Atlas",
     })),
   ];
+  const passageTimer = useRef<number | null>(null);
+  useEffect(() => () => { if (passageTimer.current !== null) clearTimeout(passageTimer.current); }, []);
   const follow = (pin: Pin) => {
+    if (passageTimer.current !== null || !linkLabel(pin)) return;
+    const el = viewport.current;
+    if (pin.link?.map && el && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const s = Math.min(4, Math.max(view.s * 1.4, fit.current * 2.2));
+      setView({s, x: el.clientWidth/2-pin.x*W*s, y: el.clientHeight/2-pin.y*H*s},true);
+      passageTimer.current = window.setTimeout(() => {
+        passageTimer.current = null;
+        traverse(pin);
+      },190);
+    } else traverse(pin);
+  };
+  const traverse = (pin: Pin) => {
     const dest = pin.link?.map;
     // le pion du joueur passe avec lui, posé juste devant le passage qui ramène ici
     if (dest && !isMj && myPion?.data.map === map.key)
       fail(
         backend.listCollection<Pin>(paths.pins(dest)).then((docs) => {
-          const back = docs.find((d) => d.data.link?.map === map.key && !d.data.hidden);
+          const back = docs.find((d) => d.data.link?.map === map.key && !d.data.hidden && !d.data.sealed && seenBy(d.data.only,user.uid));
           const at = back ? { x: back.data.x, y: Math.min(1, back.data.y + 0.07) } : { x: 0.5, y: 0.5 };
           return backend.setDoc(paths.pion(user.uid), { ...myPion.data, map: dest, ...at, updatedAt: Date.now() });
         }),
         "Ton pion n'a pas pu te suivre.",
       );
-    if (dest) navigate(`/lieux/${dest}`, { state: { from: map.key } });
-    else if (pin.link?.realm) navigate("/", { state: { realm: pin.link.realm } });
+    if (dest) navigate(`/lieux/${dest}`, { viewTransition: true, state: { from: map.key } });
+    else if (pin.link?.realm) navigate("/", { viewTransition: true, state: { realm: pin.link.realm } });
   };
   const linkLabel = (pin: Pin) => {
     if (pin.sealed && !isMj) return null;
@@ -1026,16 +1156,23 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const listed = [...pins, ...models]
     .filter(({ data }) => !q || data.name.toLowerCase().includes(q) || (data.tags ?? []).some((t) => t.toLowerCase().includes(q)))
     .sort((a, b) => a.data.name.localeCompare(b.data.name, "fr"));
-  const placed: PlacedModel[] = models.map(({ key, data }) => {
+
+  const activeModel = models.find(item => item.key === selected && canEdit(item));
+  useEffect(() => { setAdjust(null); }, [activeModel?.key, mode]);
+  const compact = new Set(models.filter(({key,data}) => key !== selected &&
+    modelFootprint(data.model, data.size) * view.s < 22).map(item => item.key));
+  const placed: PlacedModel[] = models.filter(item => !compact.has(item.key)).map(({ key, data }) => {
     const at = drag?.key === key ? drag : data;
     return {
       key,
       model: data.model ?? "",
       x: at.x * W,
       y: at.y * H,
-      rotation: data.rotation ?? 0,
-      size: data.size ?? 1,
+      rotation: adjust?.key === key ? adjust.rotation : data.rotation ?? 0,
+      size: adjust?.key === key ? adjust.size : data.size ?? 1,
       selected: selected === key,
+      hovered: hoverModel === key,
+      tint: data.color,
       hidden: !!data.hidden,
     };
   });
@@ -1047,9 +1184,41 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       placed.push({key:"preview",model:modelChoice,x,y,rotation:modelAngle,size:modelSize,preview:true,selected:true,hidden:false});
     }
   }
-  const showNames = view.s > fit.current * 1.4;
+  const [showNames, setShowNames] = useState(false);
+  // Mesurer le texte sans la transformation de la carte, même pendant le zoom.
+  const nameLayout = JSON.stringify([W, H, selected, showNames, drag,
+    pins.map(({ key, data }) => [key, data.x, data.y, data.name]),
+    here.map(({ id, data }) => [id, data.x, data.y, data.name])]);
+  useLayoutEffect(() => {
+    const root = viewport.current;
+    if (!root) return;
+    const labels = Array.from(root.querySelectorAll<HTMLElement>(".pm-pin-name"));
+    const arrange = () => {
+      const items = labels.map(label => {
+        const button = label.parentElement!;
+        const pawn = button.classList.contains("pm-pion");
+        const radius = button.offsetHeight / (2 * nameK);
+        return {
+          x: parseFloat(button.style.left) * view.s,
+          y: parseFloat(button.style.top) * view.s - (pawn ? 0 : radius),
+          radius, pawn, selected: button.classList.contains("is-selected"),
+          width: label.offsetWidth, height: label.offsetHeight,
+        };
+      });
+      placeNames(items).forEach(({ dx, dy, quiet }, i) => {
+        const label = labels[i];
+        label.style.setProperty("--dx", dx + "px");
+        label.style.setProperty("--dy", dy + "px");
+        label.classList.toggle("is-quiet", quiet || (!items[i].pawn && !showNames));
+      });
+    };
+    arrange();
+    const observer = new ResizeObserver(arrange);
+    labels.forEach(label => observer.observe(label));
+    return () => observer.disconnect();
+  }, [nameLayout, nameK, view.s, showNames]);
   const pointCount = pins.length + models.length;
-  const hiddenCount = hiddenLayers.size + hiddenIcons.size;
+  const hiddenCount = hiddenLayers.size + hiddenIcons.size + Number(!!plane);
   const panelTabs: { id: PanelTab; label: string; count?: number }[] = [
     { id: "lieu", label: "Lieu" },
     { id: "points", label: "Points", count: pointCount },
@@ -1071,13 +1240,16 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
 
   // ---------------------------------------------------------------- rendu
   return (
-    <div className="place-map">
+    <div className={toolsOpen ? "place-map tools-open" : "place-map"}>
       <div className="pm-stage">
+        {imageState !== "ready" && <div className="pm-loading" role="status">
+          {imageState === "failed" ? "Image de la carte indisponible" : "Ouverture de la carte…"}
+        </div>}
         <div ref={viewport} className={`pm-viewport is-${mode}`} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
           onPointerLeave={() => { cancelAnimationFrame(cursorFrame.current); setCursor(null); }}
-          onPointerCancel={e => { pointers.current.delete(e.pointerId); gesture.current = null; setStroke(null); setCursor(null); }}>
+          onPointerCancel={e => { setFrame(null); pointers.current.delete(e.pointerId); gesture.current = null; setStroke(null); setCursor(null); }}>
           <div className="pm-world" style={{ width: W, height: H, transform }}>
-            <img src={mapImage(map)} width={W} height={H} alt={`Carte de ${map.name}`} draggable={false} />
+            <img style={{viewTransitionName: mapTransition(map.key)}} onLoad={() => setImageState("ready")} onError={() => setImageState("failed")} src={mapImage(map)} width={W} height={H} alt={`Carte de ${map.name}`} draggable={false} />
             <svg className="pm-strokes" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
               {lines.map(({ id, data }) => (
                 <path key={id} className="pm-line" data-stroke={id} d={strokePath(data.points ?? [])} stroke={data.color} strokeWidth={data.width} />
@@ -1106,6 +1278,12 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
           )}
 
           <div className="pm-world pm-world-over" style={{ width: W, height: H, transform }}>
+            {mode === "groupe" && <>
+              {frame && <div className="pm-selection-frame" style={{left:frame.x, top:frame.y, width:frame.w, height:frame.h}} />}
+              {group.map(({key,data}) => <span key={key} className="pm-selection-mark" style={{
+                left:data.x*W, top:data.y*H,transform: `translate(-50%,-50%) scale(${1/view.s})`
+              }} />)}
+            </>}
             {(fogOn || fogDraft) && (
               <svg className={`pm-fog${isMj ? " is-mj" : ""}`} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
                 <defs>
@@ -1124,7 +1302,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                       {(fog?.reveals ?? []).map((r, i) => {
                         const pts: { x: number; y: number }[] = [];
                         for (let j = 0; j + 1 < r.p.length; j += 2) pts.push({ x: r.p[j], y: r.p[j + 1] });
-                        return pts.length ? <path key={i} d={fogPath(pts)} strokeWidth={r.w} /> : null;
+                        return pts.length ? <path className="pm-fog-opening" key={i} d={fogPath(pts)} strokeWidth={r.w} /> : null;
                       })}
                       {fogDraft && <path d={fogPath(fogDraft)} strokeWidth={fogWidth} />}
                     </g>
@@ -1196,9 +1374,13 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                     height: Math.max(size * 0.8, 16 / view.s),
                   }}
                   aria-label={item.data.link ? `${item.data.name}, passage${item.data.sealed ? " scellé" : ""}` : item.data.name}
-                  title={item.data.name}
+                  onPointerEnter={e => { if (e.pointerType === "mouse") setHoverModel(item.key); }}
+                  onPointerLeave={() => setHoverModel(null)}
                   {...itemHandlers(item)}
                 >
+                  {compact.has(item.key) && <span className="pm-mini-model" aria-hidden="true" style={{transform: `scale(${1/view.s})`}}>
+                    <MapGlyph name={item.data.sealed ? "prive" : item.data.link ? "portail" : "modele"} size={14} />
+                  </span>}
                   {(
                     <span className={`pm-model-name${showNames ? "" : " is-quiet"}`} style={{ ["--inv" as string]: 1 / view.s }}>
                       {item.data.link && <MapGlyph name={item.data.sealed ? "prive" : "portail"} size={13} />}
@@ -1209,6 +1391,9 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
               );
             })}
 
+            {activeModel && !drag && (mode === "modele" || mode === "explorer") &&
+              <ModelGrips key={activeModel.key} item={activeModel} scale={view.s} width={W} height={H}
+                preview={adjust} onPreview={setAdjust} onCommit={patch => updateItem(activeModel,patch)} />}
             {labels.map((item) => {
               const at = drag?.key === item.key ? drag : item.data;
               return (
@@ -1246,13 +1431,12 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                     ["--name-k" as string]: nameK,
                   }}
                   aria-label={data.name}
-                  title={data.name}
                   {...itemHandlers(item)}
                 >
                   <span className="pm-pin-mark">
-                    <PinGlyph icon={pinIcon(data.icon)} size={14} />
+                    <PinGlyph icon={pinIcon(data.icon)} size={17} />
                   </span>
-                  {(selected === key || showNames) && <span className="pm-pin-name">{data.name}</span>}
+                  <span className="pm-pin-name">{data.name}</span>
                 </button>
               );
             })}
@@ -1276,7 +1460,6 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                     ["--name-k" as string]: nameK,
                   }}
                   aria-label={`Pion · ${data.name}`}
-                  title={data.name}
                   {...pionHandlers(id, data)}
                 >
                   <span className="pm-pion-mark" aria-hidden="true">
@@ -1305,7 +1488,19 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
 
         {/* ---------------------------------------------------------------- barre d'outils */}
         <div className="pm-hud">
-          <nav className="pm-rail" aria-label="Outils de la carte">
+          <div className="pm-mobile-tools">
+            <button type="button" className="btn" aria-pressed={mode === "explorer"} onClick={() => {
+              setMode("explorer"); setZoneDraft([]); setToolsOpen(false);
+            }}><MapGlyph name="explorer" /> Explorer</button>
+            <button type="button" className="btn" aria-expanded={toolsOpen} aria-controls="map-tools"
+              onClick={() => setToolsOpen(open => !open)}>
+              {toolsOpen ? "Fermer" : mode === "explorer" ? "Outils" : tools.find(t => t.mode === mode)?.label}
+            </button>
+            <button type="button" className="btn" aria-label="Recentrer la carte" onClick={() => {
+              touched.current = false; recenter(true);
+            }}><MapGlyph name="recentrer" /></button>
+          </div>
+          <nav id="map-tools" className="pm-rail" aria-label="Outils de la carte">
             <div className="pm-rail-group" role="toolbar" aria-label="Outils">
               {tools.map((t) => (
                 <button
@@ -1320,10 +1515,11 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                   onClick={() => {
                     setPaletteOpen(t.mode !== "modele" || mode !== "modele" || !paletteOpen);
                     setMode(t.mode);
+                    setToolsOpen(false);
                     setZoneDraft([]);
                   }}
                 >
-                  <MapGlyph name={t.glyph} />
+                  <MapGlyph name={t.glyph} /><span className="pm-tool-caption">{t.label}</span>
                 </button>
               ))}
             </div>
@@ -1350,6 +1546,13 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             )}
           </nav>
 
+          {mode === "groupe" && isMj && <div className="pm-flyout pm-selection">
+            <span role="status">{relocating ? "Choisis le nouveau centre sur la carte" : group.length ? `Sélection · ${group.length}` : "Encadre les éléments partagés"}</span>
+            {group.length > 0 && <div className="pm-flyout-row">
+              <button type="button" className="btn btn-small" disabled={groupPending} onClick={() => setRelocating(!relocating)}>{relocating ? "Annuler" : "Déplacer"}</button>
+              {!relocating && <button type="button" className="btn btn-small" disabled={groupPending} onClick={() => void transformGroup()}>Cacher aux joueurs</button>}
+            </div>}
+          </div>}
           {mode === "surligner" && (
             <div className="pm-flyout" role="group" aria-label="Surligneur">
               <div className="pm-flyout-row">
@@ -1525,12 +1728,12 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
       <aside className="pm-panel" aria-labelledby="pm-place-name">
         <header className="pm-panel-head">
           <nav className="pm-crumbs" aria-label="Chemin">
-            <Link to="/" state={{ realm: map.realm }} className="pm-crumb">
+            <Link viewTransition to="/" state={{ realm: map.realm }} className="pm-crumb">
               <MapGlyph name="retour" size={16} />
               {realmName}
             </Link>
             {ancestors.map((a) => (
-              <Link key={a.key} to={`/lieux/${a.key}`} className="pm-crumb">
+              <Link viewTransition key={a.key} to={`/lieux/${a.key}`} className="pm-crumb">
                 {a.name}
               </Link>
             ))}
@@ -1549,6 +1752,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
             </button>
           </div>
           {map.subtitle && <p className="pm-subtitle">{map.subtitle}</p>}
+          {description !== undefined && <Ambience editable={isMj} value={description?.ambience ?? ""}
+            onSave={ambience => backend.setDoc(paths.description(map.key), { ambience }, {merge:true})} />}
         </header>
 
         {selectedPion ? (
@@ -1615,7 +1820,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                           backend.setDoc(paths.description(map.key), {
                             text,
                             updatedAt: Date.now(),
-                          })
+                          }, {merge:true})
                         }
                       />
                     </section>
@@ -1695,7 +1900,16 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                   </div>
                   {filtersOpen && (
                     <div id="pm-filters" className="pm-filters">
+                      <span className="field-label">Plan des points d’intérêt</span>
+                      <div className="pm-chips" role="group" aria-label="Plan">
+                        <button className="pm-chip" type="button" aria-pressed={!plane} onClick={()=>setPlane(null)}>Tous</button>
+                        {PLANES.map(p=><button key={p} type="button" className="pm-chip" aria-pressed={plane===p}
+                          onClick={()=>{setPlane(plane===p?null:p);setSelected(null);}}>{p}</button>)}
+                      </div>
                       <div className="pm-chips" role="group" aria-label="Calques">
+                        <button type="button" className="pm-chip" aria-pressed={showNames} onClick={() => setShowNames(value => !value)}>
+                          Noms des points
+                        </button>
                         {LAYERS.map((l) => (
                           <button key={l.id} type="button" className="pm-chip" aria-pressed={!hiddenLayers.has(l.id)} onClick={() => setHiddenLayers((x) => toggleIn(x, l.id))}>
                             {l.label}
@@ -1955,13 +2169,13 @@ function ShowToTable({ onShow }: { onShow(): void }) {
         markSent();
       }}
     >
-      {sent ? "Montré à la table" : "Montrer à la table"}
+      {sent ? "Invitation envoyée" : "Montrer à la table"}
     </button>
   );
 }
 function ShowViewButton({ onShow }: { onShow(): void }) {
   const [sent, markSent] = useSent();
-  const tip = sent ? "Montré à la table" : "Montrer cette vue à la table";
+  const tip = sent ? "Invitation envoyée" : "Montrer cette vue à la table";
   return (
     <button
       type="button"
@@ -2088,6 +2302,7 @@ function ItemDetail({
   const { data } = item;
   const [confirm, setConfirm] = useState(false);
   const [size, setSize] = useState(data.size ?? 1);
+  useEffect(() => setSize(data.size ?? 1), [data.size]);
   const model = data.kind === "model" ? modelById(data.model) : undefined;
   const isPin = !data.kind || data.kind === "pin";
   const canFav = data.kind !== "label";
@@ -2159,6 +2374,12 @@ function ItemDetail({
 
       {model && canEdit && (
         <div className="pm-model-controls">
+          <div className="pm-flyout-row" role="group" aria-label="Teinte du modèle">
+            <button type="button" className="btn btn-small" aria-pressed={!data.color} onClick={() => onPatch({ color: "" })}>Original</button>
+            {PIN_COLORS.map(c => <button type="button" className="pm-swatch" key={c}
+              style={{background: c}} aria-label={COLOR_NAME[c] ?? c} aria-pressed={data.color === c}
+              onClick={() => onPatch({ color: c })} />)}
+          </div>
           <div className="pm-flyout-row">
             <button type="button" className="pm-tool is-mirrored" aria-label="Tourner à gauche" data-tip="Tourner à gauche" onClick={() => onPatch({ rotation: ((data.rotation ?? 0) + 315) % 360 })}>
               <MapGlyph name="tourner" />
@@ -2221,3 +2442,53 @@ function ItemDetail({
 }
 
 /** Zone de texte enregistrée quand on la quitte. */
+
+type Adjustment = { key: string; size: number; rotation: number };
+
+/** Les mouvements restent locaux jusqu’au relâchement, pour une seule étape d’annulation. */
+function ModelGrips({ item, scale, width, height, preview, onPreview, onCommit }: {
+  item: Item; scale: number; width: number; height: number;
+  preview: Adjustment | null; onPreview(value: Adjustment | null): void;
+  onCommit(patch: Partial<Pin>): void;
+}) {
+  const origin = useRef<{x:number; y:number; angle:number; radius:number} | null>(null);
+  const { data } = item;
+  const size = data.size ?? 1;
+  const rotation = data.rotation ?? 0;
+  const radius = Math.max(40, modelFootprint(data.model,preview?.size ?? size) * scale / 2 + 22);
+  return <>{(["rotation","size"] as const).map(field => {
+    const turn = field === "rotation";
+    const dx = turn ? 0 : radius;
+    const dy = turn ? -radius : 0;
+    const label = turn ? "Tourner le modèle" : "Redimensionner le modèle";
+    return <button type="button" key={field} className="pm-item pm-grip" title={label} aria-label={label}
+      style={{left: data.x*width + dx/scale, top: data.y*height + dy/scale, transform: `translate(-50%, -50%) scale(${1/scale})`}}
+      onPointerDown={e => {
+        e.stopPropagation();
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = rect.left + rect.width/2 - dx, y = rect.top + rect.height/2 - dy;
+        origin.current = { x,y, angle: Math.atan2(e.clientY-y,e.clientX-x), radius: Math.hypot(e.clientX-x,e.clientY-y) };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={e => {
+        const p = origin.current;
+        if (!p || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+        const x = e.clientX-p.x, y = e.clientY-p.y;
+        const angle = (Math.atan2(y,x)-p.angle)*180/Math.PI;
+        onPreview({key:item.key, rotation: turn ? (Math.round(rotation+angle)+360)%360 : rotation,
+          size: turn ? size : Math.max(.4,Math.min(4,Math.round(size*Math.hypot(x,y)/p.radius*10)/10))});
+      }}
+      onPointerCancel={() => { origin.current = null; onPreview(null); }}
+      onPointerUp={e => {
+        e.stopPropagation();
+        if (preview?.key === item.key && preview[field] !== (turn ? rotation : size)) onCommit({[field]:preview[field]});
+        origin.current = null;
+        onPreview(null);
+      }}
+      onClick={e => {
+        if (e.detail === 0) onCommit(turn ? {rotation:(rotation+45)%360} : {size: Math.min(4,size+.1)});
+      }}>
+      <MapGlyph name={turn ? "tourner" : "recentrer"} />
+    </button>;
+  })}</>;
+}

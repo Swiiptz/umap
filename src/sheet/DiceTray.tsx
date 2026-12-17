@@ -3,7 +3,7 @@ import { resolveRoll } from "../rules/dice";
 import { ABILITY_GROUPS, ATTRIBUTES, rating, type Character } from "../rules/m20";
 import { Rune } from "../ui/runes";
 
-export function DiceTray({ c, onClose }: { c: Character; onClose(): void }) {
+export function DiceTray({ c, save, onClose }: { c: Character; save(p:Partial<Character>):Promise<void>; onClose(): void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [pool, setPool] = useState(c.arete ?? 1);
   const [diff, setDiff] = useState(6);
@@ -11,6 +11,10 @@ export function DiceTray({ c, onClose }: { c: Character; onClose(): void }) {
   const [result, setResult] = useState<{ dice: number[]; difficulty: number; specialty: boolean }>();
   const [attribute, setAttribute] = useState("");
   const [ability, setAbility] = useState("");
+  const favorites = c.favoriteRolls??[];
+  const favorite=favorites.find(f=>f.pool===pool && f.diff===diff && f.specialty===specialty);
+  const [saving,setSaving]=useState(false);
+  const [failed,setFailed]=useState(false);
   const cast = result && resolveRoll(result.dice, result.difficulty, result.specialty);
   useEffect(() => {
     const d = dialog.current!;
@@ -34,6 +38,12 @@ export function DiceTray({ c, onClose }: { c: Character; onClose(): void }) {
       setResult({ dice: Array.from({ length: pool }, () => Math.floor(Math.random() * 10) + 1), difficulty: diff, specialty });
     }}>
       <div className="dice-heading"><h2 id="dice-title">Lancer les dés</h2><button className="btn btn-small" type="button" onClick={onClose}>Fermer</button></div>
+      <div className="dice-favorites">
+        {favorites.map(f=><button type="button" className="btn btn-small" key={[f.pool,f.diff,f.specialty].join("-")}
+          aria-pressed={favorite===f} onClick={()=>{manual(f.pool);setDiff(f.diff);setSpecialty(f.specialty);setResult(undefined);}}>
+          {f.pool}d10 · diff. {f.diff}{f.specialty?" · Spé":""}
+        </button>)}
+      </div>
       <div className="dice-options">
         <button className="btn btn-small" type="button" onClick={() => manual(Math.min(c.arete ?? 1, c.willpower ?? 5))}><Rune name="prime" size={18} />Arété</button>
         <button className="btn btn-small" type="button" onClick={() => manual(c.willpower ?? 5)}><Rune name="esprit" size={18} />Volonté</button>
@@ -53,6 +63,13 @@ export function DiceTray({ c, onClose }: { c: Character; onClose(): void }) {
           <input required type="number" min={2} max={10} value={diff || ""} onChange={e => setDiff(Number(e.target.value))} /></label>
       </div>
       <label className="check"><input type="checkbox" checked={specialty} onChange={e => setSpecialty(e.target.checked)} />Spécialité applicable · les 10 comptent double</label>
+      <button type="button" className="btn btn-small" disabled={saving || !Number.isInteger(pool) || !Number.isInteger(diff) || pool<1 || pool>50 || diff<2 || diff>10}
+        onClick={async()=>{
+          setSaving(true);setFailed(false);
+          try {await save({favoriteRolls:favorite ? favorites.filter(f=>f!==favorite) : [...favorites,{pool,diff,specialty}]});}
+          catch {setFailed(true);} finally {setSaving(false);}
+        }}>{favorite?"Retirer des favoris":"Ajouter ce jet aux favoris"}</button>
+      {failed && <p role="alert">Impossible d’enregistrer le favori.</p>}
       <small>Jet local. Ajuste les dés et la difficulté pour les bonus et malus de la scène.</small>
       <button className="btn btn-primary" type="submit" disabled={!pool}>Lancer {pool}d10</button>
       <div aria-live="polite">

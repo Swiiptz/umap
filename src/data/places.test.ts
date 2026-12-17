@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { childMaps, descendantCount, mapAncestors, mapAndDescendants, mapTree, rootMaps, type PlaceMap } from "./places";
+import { groupOffset, moveMap, orderedMaps, childMaps, descendantCount, mapAncestors, mapAndDescendants, mapTree, rootMaps, type PlaceMap } from "./places";
 
 const m = (key: string, parent?: string, realm = "earth"): PlaceMap => ({ key, realm, name: key, subtitle: "", image: "", width: 1, height: 1, parent });
 
@@ -29,4 +29,26 @@ describe("arbre des cartes", () => {
     expect(mapTree(loop, "earth").length).toBe(2);
     expect(mapAncestors(loop, loop[0]).map((x) => x.key)).toEqual(["b"]);
   });
+});
+
+describe("classement des cartes", () => {
+  it("ignore les clés inaccessibles et garde les nouvelles cartes à la fin", () => {
+    const visible = [m("ville"),m("parc"),m("île")];
+    expect(orderedMaps(visible, ["secret","parc","ville"]).map(x => x.key)).toEqual(["parc","ville","île"]);
+    expect(visible[0].key).toBe("ville");
+  });
+  it("déplace dans les deux sens sans modifier la liste source", () => {
+    const original = ["a","b","c"];
+    const next = moveMap(original,"a",2);
+    expect(next).toEqual(["b","c","a"]);
+    expect(moveMap(next,"a",0)).toEqual(original);
+    expect(moveMap(original,"inconnu",1)).toEqual(original);
+    expect(moveMap(original,"b",-1)).toEqual(original);
+  });
+});
+
+it("conserve l’écart entre les points et limite le déplacement aux bords", () => {
+  const group = [{x:.25,y:.5},{x:.75,y:.75}];
+  expect(groupOffset(group,{x:1,y:0})).toEqual({x:.25,y:-.5});
+  expect(groupOffset(group,{x:.5,y:.625})).toEqual({x:0,y:0});
 });

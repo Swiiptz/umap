@@ -25,6 +25,7 @@ const tilt = (id: string) => {
 /** Les séances par saison, dans l'ordre de jeu ; pour l'index du journal. */
 export function SeanceIndex({ index, current }: { index: Index; current?: string }) {
   const seances = sortFiches(of(index, "seance"));
+  const latest = seances.findLast(f => !f.data.hidden);
   const bySeason = new Map<string, FicheDoc[]>();
   for (const s of seances) {
     const k = s.data.season?.trim() || NO_SEASON;
@@ -44,7 +45,10 @@ export function SeanceIndex({ index, current }: { index: Index; current?: string
                   <span className="chq-row-num num">{f.data.number ?? "·"}</span>
                   <span className="chq-row-text">
                     <span className="chq-row-title">{ficheTitle(f.data)}</span>
-                    {f.data.date && <span className="chq-row-sub">{formatDate(f.data.date)}</span>}
+                    <span className="chq-row-sub">
+                      {f.data.date && formatDate(f.data.date)}
+                      {f.id === latest?.id && <span className="chq-latest">{f.data.date && " · "}Dernière séance</span>}
+                    </span>
                   </span>
                   <Lock f={f} index={index} />
                 </Link>

@@ -1882,3 +1882,5 @@ a.frise-title:focus-visible {
   .chq-tabs .chq-tab-rune { width: 16px; }
   .chq-board { grid-template-columns: minmax(0,1fr); }
 }
+
+.chq-latest { color: var(--gold); }

@@ -1,9 +1,14 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
+import { ShadowMesh } from "three/addons/objects/ShadowMesh.js";
 import * as THREE from "three";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 import { modelFootprint, modelUrl } from "../../data/models3d";
+
+export function preloadModels(ids: string[]) {
+  for (const id of ids) useGLTF.preload(modelUrl(id));
+}
 
 export interface PlacedModel {
   key: string;
@@ -14,6 +19,8 @@ export interface PlacedModel {
   rotation: number;
   size: number;
   selected: boolean;
+  hovered?: boolean;
+  tint?: string;
   hidden: boolean;
   preview?: boolean;
 }
@@ -71,22 +78,54 @@ function contactTexture() {
   return new THREE.CanvasTexture(canvas);
 }
 
+// Seul le modèle actif projette sa géométrie. Le tampon stencil évite
+// de cumuler l'opacité quand plusieurs faces recouvrent le même pixel.
+function ProjectedShadow({object}:{object:THREE.Object3D}) {
+  const shadows = useMemo(()=>{
+    const list:ShadowMesh[]=[];
+    object.traverse(mesh=>{
+      if (!(mesh instanceof THREE.Mesh) || mesh instanceof THREE.SkinnedMesh) return;
+      const shadow=new ShadowMesh(mesh);
+      shadow.material.opacity=.27;
+      shadow.renderOrder=-2;
+      list.push(shadow);
+    });
+    return list;
+  },[object]);
+  const floor = useMemo(()=>new THREE.Plane(new THREE.Vector3(0,1,0),0),[]);
+  const sun = useMemo(()=>new THREE.Vector4(-.7,1,.8,0),[]);
+  useEffect(()=>()=>shadows.forEach(shadow=>shadow.material.dispose()),[shadows]);
+  useFrame(()=>{
+    object.updateWorldMatrix(true,true);
+    for(const shadow of shadows) {
+      shadow.update(floor,sun);
+      shadow.matrixWorldNeedsUpdate=true;
+    }
+  });
+  return <>{shadows.map(shadow=><primitive object={shadow} key={shadow.uuid}/>)}</>;
+}
+
 function Model({ item, contact }: { item: PlacedModel; contact: THREE.Texture }) {
   const { scene } = useGLTF(modelUrl(item.model));
   const { object, footprint, offset, materials } = useMemo(() => {
     const clone = SkeletonUtils.clone(scene);
     const materials: THREE.Material[] = [];
-    if (item.preview) {
-      const ghost = (source: THREE.Material) => {
+    if (item.preview || item.tint) {
+      const copyMaterial = (source: THREE.Material) => {
         const mat = source.clone();
-        mat.transparent = true;
-        mat.opacity *= .56;
-        mat.depthWrite = false;
+        if (item.tint && "color" in mat && mat.color instanceof THREE.Color) {
+          mat.color.lerp(new THREE.Color(item.tint), .62);
+        }
+        if (item.preview) {
+          mat.transparent = true;
+          mat.opacity *= .56;
+          mat.depthWrite = false;
+        }
         materials.push(mat);
         return mat;
       };
       clone.traverse(child => {
-        if (child instanceof THREE.Mesh) child.material = Array.isArray(child.material) ? child.material.map(ghost) : ghost(child.material);
+        if (child instanceof THREE.Mesh) child.material = Array.isArray(child.material) ? child.material.map(copyMaterial) : copyMaterial(child.material);
       });
     }
     const box = new THREE.Box3().setFromObject(scene);
@@ -94,13 +133,21 @@ function Model({ item, contact }: { item: PlacedModel; contact: THREE.Texture })
     const center = box.getCenter(new THREE.Vector3());
     const footprint = Math.max(size.x, size.z) || 1;
     return { object: clone, footprint, materials, offset: [-center.x, -box.min.y, -center.z] as [number, number, number] };
-  }, [scene, item.preview]);
+  }, [scene, item.preview, item.tint]);
   useEffect(() => () => materials.forEach(m => m.dispose()), [materials]);
   const scale = modelFootprint(item.model, item.size) / footprint;
   const stage = useRef<THREE.Group>(null);
   const elapsed = useRef(item.preview || matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0);
   useFrame(({invalidate},dt) => {
-    if (!stage.current || elapsed.current >= 1) return;
+    if (!stage.current) return;
+    if (elapsed.current >= 1) {
+      const lift = item.hovered && !matchMedia("(prefers-reduced-motion: reduce)").matches ? ground * .16 : 0;
+      const delta = lift - stage.current.position.y;
+      if (Math.abs(delta) < .02) { stage.current.position.y = lift; return; }
+      stage.current.position.y += delta * (1 - Math.exp(-22 * Math.min(dt,.04)));
+      invalidate();
+      return;
+    }
     elapsed.current = Math.min(1, elapsed.current+Math.min(dt,.035)/.2);
     const t = elapsed.current;
     stage.current.position.y = 11 * (1-t)**3;
@@ -110,6 +157,7 @@ function Model({ item, contact }: { item: PlacedModel; contact: THREE.Texture })
   const ground = modelFootprint(item.model, item.size) * 0.48;
 
   return (
+    <>
     <group position={[item.x, 0, item.y]} rotation-y={(-item.rotation * Math.PI) / 180}>
       {/* ombre de contact : un disque sombre et doux pour poser le modèle sur la carte */}
       <mesh rotation-x={-Math.PI / 2} position={[ground*.12,.05,-ground*.12]} renderOrder={-1}>
@@ -130,6 +178,8 @@ function Model({ item, contact }: { item: PlacedModel; contact: THREE.Texture })
         <group scale={scale}><primitive object={object} position={offset} /></group>
       </group>
     </group>
+    {item.selected && !item.preview && <ProjectedShadow object={object}/>}
+    </>
   );
 }
 
@@ -149,7 +199,7 @@ export default function ModelLayer({
   const contact = useMemo(contactTexture,[]);
   useEffect(() => () => contact.dispose(), [contact]);
   return (
-    <Canvas className="pm-models" flat frameloop="demand" dpr={[1, 2]} gl={{ alpha: true, antialias: true }} camera={{ manual: true }} style={{ pointerEvents: "none" }}>
+    <Canvas className="pm-models" flat frameloop="demand" dpr={[1, 1.65]} gl={{ alpha: true, antialias: true, stencil: true }} camera={{ manual: true }} style={{ pointerEvents: "none" }}>
       <ObliqueCamera view={view} width={width} height={height} mapHeight={mapHeight} />
       <hemisphereLight args={["#ececff", "#4b395e", 1.35]} />
       <directionalLight position={[-1.4, 2, 1.6]} intensity={2.6} color="#fff1d6" />

@@ -1409,3 +1409,28 @@ button.dot:focus-visible {
 .dice-result span { display: grid; place-items: center; width: 36px; height: 38px; background: var(--ink-3); clip-path: polygon(50% 0, 100% 32%, 84% 82%, 50% 100%, 16% 82%, 0 32%); }
 .dice-result .one { background: var(--paradox); color: var(--ink-0); }
 .dice-result .hit { background: var(--quint); color: var(--ink-0); }
+
+.cs-vitals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 8px 0;
+  border-block: 1px solid var(--line);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cs-vitals dt { color: var(--text-muted); font: .9rem var(--font-ui); }
+.cs-vitals dd { margin: 3px 0 0; color: var(--gold-bright); font: 1.05rem var(--font-display); }
+.cs-vitals div:nth-child(3) dd { color: #81ded2; }
+.cs-vitals div:last-child dd { color: #f79b8c; }
+@media (max-width: 430px) {
+  .cs-vitals { grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+  .cs-vitals div { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+}
+.cs-portrait { display:block; width:100%; aspect-ratio:1; object-fit:cover; border: 1px solid var(--gold); border-radius:50%; }
+.cs-spells { border-block: 1px solid var(--line); padding: 14px; background:var(--plate); }
+.cs-spells summary { cursor:pointer; font:1.28rem var(--font-display); color:var(--gold-bright); }
+.cs-spells[open] summary { margin-bottom:14px; }
+.dice-favorites { display:flex; flex-wrap:wrap; gap:8px; }
+.dice-favorites:empty { display:none; }
+.dice-favorites button[aria-pressed=true] { border-color:var(--gold); color:var(--gold-bright); }

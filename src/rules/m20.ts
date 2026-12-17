@@ -182,6 +182,11 @@ export interface Focus {
 }
 
 export interface Character {
+  portrait?: string;
+  grimoire?: string;
+  activeEffects?: string;
+  nextGoal?: string;
+  favoriteRolls?: {pool:number;diff:number;specialty:boolean}[];
   /** Classement privé des fiches de la collection npcs. */
   npcGroup?: string;
   /** Sans classe, les PNJ conservent leurs ajustements libres. */
@@ -402,7 +407,10 @@ export function creationBudget(c: Character): CreationBudget {
   const affinity = c.identity?.affinitySphere;
   if (!affinity) issues.push("Choisir une Sphère d'affinité.");
   else if (!(spheres[affinity] > 0)) issues.push(`${affinity} : 1 point au moins (Sphère d'affinité).`);
-  if ((c.focus?.instruments?.length ?? 0) < 7) issues.push("Focus : 7 instruments au moins.");
+  if (!c.focus?.paradigm?.trim()) issues.push("Focus · préciser le paradigme.");
+  if (!c.focus?.practice?.trim()) issues.push("Focus · préciser la pratique.");
+  const instruments = new Set((c.focus?.instruments ?? []).map(i=>i.trim().toLocaleLowerCase("fr")).filter(Boolean));
+  if (instruments.size < 7) issues.push("Focus · choisir au moins 7 instruments distincts.");
 
   const bonusUsed = lines.reduce((s, l) => s + l.bonus, 0);
   const bonusBudget = CREATION.bonus + credit;

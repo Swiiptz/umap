@@ -12,6 +12,8 @@ export interface Fiche {
   kind?: FicheKind;
   title?: string;
   lead?: string;
+  recap?: string;
+  revealedAt?: number;
   place?: string;
   relationship?: string;
   present?: string[];
@@ -126,6 +128,15 @@ export const plainText = (text: string) => parseMentions(text).map((s) => ("text
 export function backlinks<T extends { id: string; data: Fiche }>(fiches: T[], ref: Ref): T[] {
   const key = refKey(ref);
   return fiches.filter((f) => refsIn(ficheBody(f.data)).some((r) => refKey(r) === key));
+}
+
+/** Ne proposer que les renvois qui ne sont pas déjà accessibles sur cette fiche. */
+export function additionalBacklinks<T extends { id: string }>(
+  incoming: T[], mentions: Ref[], linked: { id: string }[],
+): T[] {
+  const shown = new Set(linked.map(f => f.id));
+  for (const ref of mentions) if (ref.type === "f") shown.add(ref.id);
+  return incoming.filter(f => !shown.has(f.id));
 }
 
 /** Pour comparer sans casse ni accents. */

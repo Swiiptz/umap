@@ -1,7 +1,8 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useSession } from "../auth/SessionProvider";
 import { useBackend, useDoc } from "../data/BackendProvider";
+import { useMaps } from "../data/usePlaces";
 import { RealmMaps } from "./map/RealmMaps";
 import { changeDiscovery, isVisible, REALMS, realmById, UNLOCK_CODES, type Discoveries, type Realm, type Strate } from "../data/cosmology";
 import { RealmSheet, StrataNav } from "../proto/ProtoPage";
@@ -38,13 +39,15 @@ function RealmStory({ realm, isMj }: { realm: Realm; isMj: boolean }) {
 
 export function AtlasPage() {
   const backend = useBackend();
-  const isMj = useSession().role === "mj";
+  const {user,role} = useSession();
+  const isMj = role === "mj";
   const doc = useDoc<Discoveries>("shared/unlocked");
   const unlocked = useMemo(() => new Set(doc?.list ?? ["earth"]), [doc]);
   const back = (useLocation().state as { realm?: string; preview?: boolean } | null);
   const demo = backend.kind === "mock";
   const [preview, setPreview] = useState(() => {
-    if (isMj && back?.preview) return true;
+    if (!isMj) return false;
+    if (back?.preview) return true;
     try { return demo && sessionStorage.getItem("umbra-preview") !== "off"; }
     catch { return demo; }
   });
@@ -68,7 +71,7 @@ export function AtlasPage() {
   const [recenter, setRecenter] = useState(0);
   const [zoom, setZoom] = useState<{ factor: number }>();
   const [still, setStill] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const visible = (isMj || demo) && preview ? all : unlocked;
+  const visible = isMj && preview ? all : unlocked;
   const realms = useMemo(() => REALMS.filter(r => isVisible(r, visible)), [visible]);
   const realm = realms.find(r => r.id === selected);
   const overlay = useRef<HTMLDivElement>(null);
@@ -88,9 +91,12 @@ export function AtlasPage() {
     if (!fresh.length) return;
     const id = fresh[fresh.length - 1];
     setReveal({ id, at: performance.now() });
-    const timer = setTimeout(() => setReveal(null), 3000);
-    return () => clearTimeout(timer);
   }, [doc, unlocked]);
+  useEffect(() => {
+    if (!reveal) return;
+    const timer = setTimeout(() => setReveal(null), 6500);
+    return () => clearTimeout(timer);
+  }, [reveal]);
 
   const select = (id: string | null) => {
     setSelected(id);
@@ -112,13 +118,16 @@ export function AtlasPage() {
   };
   const results = realms.filter(r => fold([r.name,r.subtitle,r.group].join(" ")).includes(fold(query.trim())));
   const activeFocus = focus && realms.some(r => r.strate === focus) ? focus : null;
+  const earthOnly = realms.length === 1 && realms[0].id === "earth";
+  const { maps, loaded } = useMaps();
+  const start = loaded && earthOnly && maps.find(m => m.key === "edinburgh" && m.realm === "earth");
   const fresh = reveal && realms.find(r => r.id === reveal.id);
   return (
     <div className={`proto proto-gravure atlas${realm ? " inspecting" : ""}`}>
       <h1 className="visually-hidden">Atlas de l'Umbra</h1>
       <SceneBoundary onError={() => setDirectory(true)}>
         <Suspense fallback={<div className="proto-loading">Ouverture de l’Umbra…</div>}>
-          <Cosmos skin="gravure" unlocked={visible} reveal={reveal} selected={realm?.id ?? null} onSelect={select} overlay={overlay}
+          <Cosmos memory={"umbra-atlas-"+backend.kind+"-"+user.uid+"-"+preview} earthOnly={earthOnly} skin="gravure" unlocked={visible} reveal={reveal} selected={realm?.id ?? null} onSelect={select} overlay={overlay}
             focus={activeFocus} still={still} recenter={recenter} zoom={zoom} />
         </Suspense>
       </SceneBoundary>
@@ -128,7 +137,7 @@ export function AtlasPage() {
           <button type="button" className="btn" aria-expanded={directory} onClick={() => {setDirectory(!directory); setMessage("");}}>
             <Rune name="carnet" size={19}/>Royaumes <span>{realms.length}</span>
           </button>
-          {(isMj || demo) && <button type="button" className="btn" aria-pressed={preview} title="Voir tous les royaumes sans les révéler"
+          {isMj && <button type="button" className="btn" aria-pressed={preview} title="Voir tous les royaumes sans les révéler"
             onClick={switchPreview}>
             <MapGlyph name={preview ? "masque" : "oeil"}/> {preview ? "Vue campagne" : demo ? "Tout voir" : "Aperçu MJ"}
           </button>}
@@ -168,7 +177,12 @@ export function AtlasPage() {
           <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d={still ? "M5 3v14l11-7z" : "M5 3h3v14H5zM12 3h3v14h-3z"}/></svg>
         </button>
       </div>
-      {fresh && <p className="atlas-discovered" role="status"><Rune name={fresh.rune} /> Royaume révélé · {fresh.name}</p>}
+      {start && !realm && !directory && !activeFocus && !fresh && (
+        <Link viewTransition className="atlas-start" to={`/lieux/${start.key}`}>
+          <MapGlyph name="carte" size={20} /> Explorer {start.name}
+        </Link>
+      )}
+      {fresh && !directory && !realm && <div className="atlas-discovered" role="status"><Rune name={fresh.rune} /><button type="button" onClick={() => select(fresh.id)}>Explorer {fresh.name}</button></div>}
       {!realm && <p className="fly-hint atlas-hint">
         <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> se déplacer · <kbd>R</kbd>/<kbd>F</kbd> monter ou descendre · glisser pour tourner
       </p>}

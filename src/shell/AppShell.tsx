@@ -83,6 +83,7 @@ export function AppShell() {
                 <NavLink to={item.to} end={item.to === "/"} className="shell-link" data-sphere={item.sphere}>
                   <Rune name={item.sphere} size={18} className="shell-rune" />
                   <span className="shell-label">{item.to === "/personnages" && role === "joueur" ? "Ma fiche" : item.label}</span>
+                  <span className="shell-short">{item.to === "/personnages" ? (role === "joueur" ? "Fiche" : "Fiches") : item.to === "/chronique" ? "Journal" : item.label}</span>
                 </NavLink>
               </li>
             ))}
@@ -103,7 +104,7 @@ export function AppShell() {
       </header>
       <div className="shell-frieze" aria-hidden="true" />
       {table && <button className="shell-exit-table" type="button" onClick={toggleTable} aria-label="Quitter le mode table" title="Quitter le mode table"><MapGlyph name="recentrer" /></button>}
-      <TableSpotlight />
+      {role === "joueur" && <TableSpotlight key={user.uid} />}
       <main ref={main} className="shell-main">
         <Outlet />
       </main>

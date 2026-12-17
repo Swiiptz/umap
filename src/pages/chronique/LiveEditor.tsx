@@ -15,7 +15,8 @@ import { useNavigate } from "react-router-dom";
 import * as Y from "yjs";
 import { useBackend } from "../../data/BackendProvider";
 import { FirestoreProvider } from "../../data/collab";
-import { fold, mentionToken, parseMentions, type Ref, type RefType } from "../../data/chronique";
+import { searchCandidates } from "./searchCandidates";
+import { mentionToken, parseMentions, type Ref, type RefType } from "../../data/chronique";
 import { Rune, type RuneName } from "../../ui/runes";
 import type { Candidate, Resolved } from "./useChronique";
 
@@ -317,13 +318,7 @@ function LiveBody({ editing, provider, legacy, me, placeholder, onText }: { edit
             char: "@",
             allowSpaces: true,
             items: ({ query }) => {
-              const q = fold(query.trim());
-              return ctxRef.current.candidates
-                .map((c) => ({ c, f: fold(c.label) }))
-                .filter(({ f }) => !q || f.includes(q))
-                .sort((a, b) => Number(!a.f.startsWith(q)) - Number(!b.f.startsWith(q)) || a.c.label.localeCompare(b.c.label, "fr"))
-                .slice(0, 8)
-                .map(({ c }) => c);
+              return searchCandidates(ctxRef.current.candidates,query).slice(0,8);
             },
             render: () => {
               let menu: ReactRenderer<MenuHandle, SuggestionProps<Candidate>> | null = null;

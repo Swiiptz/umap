@@ -8,12 +8,13 @@ import { newId } from "../../data/places";
 import { Rune } from "../../ui/runes";
 import { PageFrame } from "../PageFrame";
 import { FicheView } from "./FicheView";
+import { Investigation } from "./Investigation";
 import { LiveEditor } from "./LiveEditor";
 import { Codex, DocumentWall, FactionGallery, Frieze, PeopleGallery, SearchResults, SeanceIndex } from "./Views";
 import { KIND_LOOK, useChronique, type Index } from "./useChronique";
 import "./chronique.css";
 
-type Tab = FicheKind | "table";
+type Tab = FicheKind | "table" | "enquete";
 
 const NEW_LABEL: Record<FicheKind, string> = {
   seance: "Nouvelle séance",
@@ -30,7 +31,7 @@ export function ChroniquePage() {
   const [query, setQuery] = useState("");
   useEffect(() => setQuery(""), [id,kind]);
   const tab = (kind ?? "") as Tab;
-  if (tab !== "table" && !KINDS.some((k) => k.id === tab)) return <Navigate to="/chronique/seance" replace />;
+  if (tab !== "table" && tab !== "enquete" && !KINDS.some((k) => k.id === tab)) return <Navigate to="/chronique/seance" replace />;
 
   return (
     <PageFrame sphere="temps" title="Chronique" className="chronique">
@@ -42,18 +43,24 @@ export function ChroniquePage() {
               {k.plural}
             </NavLink>
           ))}
+          <NavLink to="/chronique/enquete" className="chq-tab" style={{ ["--tone" as string]: "var(--s-correspondance)" }} onClick={() => setQuery("")}>
+            <Rune name="correspondance" size={18} className="chq-tab-rune" />
+            Enquête
+          </NavLink>
           <NavLink to="/chronique/table" className="chq-tab" style={{ ["--tone" as string]: KIND_LOOK.table.tone }} onClick={() => setQuery("")}>
             <Rune name={KIND_LOOK.table.rune} size={18} className="chq-tab-rune" />
             Notes de la table
           </NavLink>
         </nav>
-        <input className="chq-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Chercher" aria-label="Chercher dans la chronique" />
+        {tab !== "enquete" && <input className="chq-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Chercher" aria-label="Chercher dans la chronique" />}
       </div>
 
       {query.trim() ? (
         <div onClick={e => { if ((e.target as Element).closest("a")) setQuery(""); }}><SearchResults index={index} query={query} /></div>
       ) : !index.loaded ? (
         <p className="chq-quiet">Ouverture de la chronique…</p>
+      ) : tab === "enquete" ? (
+        <Investigation index={index} key={index.uid} />
       ) : tab === "table" ? (
         <TablePage index={index} />
       ) : tab === "seance" ? (

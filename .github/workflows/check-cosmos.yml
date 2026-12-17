@@ -1,0 +1,25 @@
+name: Vérifier la refonte Cosmos
+on:
+  push:
+    branches: [refonte-cosmos]
+  pull_request:
+    branches: [master, refonte-cosmos]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npx --yes firebase-tools@15.8.0 emulators:exec --only firestore --project demo-umap --config firebase.local.json "node scripts/test-firestore.mjs"

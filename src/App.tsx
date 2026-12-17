@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { HashRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
+import { createHashRouter, RouterProvider, Navigate, Route, Routes, useParams } from "react-router-dom";
 import { LoginPage } from "./auth/LoginPage";
 import { SessionProvider, useSessionState } from "./auth/SessionProvider";
 import { BackendProvider } from "./data/BackendProvider";
@@ -75,14 +75,14 @@ function Gate() {
   );
 }
 
-/** HashRouter : GitHub Pages ne sait pas réécrire les URL vers index.html. */
+// Conserver les liens GitHub Pages tout en activant les transitions du routeur.
+const router = createHashRouter([{ path: "*", element: <Gate /> }]);
+
 export function App() {
   return (
     <BackendProvider fallback={<Boot label="Ouverture de l'Atlas…" />}>
       <SessionProvider>
-        <HashRouter>
-          <Gate />
-        </HashRouter>
+        <RouterProvider router={router} />
       </SessionProvider>
     </BackendProvider>
   );

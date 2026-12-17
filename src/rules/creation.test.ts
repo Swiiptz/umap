@@ -10,11 +10,15 @@ const base: Character = {
   backgrounds: [{ name: "Avatar/Génie", rating: 3 }, { name: "Mentor", rating: 4 }],
   spheres: { Forces: 1, Prime: 1, Correspondance: 1, Vie: 1, Esprit: 1, Matière: 1 },
   arete: 1, willpower: 5, quintessence: 3,
-  focus: { instruments: ["a", "b", "c", "d", "e", "f", "g"] },
+  focus: { paradigm:"Le monde est un récit", practice:"Divination", instruments: ["a", "b", "c", "d", "e", "f", "g"] },
 };
 const bonusOf = (c: Character) => creationBudget(c).bonusUsed;
 
 describe("budget de création", () => {
+  it("contrôle le paradigme, la pratique et les doublons parmi les instruments", () => {
+    const b=creationBudget({...base,focus:{practice:" ",instruments:["a"," A ","b","c","d","e","f",""]}});
+    expect(b.issues.join(" ")).toMatch(/paradigme.*pratique.*7 instruments/);
+  });
   it("une fiche exactement dans les budgets ne coûte aucun bonus et n'a aucun problème", () => {
     const b = creationBudget(base);
     expect(b.bonusUsed).toBe(0);

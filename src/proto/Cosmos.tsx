@@ -10,6 +10,8 @@ import { Halo, RealmModel, isLineSkin, seeded, type Skin } from "./realmModels";
 import { HorizonAurora } from "./livingModels";
 
 export interface CosmosProps {
+  memory?: string;
+  earthOnly?: boolean;
   skin: Skin;
   still?: boolean;
   recenter?: number;
@@ -90,7 +92,7 @@ export default function Cosmos(props: CosmosProps) {
   return (
     <Canvas
       camera={{ position: [0, 14, 40], fov: 40 }}
-      dpr={[1, 1.65]}
+      dpr={[1, 1.5]}
       frameloop={props.still ? "demand" : "always"}
       onPointerMissed={() => onSelect(null)}
       gl={{ antialias: true }}
@@ -125,7 +127,7 @@ export default function Cosmos(props: CosmosProps) {
       </Suspense>
       <LabelLayout />
       {skin === "gravure" && <FlyKeys />}
-      <CameraRig selected={props.selected} focus={props.focus} still={props.still} recenter={props.recenter} zoom={props.zoom} />
+      <CameraRig memory={props.memory} earthOnly={props.earthOnly} selected={props.selected} focus={props.focus} still={props.still} recenter={props.recenter} zoom={props.zoom} />
     </Canvas>
   );
 }
@@ -539,6 +541,46 @@ function Realms({ skin, unlocked, reveal, selected, onSelect, overlay, focus, st
   );
 }
 
+/** Rose à neuf branches, tracée autour du royaume pendant la révélation. */
+function DiscoverySeal({ at, size, color }: { at: number; size: number; color: string }) {
+  const seal = useRef<THREE.LineSegments>(null);
+  const ink = useRef<THREE.LineBasicMaterial>(null);
+  const lines = useMemo(() => {
+    const points: number[] = [];
+    const point = (angle: number, radius: number) => points.push(Math.cos(angle)*radius, 0, Math.sin(angle)*radius);
+    const turn = 2*Math.PI;
+    for (let i=0; i<144; i++) {
+      const a = i*turn/144;
+      point(a,1);
+      point(a+turn/144,1);
+      if (i%2 === 0) {
+        point(a,1.04);
+        point(a,i%16 === 0 ? 1.24 : 1.10);
+      }
+      if (i%16 === 0) {
+        point(a,1);
+        point(a+turn*4/9,1);
+      }
+    }
+    return new Float32Array(points);
+  }, []);
+  useFrame(() => {
+    if (!seal.current || !ink.current) return;
+    const t = Math.min(1, (performance.now()-at)/2400);
+    seal.current.visible = t < 1;
+    if (t >= 1) return;
+    const draw = 1 - (1 - Math.min(1,t*2.2))**3;
+    seal.current.geometry.setDrawRange(0, 2*Math.floor(draw*lines.length/6));
+    seal.current.scale.setScalar(size*(1.15+draw*.75+t*.45));
+    seal.current.rotation.y = Math.PI*(1-draw)*.4 - t*.45;
+    ink.current.opacity = .85 * Math.min(1,t*9,(1-t)*2.5);
+  });
+  return <lineSegments ref={seal} position-y={-size*.52}>
+    <bufferGeometry><bufferAttribute attach="attributes-position" args={[lines,3]} /></bufferGeometry>
+    <lineBasicMaterial ref={ink} transparent opacity={0} color={color} depthWrite={false} toneMapped={false}/>
+  </lineSegments>;
+}
+
 function RealmNode({
   realm,
   skin,
@@ -561,7 +603,6 @@ function RealmNode({
   const labelWorld = useMemo(() => new THREE.Vector3(), []);
   useEffect(() => () => void LABELS.delete(realm.id), [realm.id]);
   const ref = useRef<THREE.Group>(null);
-  const flash = useRef<THREE.Mesh>(null);
   const [hover, setHover] = useState(false);
   const leaving = useRef<ReturnType<typeof setTimeout> | null>(null);
   const highlight = (on: boolean) => {
@@ -609,20 +650,14 @@ function RealmNode({
         LABELS.set(realm.id, entry);
       }
       entry.priority = otherSide && !selected && !hover ? -1 : priority;
-      labelWorld.set(world.x, world.y + labelOffset * realm.size, world.z);
+      labelWorld.set(world.x, world.y + labelHeight, world.z);
     }
     const g = ref.current;
     if (!g) return;
     let k = 1;
     if (revealAt !== null) {
-      const t = Math.min(1, (performance.now() - revealAt) / 1600);
-      const back = 1.7;
-      k = t >= 1 ? 1 : 1 + (back + 1) * Math.pow(t - 1, 3) + back * Math.pow(t - 1, 2);
-      if (flash.current) {
-        const m = flash.current.material as THREE.MeshBasicMaterial;
-        m.opacity = Math.max(0, 1 - t) * 0.9;
-        flash.current.scale.setScalar(realm.size * (1 + t * 4));
-      }
+      const t = THREE.MathUtils.clamp((performance.now() - revealAt - 220) / 1200, 0, 1);
+      k = Math.max(.001,t*t*(3-2*t));
     }
     const target = (selected ? 1.08 : hover ? 1.035 : 1) * k;
     g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, target * realm.size, revealAt !== null && k < 1 ? 1 : 0.15));
@@ -631,6 +666,7 @@ function RealmNode({
 
   const labelOffset = realm.shape === "chalice" ? 6.35 : realm.shape === "storm" ? 0.9 : realm.shape === "bowl" ? 0.55 : realm.shape === "ink" ? 0.2 : realm.shape === "orb" ? 1.5 : realm.shape === "earth" ? 1.75 : 1.3;
 
+  const labelHeight = isRing ? realm.size * 1.12 + 0.4 : labelOffset * realm.size;
   return (
     <group position={realm.pos}>
       {skin === "gravure" && <RealmAura realm={realm} active={selected || hover}
@@ -667,14 +703,8 @@ function RealmNode({
           </mesh>
         </group>
       )}
-      {revealAt !== null && (
-        <mesh ref={flash} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.9, 1, 64]} />
-          <meshBasicMaterial color={skin === "diagramme" ? "#ffffff" : realm.accent} transparent opacity={0} depthWrite={false} />
-        </mesh>
-      )}
-      {!isRing && (
-        <Html portal={overlay as RefObject<HTMLElement>} position={[0, labelOffset * realm.size, 0]} center zIndexRange={[10, 0]}>
+      {revealAt !== null && <DiscoverySeal at={revealAt} size={realm.size} color={skin === "gravure" ? "#e4c990" : realm.accent}/>}
+      <Html portal={overlay as RefObject<HTMLElement>} position={[0, labelHeight, 0]} center zIndexRange={[10, 0]}>
           <button
             ref={label}
             type="button"
@@ -686,15 +716,7 @@ function RealmNode({
           >
             {realm.name.split(" —")[0]}
           </button>
-        </Html>
-      )}
-      {isRing && (
-        <Html portal={overlay as RefObject<HTMLElement>} position={[0, realm.size * 1.12 + 0.4, 0]} center>
-          <button type="button" className={`realm-label realm-label-${skin}`} onClick={() => onSelect(realm.id)}>
-            Horizon
-          </button>
-        </Html>
-      )}
+      </Html>
     </group>
   );
 }
@@ -716,7 +738,7 @@ const VIEWS: Record<Strate, { target: [number, number, number]; dist: number; el
 /** Rayon de chaque strate (bord extérieur), pour la cadrer à l'écran. */
 const STRATE_RADIUS: Record<Strate, number> = { centre: 3.5, proche: 9.5, moyenne: 15.4, horizon: 16.5, lointaine: 22, haut: 5, sombre: 6.5 };
 
-function CameraRig({ selected, focus, recenter, zoom, still }: Pick<CosmosProps, "selected" | "focus" | "recenter" | "zoom" | "still">) {
+function CameraRig({ memory, earthOnly, selected, focus, recenter, zoom, still }: Pick<CosmosProps, "memory" | "earthOnly" | "selected" | "focus" | "recenter" | "zoom" | "still">) {
   const controls = useRef<OrbitControlsImpl>(null);
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
@@ -728,6 +750,20 @@ function CameraRig({ selected, focus, recenter, zoom, still }: Pick<CosmosProps,
   const goal = useRef(new THREE.Vector3());
   const goalCam = useRef(new THREE.Vector3());
   const home = useRef(44);
+  const resumed = useRef(false);
+  useEffect(()=>{
+    const c=controls.current;
+    if(!c || !memory) return;
+    const store=()=>{
+      if(flight.current!==null) return;
+      try {
+        sessionStorage.setItem(memory,JSON.stringify({position:camera.position.toArray(),target:c.target.toArray(),selected,focus,earthOnly}));
+      } catch { /* Stockage privé désactivé */ }
+    };
+    c.addEventListener("end",store);
+    window.addEventListener("pagehide",store);
+    return ()=>{c.removeEventListener("end",store);window.removeEventListener("pagehide",store);};
+  },[camera,memory,selected,focus,earthOnly]);
 
   // cadrage d'ensemble : tout le disque tient à l'écran, quelle que soit la forme de la fenêtre
   useEffect(() => {
@@ -751,6 +787,26 @@ function CameraRig({ selected, focus, recenter, zoom, still }: Pick<CosmosProps,
   useEffect(() => {
     const c = controls.current;
     if (!c) return;
+    if(!resumed.current && memory && !recenter) {
+      try {
+        const saved=JSON.parse(sessionStorage.getItem(memory)??"null");
+        if(saved && saved.selected===selected && saved.focus===focus && saved.earthOnly===earthOnly &&
+          [saved.position,saved.target].every(v=>Array.isArray(v) && v.length===3 && v.every(Number.isFinite))) {
+          goal.current.fromArray(saved.target);
+          goalCam.current.fromArray(saved.position);
+          c.target.copy(goal.current);
+          camera.position.copy(goalCam.current);
+          c.update();
+          initialized.current=true;
+          flight.current=null;
+          return;
+        }
+      } catch { /* Utiliser le cadrage par défaut. */ }
+    }
+    resumed.current=true;
+    if(memory && recenter) {
+      try {sessionStorage.removeItem(memory);} catch { /* facultatif */ }
+    }
     const az = !focus && !selected ? 0 : Math.atan2(camera.position.x - c.target.x, camera.position.z - c.target.z);
     const place = (target: [number, number, number], dist: number, elev: number) => {
       goal.current.set(...target);
@@ -791,7 +847,7 @@ function CameraRig({ selected, focus, recenter, zoom, still }: Pick<CosmosProps,
       const fitWidth = (STRATE_RADIUS[focus] * (aspect < 1 ? 0.95 : 1.1)) / (t * aspect);
       place(v.target, Math.min(95, Math.max(v.dist, fitWidth)), v.elev);
     } else {
-      place([0, 0, 0], home.current, ELEVATION);
+      place([0, 0, 0], earthOnly ? Math.min(home.current, size.width < 900 ? 20 : 26) : home.current, ELEVATION);
     }
     if (!initialized.current || still) {
       initialized.current = true;
@@ -804,7 +860,7 @@ function CameraRig({ selected, focus, recenter, zoom, still }: Pick<CosmosProps,
       fromCam.current.copy(camera.position);
       flight.current = performance.now();
     }
-  }, [selected, focus, camera, size.width, size.height, recenter, still]);
+  }, [earthOnly, selected, focus, camera, size.width, size.height, recenter, still]);
 
   useEffect(() => {
     const c = controls.current;

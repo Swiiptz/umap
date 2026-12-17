@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backlinks, excerpt, ficheBody, ficheVisible, fold, kindOf, mentionToken, parseMentions, pendingMention, plainText, refsIn, seasonOrder, sortFiches, type Fiche } from "./chronique";
+import { additionalBacklinks, backlinks, excerpt, ficheBody, ficheVisible, fold, kindOf, mentionToken, parseMentions, pendingMention, plainText, refsIn, seasonOrder, sortFiches, type Fiche } from "./chronique";
 
 describe("mentions", () => {
   const text = `Ailsa ${mentionToken("Ailsa Rennie", { type: "pj", id: "u1" })} rencontre ${mentionToken("Le Pendu", { type: "f", id: "p1" })} à ${mentionToken("Édimbourg", { type: "lieu", id: "edinburgh" })}.`;
@@ -74,5 +74,16 @@ describe("fiches", () => {
   });
   it("compare sans accents ni casse", () => {
     expect(fold("Élise")).toBe("elise");
+  });
+});
+
+describe("renvois complémentaires", () => {
+  it("ne répète pas Gideon quand le récit et sa fiche se citent mutuellement", () => {
+    const refs = refsIn("@[Gideon Hale](f:g) et @[La Loge du Chardon](f:l)");
+    expect(additionalBacklinks([{id:"g"}],refs,[])).toEqual([]);
+  });
+  it("conserve les autres fiches, même si un lieu porte le même identifiant", () => {
+    expect(additionalBacklinks([{id:"doc"},{id:"autre"}],refsIn("@[Ville](lieu:autre)"),[{id:"doc"}]))
+      .toEqual([{id:"autre"}]);
   });
 });

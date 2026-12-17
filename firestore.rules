@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function owner(uid) { return signed() && request.auth.uid == uid; }
+    function gm() { return owner("CU7bYNwcZMcekGHqTFVVOMyZ8kX2"); }
+    function visible(d) {
+      return signed() && d.hidden == false && (d.only == [] || request.auth.uid in d.only);
+    }
+    function audience(d) { return d.hidden is bool && d.only is list; }
+    function publicEntry(d) { return signed() && d.hidden == false && d.only == []; }
+    match /users/{uid}/{section}/{id} {
+      allow read, write: if owner(uid) && section in ['notes','journal','chronique'];
+    }
+    match /shared/{key} {
+      allow read: if signed() && key in ['unlocked','maps','mapAccess','spotlight'];
+      allow write: if gm();
+    }
+    match /characters/{uid} {
+      allow read, create, update: if gm() || owner(uid);
+    }
+    match /npcs/{id} { allow read, write: if gm(); }
+    match /journal/{id} {
+      allow read: if gm() || visible(resource.data);
+      allow create: if id != 'table' && audience(request.resource.data) &&
+        (gm() || (publicEntry(request.resource.data) && owner(request.resource.data.createdBy)
+          && !request.resource.data.keys().hasAny(['revealedAt','recap'])));
+      allow update: if audience(request.resource.data) && (gm() ||
+        (visible(resource.data) && !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['hidden','only','createdBy','revealedAt','recap'])));
+      allow delete: if gm() || (visible(resource.data) && owner(resource.data.createdBy));
+    }
+    match /collab/{id}/{section}/{entry} {
+      allow read, write: if signed() && section in ['updates','presence'] &&
+        (gm() || id == 'table' || visible(get(/databases/$(database)/documents/journal/$(id)).data));
+    }
+    match /realms/{map}/info/{key} {
+      allow read: if signed() && key in ['description','fog','recit'];
+      allow write: if gm();
+    }
+    match /realms/{map}/{kind}/{id} {
+      allow read: if kind in ['pins','strokes'] && (gm() || visible(resource.data));
+      allow create: if kind in ['pins','strokes'] && audience(request.resource.data) &&
+        (gm() || (publicEntry(request.resource.data) && owner(request.resource.data.authorUid)));
+      allow update: if kind in ['pins','strokes'] && audience(request.resource.data) &&
+        (gm() || (owner(resource.data.authorUid) && publicEntry(resource.data) &&
+          publicEntry(request.resource.data) && owner(request.resource.data.authorUid)));
+      allow delete: if kind in ['pins','strokes'] &&
+        (gm() || (owner(resource.data.authorUid) && publicEntry(resource.data)));
+    }
+    match /pions/{uid} {
+      allow read: if gm() || (signed() && resource.data.hidden == false);
+      allow create, update: if gm() || (owner(uid) && request.resource.data.hidden == false &&
+        request.resource.data.get('npc',false) == false);
+      allow delete: if gm() || owner(uid);
+    }
+  }
+}

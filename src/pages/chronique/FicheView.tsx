@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useBackend, useDoc } from "../../data/BackendProvider";
 import { collabPaths } from "../../data/collab";
-import { DOC_TYPES, assetUrl, chroniquePaths, excerpt, ficheBody, ficheTitle, formatDate, kindOf, refsIn, sortFiches, type Fiche, type Ref } from "../../data/chronique";
+import { additionalBacklinks, DOC_TYPES, assetUrl, chroniquePaths, ficheBody, ficheTitle, formatDate, kindOf, refsIn, sortFiches, type Fiche, type Ref } from "../../data/chronique";
 import { AutoText, EditToggle } from "../../ui/autosave";
 import { Rune } from "../../ui/runes";
 import { LiveEditor } from "./LiveEditor";
@@ -74,7 +74,7 @@ export function FicheView({ fiche, index, back }: { fiche: FicheDoc; index: Inde
   const seances = sortFiches(index.fiches.filter((f) => kindOf(f.data) === "seance"));
   const members = sortFiches(index.fiches.filter((f) => f.data.faction === id));
   const events = timelineOrder(index.fiches.filter((f) => kindOf(f.data) === "evenement" && f.data.seance === id));
-  const citedBy = index.citedBy({ type: "f", id });
+  const citedBy = additionalBacklinks(index.citedBy({ type: "f", id }), refs, [...members, ...events, ...docs]);
   const pos = seances.findIndex((s) => s.id === id);
   const prev = kind === "seance" && pos > 0 ? seances[pos - 1] : undefined;
   const next = kind === "seance" && pos >= 0 ? seances[pos + 1] : undefined;
@@ -119,6 +119,9 @@ export function FicheView({ fiche, index, back }: { fiche: FicheDoc; index: Inde
             {kind === "evenement" && <span className="num">{[data.when, data.season].filter(Boolean).join(" · ")}</span>}
             {data.place && <span>{data.place}</span>}
             {data.relationship && <span>{data.relationship}</span>}
+            {!editing && <Link className="inquiry-entry" to={`/chronique/enquete?centre=${encodeURIComponent("f:"+id)}`}>
+              <Rune name="correspondance" size={16}/> Explorer les liens
+            </Link>}
             {kind === "codex" && data.category && <span>{data.category}</span>}
             {kind === "pnj" && data.faction && index.byId.get(data.faction) && <FicheChip f={index.byId.get(data.faction)!} />}
             {(kind === "evenement" || kind === "document") && data.seance && index.byId.get(data.seance) && <FicheChip f={index.byId.get(data.seance)!} />}
@@ -134,12 +137,12 @@ export function FicheView({ fiche, index, back }: { fiche: FicheDoc; index: Inde
       </header>
 
       {!editing && data.lead && <p className="chq-lead">{data.lead}</p>}
-      {!editing && kind === "seance" && prev && (
+      {!editing && kind === "seance" && prev?.data.recap?.trim() && (
         <aside className="chq-previously" aria-label="Précédemment">
           <p className="chq-previously-head">
             Précédemment, dans <Link to={ficheLink(prev)}>{ficheTitle(prev.data)}</Link>
           </p>
-          <p className="chq-previously-text">{excerpt(prev.data.lead || ficheBody(prev.data), 260) || "…"}</p>
+          <p className="chq-previously-text">{prev.data.recap}</p>
         </aside>
       )}
 
@@ -171,6 +174,10 @@ export function FicheView({ fiche, index, back }: { fiche: FicheDoc; index: Inde
         </dl>
       )}
 
+      {kind==="seance" && editing && isMj && <div><h3>Résumé pour la prochaine séance</h3><AutoText
+        label="Résumé de fin de séance · affiché au début de la suivante"
+        rows={4} maxLength={1200} value={data.recap??""} onSave={recap=>patch({recap})}
+        placeholder="Découvertes, décisions et questions en suspens…"/></div>}
       {editing && <details className="chq-settings">
         <summary>{FIELDS[kind].title} · Informations et partage</summary>
         <FicheFields data={data} index={index} onChange={patch} />
@@ -223,28 +230,14 @@ export function FicheView({ fiche, index, back }: { fiche: FicheDoc; index: Inde
         </section>
       )}
 
-      {(refs.length > 0 || citedBy.length > 0) && (
-        <section className="chq-section chq-links">
-          {refs.length > 0 && (
-            <div>
-              <h3>Cite</h3>
-              <p className="chq-chips">
-                {refs.map((r) => (
-                  <RefChip key={`${r.type}:${r.id}`} r={r} index={index} />
-                ))}
-              </p>
-            </div>
-          )}
-          {citedBy.length > 0 && (
-            <div>
-              <h3>Cité dans</h3>
-              <p className="chq-chips">
-                {sortFiches(citedBy).map((f) => (
-                  <FicheChip key={f.id} f={f} />
-                ))}
-              </p>
-            </div>
-          )}
+      {citedBy.length > 0 && (
+        <section className="chq-section">
+          <div>
+            <h3>Cité dans</h3>
+            <p className="chq-chips">
+              {sortFiches(citedBy).map(f => <FicheChip key={f.id} f={f} />)}
+            </p>
+          </div>
         </section>
       )}
 

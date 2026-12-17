@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { COLOR_NAME, HIGHLIGHT_COLORS, PIN_COLORS, PIN_ICONS, PIN_ICON_LABEL, pinIcon, slugify, type Pin, type PinLink, type PlaceMap } from "../../data/places";
+import { PLANES, COLOR_NAME, HIGHLIGHT_COLORS, PIN_COLORS, PIN_ICONS, PIN_ICON_LABEL, pinIcon, slugify, type Pin, type PinLink, type PlaceMap } from "../../data/places";
 import { PinGlyph } from "../../ui/PinGlyph";
 
 /** Fenêtre modale à double filet, refermée par Échap ou Annuler. */
@@ -221,6 +221,15 @@ export function PinForm({
         </fieldset>
       ) : (
         <>
+          <fieldset className="field">
+            <legend className="field-label">Plans de la carte</legend>
+            <div className="pm-chips">{PLANES.map(plane=>{
+              const active=pin.planes?.length ? pin.planes.includes(plane) : plane==="Physique";
+              const planes=pin.planes?.length?pin.planes:["Physique" as const];
+              return <button type="button" className="pm-chip" key={plane} aria-pressed={active}
+                onClick={()=>setPin({...pin,planes:active?planes.filter(p=>p!==plane):[...planes,plane]})}>{plane}</button>;
+            })}</div>
+          </fieldset>
           <label className="field">
             <span className="field-label">Étiquettes</span>
             <input value={tags} placeholder="taverne, allié, danger" onChange={(e) => setTags(e.target.value)} />

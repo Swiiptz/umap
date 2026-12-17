@@ -48,6 +48,7 @@ import { DeleteNpc } from "./DeleteNpc";
 import { npcRankCost } from "../rules/npcPower";
 import { Sigil } from "../ui/Celestial";
 import { AutoText } from "../ui/autosave";
+import { assetUrl } from "../data/chronique";
 import { DiceTray } from "./DiceTray";
 import { Dots } from "./Dots";
 import { ruleFor } from "../rules/wiki";
@@ -153,10 +154,12 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
   const budget = creation && !npc ? creationBudget(c) : null;
   const affinity = (id.affinitySphere && SPHERE_IDS.find((x) => x === sphereId(id.affinitySphere!))) || "prime";
 
+  const wounds = readHealth(c.health).filter(Boolean).length;
   return (
     <InventoryContext value={c.inventory ?? []}><article className="sheet-page">
       <header className="cs-head">
-        <span className="cs-seal" data-sphere={affinity}><Sigil rune={affinity} /></span>
+        <span className="cs-seal" data-sphere={affinity}>{c.portrait ?
+          <img className="cs-portrait" src={assetUrl(c.portrait)} alt="" referrerPolicy="no-referrer"/> : <Sigil rune={affinity} />}</span>
         <div className="cs-name">
           <h1>{id.name || "Sans nom"}</h1>
           {id.concept && <p className="cs-concept">{id.concept}</p>}
@@ -206,6 +209,19 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
         </button>
       </nav>
 
+      {pane === "seance" && <dl className="cs-vitals" aria-label="État en séance">
+        <div><dt>Santé</dt><dd>{wounds ? HEALTH_LEVELS[wounds - 1].label : "Indemne"}</dd></div>
+        <div><dt>Volonté</dt><dd>{Math.max(0,(c.willpower ?? 5) - (c.willpowerSpent ?? 0))} / {c.willpower ?? 5}</dd></div>
+        <div><dt>Quintessence</dt><dd>{c.quintessence ?? 0}</dd></div>
+        <div><dt>Paradoxe</dt><dd>{c.paradox ?? 0}</dd></div>
+      </dl>}
+      {pane==="seance" && <details className="cs-spells" open={!!c.activeEffects}>
+        <summary>Effets actifs et grimoire</summary>
+        <h3>Effets actifs</h3>
+        <AutoText readFirst placeholder="Durée, coût et conditions de fin…" label="Effets actifs · durée et coût" value={c.activeEffects??""} rows={3} onSave={activeEffects=>save({activeEffects})}/>
+        <h3>Grimoire personnel</h3>
+        <AutoText readFirst placeholder="Routines, sphères et instruments…" label="Grimoire personnel · routines, sphères et instruments" value={c.grimoire??""} rows={6} onSave={grimoire=>save({grimoire})}/>
+      </details>}
       {error && <p role="alert">{error}</p>}
       {npc && <NpcBudget c={c} save={save} warning={npcWarning} clear={() => setNpcWarning("")} />}
 
@@ -221,6 +237,8 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
           <button type="button" className="btn btn-quiet merit-jump" onClick={() => document.getElementById("atouts")?.scrollIntoView({ block: "start" })}>
             <Rune name="balance" size={18} />Atouts et handicaps
           </button>
+          <TextField label="Portrait · URL de l’image" value={c.portrait??""} editable={editable}
+            onSave={portrait=>void save({portrait:portrait.trim()})} wide/>
           <IdentityFields npc={npc} c={c} editable={editable} isMj={isMj} save={save} />
         </Section>
       )}
@@ -369,6 +387,8 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
 
       {pane === "experience" && <Section title="Expérience" rule>
         <XpGauge totals={totals} creation={creation} onToggle={isMj ? () => void save({ creationMode: !creation }) : undefined} />
+        <h3>Prochaine progression</h3>
+        <AutoText readFirst placeholder="Objectif et coût en XP…" label="Prochaine progression" value={c.nextGoal??""} rows={2} onSave={nextGoal=>save({nextGoal})}/>
         <XpJournal c={c} isMj={isMj} uid={uid} />
       </Section>}
 
@@ -381,7 +401,7 @@ function SheetBody({ uid, npc }: { uid: string; npc: boolean }) {
         <Link to="/regles">Toutes les règles</Link>
       </nav>
 
-      {dice && <DiceTray c={c} onClose={() => setDice(false)} />}
+      {dice && <DiceTray c={c} save={save} onClose={() => setDice(false)} />}
       {buying && (
         <PurchaseDialog
           c={c}
@@ -740,7 +760,7 @@ function FocusFields({ c, editable, save }: { c: Character; editable: boolean; s
   const [draft, setDraft] = useState("");
   const add = () => {
     const v = draft.trim();
-    if (!v || instruments.includes(v)) return;
+    if (!v || instruments.some(i=>i.trim().toLocaleLowerCase("fr")===v.toLocaleLowerCase("fr"))) return;
     put({ instruments: [...instruments, v] });
     setDraft("");
   };
