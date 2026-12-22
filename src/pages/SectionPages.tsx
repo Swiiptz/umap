@@ -14,7 +14,7 @@ import { Sigil } from "../ui/Celestial";
 import { NpcRoster } from "./NpcRoster";
 import { Rune, SPHERES } from "../ui/runes";
 import { sphereId } from "../sheet/SphereWheel";
-import { HEALTH_LEVELS, readHealth, xpTotals, type Character } from "../rules/m20";
+import { HEALTH_LEVELS, characterName, readHealth, xpTotals, type Character } from "../rules/m20";
 import type { DocSnapshot } from "../data/backend";
 
 
@@ -122,7 +122,7 @@ export function CharacterList({ characters }: { characters?: DocSnapshot<Charact
       return <Link key={id} to={`/personnages/${id}`} className="character-card" data-sphere={affinity}>
         <div className="character-summary">
           <Sigil rune={affinity}/>
-          <div><h2>{identity?.name || "Sans nom"}</h2><p>{[identity?.concept,identity?.faction].filter(Boolean).join(" · ")}</p></div>
+          <div><h2>{characterName(c)}</h2><p>{[identity?.concept,identity?.faction].filter(Boolean).join(" · ")}</p></div>
           <WikiArrow/>
         </div>
         <dl>

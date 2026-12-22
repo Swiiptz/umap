@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useSession } from "../../auth/SessionProvider";
 import { GM_UID } from "../../config";
+import { characterName } from "../../rules/m20";
 import type { DocSnapshot } from "../../data/backend";
 import { useBackend, useDoc } from "../../data/BackendProvider";
 import { chroniquePaths, ficheBody, ficheTitle, ficheVisible, kindOf, refsIn, type DocType, type Fiche, type FicheKind, type Ref, type RefType } from "../../data/chronique";
@@ -63,7 +64,7 @@ export function useChronique() {
   const all = useCollection<Fiche>(chroniquePaths.fiches);
   const { maps } = useMaps();
   // les noms des PJ : le MJ lit toutes les fiches, un joueur la sienne et les pions de la table
-  const characters = useCollection<{ identity?: { name?: string } }>(isMj ? "characters" : null);
+  const characters = useCollection<{ identity?: { name?: string }; ownerEmail?: string }>(isMj ? "characters" : null);
   const mine = useDoc<{ identity?: { name?: string } }>(isMj ? null : `characters/${user.uid}`);
   const pions = useCollection<Pion>(paths.pions);
   const inks = useDoc<Inks>(INKS);
@@ -78,7 +79,8 @@ export function useChronique() {
     const pionOf = new Map((pions ?? []).filter((p) => !p.data.npc).map((p) => [p.id, p.data]));
     const names = new Map<string, string>();
     for (const [id, p] of pionOf) names.set(id, p.name);
-    for (const c of characters ?? []) if (c.data.identity?.name) names.set(c.id, c.data.identity.name);
+    for (const c of characters ?? []) if (c.data.identity?.name || !names.has(c.id)) names.set(c.id, characterName(c.data));
+    names.delete(GM_UID);
     if (mine?.identity?.name) names.set(user.uid, mine.identity.name);
     const pcs = [...names].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, "fr"));
 

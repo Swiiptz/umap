@@ -9,7 +9,7 @@ import { useSession } from "../auth/SessionProvider";
 import type { DocSnapshot } from "../data/backend";
 import { GM_UID } from "../config";
 import { awardXp } from "../data/experience";
-import { HEALTH_LEVELS, readHealth, xpTotals, type Character } from "../rules/m20";
+import { HEALTH_LEVELS, characterName, readHealth, xpTotals, type Character } from "../rules/m20";
 import { Rune } from "../ui/runes";
 import { PageFrame } from "./PageFrame";
 import { ROLLS, type RollBook } from "../data/rolls";
@@ -30,7 +30,8 @@ export function MjPage() {
   const [status, setStatus] = useState("");
   const all = forWhom === "*";
   const recipients = characters?.filter(c => all || c.id === forWhom).map(c => c.id) ?? [];
-  const name = characters?.find(p => p.id === forWhom)?.data.identity?.name;
+  const target = characters?.find(p => p.id === forWhom)?.data;
+  const name = target && characterName(target);
   const last = sortFiches((journal ?? []).filter(f => kindOf(f.data) === "seance")).at(-1);
   const preparing = (journal ?? []).filter(f => f.data.hidden);
 
@@ -58,7 +59,7 @@ export function MjPage() {
             <select value={forWhom} required onChange={e => setForWhom(e.target.value)}>
               <option value="">Choisir les destinataires</option>
               <option value="*" disabled={!characters?.length}>Tous les joueurs ({characters?.length ?? 0})</option>
-              {characters?.map(c => <option value={c.id} key={c.id}>{c.data.identity?.name || "Sans nom"}</option>)}
+              {characters?.map(c => <option value={c.id} key={c.id}>{characterName(c.data)}</option>)}
             </select>
           </label>
           <label className="field"><span className="field-label">XP</span>
@@ -103,7 +104,7 @@ function PlayerStrip({ characters }: { characters?: DocSnapshot<Character>[] }) 
       const wounds = readHealth(c.health).filter(Boolean).length;
       const willpower = c.willpower ?? 5;
       return <li key={id}><Link to={`/personnages/${id}`}>
-        <span className="gm-player-name">{c.identity?.name || "Sans nom"}<small className={wounds ? "is-wounded" : ""}>{wounds ? HEALTH_LEVELS[wounds - 1].label : "Indemne"}</small></span>
+        <span className="gm-player-name">{characterName(c)}<small className={wounds ? "is-wounded" : ""}>{wounds ? HEALTH_LEVELS[wounds - 1].label : "Indemne"}</small></span>
         <dl>
           <div><dt>Volonté</dt><dd>{Math.max(0,willpower - (c.willpowerSpent ?? 0))}/{willpower}</dd></div>
           <div className="is-quint"><dt>Quint.</dt><dd>{c.quintessence ?? 0}</dd></div>
@@ -254,7 +255,7 @@ function SessionBoard({journal, characters}: {
       const item = options.find(o => o.to === key);
       if (!item) return null;
       const f = item.fiche;
-      const audience = f?.data.only?.length ? f.data.only.map(id => characters.find(c => c.id === id)?.data.identity?.name || "Personnage inconnu").join(", ") : "Toute la table";
+      const audience = f?.data.only?.length ? f.data.only.map(id => characterName(characters.find(c => c.id === id)?.data)).join(", ") : "Toute la table";
       return <div className="gm-scene-row" key={key}>
         <Link to={key}>{item.name}<small>{item.kind}{f?.data.hidden ? " · Caché aux joueurs" : ""}</small></Link>
         {f?.data.hidden && (confirm === JSON.stringify([key,audience,f.data.only,f.data.updatedAt,f.data.title]) ? <>
@@ -265,7 +266,7 @@ function SessionBoard({journal, characters}: {
               disabled={busy || (audienceIds.length===1 && audienceIds.includes(c.id))}
               aria-pressed={audienceIds.includes(c.id)}
               onClick={()=>setAudienceIds(ids=>ids.includes(c.id)?ids.filter(uid=>uid!==c.id):[...ids,c.id])}>
-              {c.data.identity?.name || "Sans nom"}
+              {characterName(c.data)}
             </button>)}
           </div>
           <button type="button" className="btn btn-small" disabled={busy || audienceIds.some(uid=>!characters.some(c=>c.id===uid))} onClick={() => void publish(f)}>Confirmer la révélation</button>
@@ -280,7 +281,7 @@ function SessionBoard({journal, characters}: {
       <label className="field">Voir les accès de
         <select value={preview} onChange={e=>setPreview(e.target.value)}>
           <option value="">Tous les destinataires</option>
-          {characters.map(c=><option key={c.id} value={c.id}>{c.data.identity?.name || "Sans nom"}</option>)}
+          {characters.map(c=><option key={c.id} value={c.id}>{characterName(c.data)}</option>)}
         </select>
       </label>
       {preview && <details><summary>Fiches visibles actuellement</summary>
@@ -293,7 +294,7 @@ function SessionBoard({journal, characters}: {
         return <article key={h.id+h.at}>
           <small>{new Date(h.at).toLocaleString("fr-FR")}</small>
           <strong>{f ? ficheTitle(f.data) : "Fiche supprimée"}</strong>
-          <span>{h.only.length?h.only.map(uid=>characters.find(c=>c.id===uid)?.data.identity?.name??"Inconnu").join(", "):"Toute la table"}</span>
+          <span>{h.only.length?h.only.map(uid=>characterName(characters.find(c=>c.id===uid)?.data)).join(", "):"Toute la table"}</span>
         </article>;
       })}
     </details>

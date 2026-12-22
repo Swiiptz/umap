@@ -19,6 +19,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from "react-route
 import { useSession } from "../auth/SessionProvider";
 import { useBackend, useDoc } from "../data/BackendProvider";
 import { REALMS, isVisible } from "../data/cosmology";
+import { characterName } from "../rules/m20";
 import { LIVING_MODELS, MODEL_GROUPS, MODELS, modelById, modelFootprint, modelPreview, MODEL_TILT, type ModelGroup } from "../data/models3d";
 import {
   PLANES, type Plane, COLOR_NAME,
@@ -198,7 +199,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const unlocked = useDoc<{ list?: string[] }>("shared/unlocked");
   const custom = useDoc<CustomMaps>(paths.customMaps);
   const access = useDoc<MapAccess>(paths.mapAccess);
-  const characters = useCollection<{ identity?: { name?: string }; portrait?: string }>(isMj ? "characters" : null);
+  const characters = useCollection<{ identity?: { name?: string }; ownerEmail?: string; portrait?: string }>(isMj ? "characters" : null)?.filter((c) => c.id !== user.uid);
   const myCharacter = useDoc<{ identity?: { name?: string }; portrait?: string }>(isMj ? null : `characters/${user.uid}`);
   const pions = useCollection<Pion>(paths.pions);
   /** Ce que le MJ montre à la table : un repère chez les joueurs, sans toucher à leur cadrage. */
@@ -447,8 +448,8 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
   const models = visible.filter((i) => i.data.kind === "model");
   const zones = strokes.filter((s) => s.data.kind === "zone" && (isMj || (!s.data.hidden && seenBy(s.data.only, user.uid))) && !hiddenLayers.has("zones"));
   // MJ : les personnages, pour choisir à qui révéler un élément
-  const characterChoices: CharacterChoice[] = (characters ?? []).map((c) => ({ id: c.id, name: c.data.identity?.name || c.id }));
-  const audienceOf = (only?: string[]) => (only?.length ? only.map((id) => characterChoices.find((c) => c.id === id)?.name ?? id).join(", ") : null);
+  const characterChoices: CharacterChoice[] = (characters ?? []).map((c) => ({ id: c.id, name: characterName(c.data) }));
+  const audienceOf = (only?: string[]) => (only?.length ? only.map((id) => characterChoices.find((c) => c.id === id)?.name ?? "Joueur sans fiche").join(", ") : null);
   const lines = strokes.filter((s) => s.data.kind !== "zone" && !hiddenLayers.has("traits"));
   const selectedItem = visible.find((i) => i.key === selected);
   // pions de cette carte. Un joueur ne voit ni les PNJ cachés ni ceux restés dans le brouillard
@@ -1268,7 +1269,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
     }
     const c = characters?.find((x) => x.id === choice);
     const prev = pions?.find((p) => p.id === choice)?.data;
-    commit([pionChange(pionChoice, { ...pos, name: prev?.name ?? c?.data.identity?.name ?? "Personnage", color: prev?.color ?? pionColor(pionChoice) })], "Le pion n'a pas pu être posé.");
+    commit([pionChange(pionChoice, { ...pos, name: prev?.name ?? characterName(c?.data), color: prev?.color ?? pionColor(pionChoice) })], "Le pion n'a pas pu être posé.");
     setSelected(`pion:${pionChoice}`);
   };
   const updatePion = (id: string, data: Pion, patch: Partial<Pion>) => {
@@ -2431,7 +2432,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                 </button>
                 {(characters ?? []).map((c) => (
                   <button key={c.id} type="button" className="pm-chip" aria-pressed={pionChoice === c.id} onClick={() => setPionChoice(c.id)}>
-                    {c.data.identity?.name || c.id}
+                    {characterName(c.data)}
                   </button>
                 ))}
               </div>
@@ -2964,7 +2965,7 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
                       </button>
                       {(characters ?? []).map((c) => (
                         <button key={c.id} type="button" className="pm-chip" aria-pressed={openHere === "all" || openHere.includes(c.id)} disabled={openHere === "all"} onClick={() => toggleOpen(c.id)}>
-                          {c.data.identity?.name || c.id}
+                          {characterName(c.data)}
                         </button>
                       ))}
                     </div>

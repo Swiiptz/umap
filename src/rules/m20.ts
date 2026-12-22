@@ -225,6 +225,10 @@ export interface Character {
   creationMode?: boolean;
 }
 
+/** Nom à montrer : celui du personnage, sinon le début de l'adresse du joueur, jamais son identifiant. */
+export const characterName = (c?: Pick<Character, "ownerEmail"> & { identity?: { name?: string } }) =>
+  c?.identity?.name?.trim() || c?.ownerEmail?.split("@")[0] || "Sans nom";
+
 /** Lit la santé de l'ancienne fiche (cases cochées) comme des dégâts contondants. */
 export function readHealth(h: Character["health"]): Damage[] {
   return HEALTH_LEVELS.map((_, i) => {
