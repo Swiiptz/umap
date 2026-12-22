@@ -19,7 +19,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from "react-route
 import { useSession } from "../auth/SessionProvider";
 import { useBackend, useDoc } from "../data/BackendProvider";
 import { REALMS, isVisible } from "../data/cosmology";
-import { MODEL_GROUPS, MODELS, modelById, modelFootprint, modelPreview, type ModelGroup } from "../data/models3d";
+import { LIVING_MODELS, MODEL_GROUPS, MODELS, modelById, modelFootprint, modelPreview, MODEL_TILT, type ModelGroup } from "../data/models3d";
 import {
   PLANES, type Plane, COLOR_NAME,
   HIGHLIGHT_COLORS,
@@ -1938,6 +1938,14 @@ function PlaceMapView({ map, maps }: { map: PlaceMap; maps: PlaceMap[] }) {
 
           <div className="pm-world pm-world-over" inert={!!movingPin} style={{ width: W, height: H, transform }}>
             {plane && plane !== "Physique" && <div className="pm-light" data-plane={plane} aria-hidden="true" />}
+            {!flatModels && placed.filter(m => !m.preview && LIVING_MODELS[m.model]).slice(0, 40).map(m => {
+              const life = LIVING_MODELS[m.model], foot = modelFootprint(m.model, m.size);
+              // la hauteur remonte à l'écran comme dans ModelLayer
+              return <span key={`vie-${m.key}`} aria-hidden="true" className={`pm-life${m.hidden ? " is-hidden" : ""}`}
+                style={{ left: m.x, top: m.y - foot * life.at * MODEL_TILT, width: foot * life.size, ["--life" as string]: life.color, ["--beat" as string]: `${-(m.x + m.y) % 7}s` }}>
+                {life.smoke && <><i /><i /><i /></>}
+              </span>;
+            })}
             {route.length>0 && <svg className="pm-route" aria-hidden="true">
               <polyline points={route.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="#432d4b" strokeWidth={5/view.s}/>
               <polyline points={route.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="#ffdf91" strokeDasharray={8/view.s} strokeWidth={3/view.s}/>

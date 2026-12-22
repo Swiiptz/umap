@@ -68,3 +68,21 @@
 .pm-selection .pm-flyout-row { flex-wrap:wrap }
 .pm-world-over > .pm-beacon { pointer-events:none }
 
+/* modèles qui vivent : une petite lueur serrée au foyer, et un filet de fumée ; seuls transform et opacity bougent */
+.pm-world-over > .pm-life { position: absolute; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
+.pm-life::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--life) 40%, #fff) 0, var(--life) 14%, color-mix(in srgb, var(--life) 38%, transparent) 30%, transparent 58%); opacity: .8; }
+.pm-life.is-hidden { opacity: .5; }
+.pm-life i { position: absolute; left: 50%; bottom: 55%; width: 56%; aspect-ratio: 1; margin-left: -28%; border-radius: 50%; background: radial-gradient(circle, #5a5468d9, #5a546888 42%, transparent 70%); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .pm-life::before { animation: pm-life-glow 3.4s ease-in-out var(--beat) infinite alternate; }
+  .pm-life i { animation: pm-life-smoke 4.8s linear var(--beat) infinite; }
+  .pm-life i:nth-child(2) { animation-delay: calc(var(--beat) - 1.6s); }
+  .pm-life i:nth-child(3) { animation-delay: calc(var(--beat) - 3.2s); }
+  .pm-viewport.is-moving .pm-life :is(i), .pm-viewport.is-moving .pm-life::before { animation-play-state: paused; }
+}
+@keyframes pm-life-glow { from { opacity: .55; transform: scale(.92); } to { opacity: .9; transform: scale(1.04); } }
+@keyframes pm-life-smoke {
+  from { opacity: 0; transform: scale(.5); }
+  20% { opacity: .85; }
+  to { opacity: 0; transform: translate(60%, -260%) scale(1.8); }
+}

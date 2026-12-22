@@ -1,10 +1,9 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { ShadowMesh } from "three/addons/objects/ShadowMesh.js";
 import * as THREE from "three";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
-import { modelFootprint, modelUrl } from "../../data/models3d";
+import { MODEL_TILT as K, modelFootprint, modelUrl } from "../../data/models3d";
 
 export function preloadModels(ids: string[]) {
   for (const id of ids) useGLTF.preload(modelUrl(id));
@@ -30,9 +29,6 @@ interface View {
   y: number;
   s: number;
 }
-
-/** Inclinaison de la vue : un mètre de hauteur remonte de K pixels à l'écran. */
-const K = 0.58;
 
 /**
  * Caméra oblique : le sol (X, Z) tombe exactement sur l'image de la carte, quel que soit le zoom,
@@ -77,33 +73,6 @@ function contactTexture() {
   ctx.fillStyle = gradient;
   ctx.fillRect(0,0,96,96);
   return new THREE.CanvasTexture(canvas);
-}
-
-// Seul le modèle actif projette sa géométrie. Le tampon stencil évite
-// de cumuler l'opacité quand plusieurs faces recouvrent le même pixel.
-function ProjectedShadow({object}:{object:THREE.Object3D}) {
-  const shadows = useMemo(()=>{
-    const list:ShadowMesh[]=[];
-    object.traverse(mesh=>{
-      if (!(mesh instanceof THREE.Mesh) || mesh instanceof THREE.SkinnedMesh) return;
-      const shadow=new ShadowMesh(mesh);
-      shadow.material.opacity=.19;
-      shadow.renderOrder=-2;
-      list.push(shadow);
-    });
-    return list;
-  },[object]);
-  const floor = useMemo(()=>new THREE.Plane(new THREE.Vector3(0,1,0),0),[]);
-  const sun = useMemo(()=>new THREE.Vector4(-.7,1,.8,0),[]);
-  useEffect(()=>()=>shadows.forEach(shadow=>shadow.material.dispose()),[shadows]);
-  useFrame(()=>{
-    object.updateWorldMatrix(true,true);
-    for(const shadow of shadows) {
-      shadow.update(floor,sun);
-      shadow.matrixWorldNeedsUpdate=true;
-    }
-  });
-  return <>{shadows.map(shadow=><primitive object={shadow} key={shadow.uuid}/>)}</>;
 }
 
 function useModelObject(item: Pick<PlacedModel, "model" | "tint" | "preview">) {
@@ -211,7 +180,6 @@ function Model({ item, contact }: { item: PlacedModel; contact: THREE.Texture })
         <group scale={scale}><primitive object={object} position={offset} /></group>
       </group>
     </group>
-    {item.selected && !item.preview && <ProjectedShadow object={object}/>}
     </>
   );
 }
@@ -240,7 +208,7 @@ export default function ModelLayer({
   const contact = useMemo(contactTexture,[]);
   useEffect(() => () => contact.dispose(), [contact]);
   return (
-    <Canvas className="pm-models" flat frameloop="demand" dpr={[1, 2]} gl={{ alpha: true, antialias: true, stencil: true }} camera={{ manual: true }} style={{ pointerEvents: "none" }}>
+    <Canvas className="pm-models" flat frameloop="demand" dpr={[1, 2]} gl={{ alpha: true, antialias: true }} camera={{ manual: true }} style={{ pointerEvents: "none" }}>
       <ObliqueCamera view={view} width={width} height={height} mapHeight={mapHeight} />
       {children}
       <hemisphereLight color={sky} groundColor="#4b395e" intensity={1.35} />

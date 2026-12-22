@@ -121,8 +121,23 @@ export const MODELS: ModelEntry[] = [
   m("space-kit/alien", "Créature", "Personnages", 5),
 ];
 
+/**
+ * Modèles qui vivent : flamme, cristal ou pierre qui luit, et sa fumée.
+ * `at` : hauteur du foyer, `size` : largeur de la lueur, en largeurs au sol du modèle.
+ */
+export const LIVING_MODELS: Record<string, { color: string; at: number; size: number; smoke?: boolean }> = {
+  "nature-kit/campfire_stones": { color: "#ffb35c", at: 0.12, size: 0.9, smoke: true },
+  "graveyard-kit/fire-basket": { color: "#ffb35c", at: 0.36, size: 0.9, smoke: true },
+  "graveyard-kit/candle-multiple": { color: "#ffd98a", at: 0.7, size: 0.9 },
+  "graveyard-kit/lantern-candle": { color: "#ffd98a", at: 0.7, size: 0.9 },
+  "space-kit/rock_crystalsLargeA": { color: "#b79bff", at: 0.25, size: 0.6 },
+  "nature-kit/statue_ring": { color: "#8fe8d6", at: 0.7, size: 0.5 },
+};
+
 /** Facteur commun : les tailles ci-dessus restent lisibles quand la carte est vue en entier. */
 export const MODEL_SCALE = 1.6;
+/** Inclinaison de la vue : un pixel de hauteur remonte d'autant à l'écran. */
+export const MODEL_TILT = 0.58;
 /** Largeur au sol d'un modèle posé, en pixels de l'image. */
 export const modelFootprint = (id: string | undefined, size = 1) => (MODELS.find((x) => x.id === id)?.size ?? 10) * size * MODEL_SCALE;
 

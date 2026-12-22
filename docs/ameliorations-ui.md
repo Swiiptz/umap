@@ -38,7 +38,7 @@ Vérifié en démo à 1280, 768 et 375 px, MJ et joueuse. Non vérifié : télé
 - [x] **P2 — Retour carte → Atlas.** Le lien du royaume rouvre sa fiche. Le partage de l’image dépend du chargement des données.
 - [x] **P2 — Zoom et déplacement adoucis.** La molette, les boutons et le recentrage animent la vue sur 180 ms. Le glisser et le pincement suivent le geste directement.
 - [x] **P2 — Inertie au glisser.** Décélération courte après un geste rapide. Le réglage de réduction des animations la désactive.
-- [ ] **P3 — Pose d'un modèle 3D.** Le modèle tombe de quelques pixels et se pose avec un léger rebond d'échelle (≤ 200 ms). Même chose, en sens inverse, à la suppression.
+- [x] **P3 — Pose d'un modèle 3D.** Le modèle tombe de quelques pixels et se pose avec un léger rebond d'échelle (≤ 200 ms). Même chose, en sens inverse, à la suppression.
 - [x] **P3 — Pose d'un point ou d'un texte.** Petit fondu + translation de 4 px au lieu d'une apparition sèche.
 - [x] **P3 — Fiche d'un élément.** Glissement horizontal court à l’ouverture du détail.
 - [x] **P3 — Brouillard.** Le tracé apparaît progressivement dans le masque.
@@ -53,7 +53,6 @@ Vérifié en démo à 1280, 768 et 375 px, MJ et joueuse. Non vérifié : télé
 - [x] **P2 — Sélection multiple.** Le MJ encadre les éléments partagés, les déplace ensemble ou les cache. Les notes privées restent exclues.
 - [x] **P2 — Mini-carte.** Petit aperçu de la carte entière avec le cadre de la vue, en zoom fort.
 - [x] **P2 — Lisibilité des modèles dézoomés.** En dessous d'une certaine échelle, remplacer les modèles par une pastille d'icône pour garder la carte lisible.
-- [ ] **P3 — Ombres portées réelles** des modèles sur la carte (une seule lumière, ombre douce), si le coût reste faible.
 - [ ] **P3 — Retour visuel de l'annulation.** Faire clignoter brièvement l'élément restauré ou retiré par Ctrl+Z.
 - [x] **P3 — Curseurs dédiés** par outil (pinceau de brume, gomme, crayon) dessinés dans le style gravure.
 - [x] **P3 — Mobile : palette en tiroir.** Explorer, Outils et Recentrer restent accessibles sous la palette.
@@ -77,7 +76,7 @@ Fait :
 - [x] **P2 — Couleur du modèle** : teinter un modèle (repaire d'une Tradition, bâtiment de la Technocratie) pour le lire d'un coup d'œil.
 - [x] **P2 — Visibilité par joueur** : révéler un lieu à un seul personnage plutôt qu'à toute la table.
 - [ ] **P3 — Sons et ambiance** : une courte ambiance sonore associée à un lieu, jouée à l'ouverture de sa fiche.
-- [ ] **P3 — Modèles animés** (fumée d'une cheminée, rotation d'une antenne, lueur d'un cercle de pierres) pour signaler un lieu actif.
+- [x] **P3 — Modèles animés** (fumée d'une cheminée, rotation d'une antenne, lueur d'un cercle de pierres) pour signaler un lieu actif.
 - [x] **P3 — Fil d'Ariane des passages** : « Édimbourg › Vieille Ville › Taverne » en haut du carnet quand on est entré par des passages.
 - [x] **P3 — Arrivée sur une carte sans passage retour** : centrer sur un point d'arrivée défini par le MJ.
 
