@@ -11,7 +11,7 @@ function client(uid,name=uid){
   apps.push({db,app});
   return db;
 }
-const gm=client("CU7bYNwcZMcekGHqTFVVOMyZ8kX2"),alice=client("alice"),bob=client("bob"),guest=client(null,"guest"),other=client("alice","tablet");
+const gm=client("9TFsaR8KUsSnxNlxsCVqXWrMuwK2"),alice=client("alice"),bob=client("bob"),guest=client(null,"guest"),other=client("alice","tablet");
 const denied=promise=>assert.rejects(promise,{code:"permission-denied"});
 const audience=uid=>and(where("hidden","==",false),or(where("only","==",[]),where("only","array-contains",uid)));
 try {
@@ -65,8 +65,8 @@ try {
   await setDoc(doc(alice,"journal/libraire"),{kind:"pnj",title:"Libraire",body:"",hidden:false,only:[],createdBy:"alice"});
   await denied(setDoc(doc(alice,"npcs/libraire"),{identity:{name:"Libraire"}}));
   console.log("Player NPCs OK");
-  await setDoc(doc(gm,"users/CU7bYNwcZMcekGHqTFVVOMyZ8kX2/journal/_scene"),{pins:["test"]});
-  await denied(getDoc(doc(alice,"users/CU7bYNwcZMcekGHqTFVVOMyZ8kX2/journal/_scene")));
+  await setDoc(doc(gm,"users/9TFsaR8KUsSnxNlxsCVqXWrMuwK2/journal/_scene"),{pins:["test"]});
+  await denied(getDoc(doc(alice,"users/9TFsaR8KUsSnxNlxsCVqXWrMuwK2/journal/_scene")));
   await denied(setDoc(doc(alice,"journal/public"),{only:["alice"]},{merge:true}));
   const note="users/alice/chronique/_enquete";
   await setDoc(doc(alice,note),{theories:[]});

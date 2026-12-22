@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
     function owner(uid) { return signed() && request.auth.uid == uid; }
-    function gm() { return owner("CU7bYNwcZMcekGHqTFVVOMyZ8kX2"); }
+    function gm() { return owner("9TFsaR8KUsSnxNlxsCVqXWrMuwK2"); }
     function visible(d) {
       return signed() && d.hidden == false && (d.only == [] || request.auth.uid in d.only);
     }

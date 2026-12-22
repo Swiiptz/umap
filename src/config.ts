@@ -9,7 +9,7 @@ export const firebaseConfig = {
 };
 
 /** Compte du Meneur de Jeu en production (repris de l'ancienne page des fiches). */
-export const GM_UID = "CU7bYNwcZMcekGHqTFVVOMyZ8kX2";
+export const GM_UID = "9TFsaR8KUsSnxNlxsCVqXWrMuwK2";
 
 export type BackendKind = "mock" | "firebase";
 
