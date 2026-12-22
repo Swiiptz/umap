@@ -14,7 +14,7 @@ Priorité : **P1** gêne l'usage · **P2** se remarque · **P3** finition.
 - [x] Règles : catégories repliables, fermées sur téléphone.
 - [x] Lieux : recherche et favoris à partir de six cartes. PNJ : actions dans un menu.
 - [x] Atlas : noms sans fond noir. Déconnexion confirmée. Pages d'essai `/essai` retirées.
-- [ ] Publier `firestore.rules`, mais jamais seul : sauvegarder la base, compléter `hidden` et `only` sur les anciennes données, compiler avec `VITE_SCOPED_READS=true`, puis tout publier ensemble (voir `audit-refonte-cosmos.md`). Sinon les joueurs ne voient plus rien. Sans la règle `rolls`, les jets partagés sont refusés hors démo.
+- [ ] Départ de zéro : vider la vraie base (Chronique, points, zones, pions), puis publier `firestore.rules` et le site ensemble. `VITE_SCOPED_READS=true` est déjà réglé. Un ancien élément sans `hidden` ni `only` resterait invisible aux joueurs. Sans la règle `rolls`, les jets partagés sont refusés hors démo.
 
 Vérifié en démo à 1280, 768 et 375 px, MJ et joueuse. Non vérifié : téléphone physique, plusieurs appareils en réseau.
 
