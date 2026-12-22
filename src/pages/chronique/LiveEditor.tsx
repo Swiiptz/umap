@@ -31,6 +31,7 @@ interface Ctx {
   resolve(ref: Ref, label: string): Resolved;
   candidates: Candidate[];
   colorOf(uid: string): string | null;
+  nameOf(uid: string): string;
 }
 const LiveCtx = createContext<Ctx | null>(null);
 
@@ -97,6 +98,9 @@ export function docToText(doc: JSONContent): string {
 
 // ---------------------------------------------------------------- l'encre de chacun
 
+/** Variable posée sur la page : si une encre change, le texte déjà affiché suit. */
+const inkVar = (uid: string) => `--ink-${uid.replace(/[^\w-]/g, "_")}`;
+
 /**
  * Marque d'auteur : tout texte tapé ou collé porte l'uid de qui l'a écrit, et s'affiche à sa couleur.
  * Les changements venus des autres (Yjs) gardent leur propre marque.
@@ -111,7 +115,7 @@ const Author = Mark.create<{ uid: string; colorOf(uid: string): string | null }>
   parseHTML: () => [{ tag: "span[data-by]" }],
   renderHTML({ HTMLAttributes, mark }) {
     const color = this.options.colorOf(mark.attrs.uid);
-    return ["span", mergeAttributes(HTMLAttributes, color ? { class: "by", style: `--who: ${color}` } : { class: "by is-mj" }), 0];
+    return ["span", mergeAttributes(HTMLAttributes, color ? { class: "by", style: `--who: var(${inkVar(mark.attrs.uid)}, ${color})` } : { class: "by is-mj" }), 0];
   },
   addProseMirrorPlugins() {
     const { uid } = this.options;
@@ -255,10 +259,30 @@ function usePeers(provider: FirestoreProvider) {
     provider.awareness.getStates().forEach((s, id) => {
       if (id !== provider.doc.clientID && s.user?.name) list.push({ id, name: s.user.name, color: s.user.color });
     });
-    const key = list.map((p) => `${p.id}:${p.name}`).join("|");
+    const key = list.map((p) => `${p.id}:${p.name}:${p.color}`).join("|");
     if (key !== snapshot.current.key) snapshot.current = { key, list };
     return snapshot.current.list;
   });
+}
+
+/** Joueurs dont le texte est encore dans la page, dans l'ordre où on les lit. */
+function useAuthors(editor: Editor | null) {
+  const [uids, setUids] = useState<string[]>([]);
+  useEffect(() => {
+    if (!editor) return;
+    const read = () => {
+      const found = new Set<string>();
+      editor.state.doc.descendants((node) => {
+        for (const m of node.marks) if (m.type.name === "author" && m.attrs.uid) found.add(m.attrs.uid as string);
+      });
+      setUids((prev) => (prev.join() === [...found].join() ? prev : [...found]));
+    };
+    const onTransaction = ({ transaction }: { transaction: { docChanged: boolean } }) => { if (transaction.docChanged) read(); };
+    read();
+    editor.on("transaction", onTransaction);
+    return () => void editor.off("transaction", onTransaction);
+  }, [editor]);
+  return uids;
 }
 
 export function LiveEditor({
@@ -269,6 +293,7 @@ export function LiveEditor({
   candidates,
   resolve,
   colorOf,
+  nameOf,
   placeholder,
   onText,
 }: {
@@ -280,6 +305,7 @@ export function LiveEditor({
   candidates: Candidate[];
   resolve: Ctx["resolve"];
   colorOf(uid: string): string | null;
+  nameOf(uid: string): string;
   placeholder?: string;
   /** Texte à mentions, quelques instants après chaque modification faite ici. */
   onText?(text: string): void;
@@ -287,7 +313,7 @@ export function LiveEditor({
   const provider = useProvider(docKey, me.uid);
   if (!provider) return <div className="live live-loading" aria-busy="true" />;
   return (
-    <LiveCtx.Provider value={{ resolve, candidates, colorOf }}>
+    <LiveCtx.Provider value={{ resolve, candidates, colorOf, nameOf }}>
       <LiveBody editing={editing} key={docKey} provider={provider} legacy={legacy} me={me} placeholder={placeholder} onText={onText} />
     </LiveCtx.Provider>
   );
@@ -354,6 +380,15 @@ function LiveBody({ editing, provider, legacy, me, placeholder, onText }: { edit
     [provider],
   );
 
+  const { name, color } = me;
+  useEffect(() => {
+    if (editor && !editor.isDestroyed) editor.commands.updateUser({ name, color });
+  }, [editor, name, color]);
+  const writers = useAuthors(editor).flatMap((uid) => {
+    const color = ctx.colorOf(uid);
+    return color ? [{ uid, color, name: ctx.nameOf(uid) }] : [];
+  });
+
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
     editor.setEditable(editing && ready, false);
@@ -397,12 +432,16 @@ function LiveBody({ editing, provider, legacy, me, placeholder, onText }: { edit
   }, [editor]);
 
   return (
-    <div className={`live${ready ? "" : " is-loading"}`}>
+    <div className={`live${ready ? "" : " is-loading"}`} style={Object.fromEntries(writers.map((w) => [inkVar(w.uid), w.color]))}>
       {editing && editor && <Toolbar editor={editor} peers={peers} />}
       <div className={`live-paper${editing ? " is-editing" : ""}`}>
         <EditorContent editor={editor} className="live-content" />
         {editing && ready && editor && <BlockHandles editor={editor}/>}
       </div>
+      {ready && writers.length > 0 && <ul className="live-writers">
+        <li>Complété par</li>
+        {writers.map((w) => <li key={w.uid} style={{ ["--who" as string]: w.color }}>{w.name}</li>)}
+      </ul>}
       {ready && !editing && <p className="live-empty">Aucune note pour le moment.</p>}
     </div>
   );

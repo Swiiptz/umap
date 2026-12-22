@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useBackend, useDoc } from "../data/BackendProvider";
 import type { Backend } from "../data/backend";
-import { npcRankBlock } from "../rules/npcPower";
+import { npcRankBlock, NPC_TIERS } from "../rules/npcPower";
 import {
   REFUND,
   affinitiesOf,
@@ -28,6 +28,11 @@ export interface Trait {
   base: number;
   max: number;
 }
+
+/** Fiche de jeu d'un nouveau PNJ : classe « Initié » sauf choix du MJ. */
+export const newNpc = ({ name, ...rest }: { name: string } & Pick<Character, "npcGroup" | "npcPower" | "journalId">): Character => ({
+  identity: { name }, npcGroup: "", npcPower: { tier: NPC_TIERS[1].id, limit: NPC_TIERS[1].xp }, arete: 1, willpower: 5, ...rest,
+});
 
 export const characterPath = (uid: string, npc = false) => `${npc ? "npcs" : "characters"}/${uid}`;
 

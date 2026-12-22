@@ -11,9 +11,12 @@ export interface PlaceMap {
   realm: string;
   name: string;
   subtitle: string;
+  floor?: string;
   image: string;
   width: number;
   height: number;
+  /** Mètres représentés par un pixel de l'image, lus sur l'échelle imprimée. */
+  scale?: number;
   /** Carte qui contient celle-ci (Édimbourg › Vieille Ville › Taverne). Absente : carte principale du royaume. */
   parent?: string;
 }
@@ -27,6 +30,7 @@ export const PLACE_MAPS: PlaceMap[] = [
     image: "maps/edinburgh.png",
     width: 1448,
     height: 1086,
+    scale: 2.41,
   },
 ];
 
@@ -118,15 +122,17 @@ export const slugify = (name: string) =>
 /** Le point (x, y) en pixels est-il dévoilé par le brouillard ? */
 export function isRevealed(fog: Fog | null | undefined, x: number, y: number): boolean {
   if (!fog?.enabled) return true;
-  for (const r of fog.reveals ?? []) {
+  const strokes = fog.reveals ?? [];
+  for (let i = strokes.length - 1; i >= 0; i--) {
+    const r = strokes[i];
     const p = r.p;
     const rad = r.w / 2;
-    if (p.length === 2 && Math.hypot(x - p[0], y - p[1]) <= rad) return true;
+    if (p.length === 2 && Math.hypot(x - p[0], y - p[1]) <= rad) return !r.cover;
     for (let i = 0; i + 3 < p.length; i += 2) {
       const ax = p[i], ay = p[i + 1], bx = p[i + 2], by = p[i + 3];
       const dx = bx - ax, dy = by - ay;
       const t = dx || dy ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))) : 0;
-      if (Math.hypot(x - (ax + t * dx), y - (ay + t * dy)) <= rad) return true;
+      if (Math.hypot(x - (ax + t * dx), y - (ay + t * dy)) <= rad) return !r.cover;
     }
   }
   return false;
@@ -212,6 +218,11 @@ export interface PinLink {
 export const PLANES = ["Physique","Spirituel","Magique","Politique","Enquête"] as const;
 export type Plane = typeof PLANES[number];
 export interface Pin {
+  ficheIds?: string[];
+  locked?: boolean;
+  visited?: boolean;
+  photos?: string[];
+  glow?: boolean;
   planes?: Plane[];
   /** Point (par défaut), texte posé sur la carte, ou modèle 3D. */
   kind?: PinKind;
@@ -257,7 +268,7 @@ export interface Stroke {
 export interface Fog {
   enabled?: boolean;
   /** Chaque dévoilement : largeur du pinceau et points à plat [x, y, x, y…] en pixels de l'image. */
-  reveals?: { w: number; p: number[] }[];
+  reveals?: { w: number; p: number[]; cover?: boolean }[];
 }
 
 /** Notes personnelles d'un lieu, avec les points privés de l'utilisateur. */
@@ -329,16 +340,28 @@ export const paths = {
  * ou un PNJ posé par le MJ (id libre, `npc`).
  */
 export interface Pion {
+  portrait?: string;
   map: string;
   x: number;
   y: number;
   name: string;
   color: string;
   npc?: boolean;
+  /** PNJ posé par un joueur : son uid. Lui et le MJ peuvent le modifier. */
+  by?: string;
+  /** PNJ : son entrée dans la Chronique. */
+  fiche?: string;
   /** PNJ caché aux joueurs. */
   hidden?: boolean;
   updatedAt?: number;
 }
+
+/** Ce lecteur voit-il ce pion ? Un joueur ne voit ni un PNJ caché, ni un PNJ resté dans le brouillard. */
+export const pionSeen = (p: Pion, map: PlaceMap, fog: Fog | null | undefined, isMj: boolean) =>
+  isMj || !p.npc || (fog !== undefined && !p.hidden && isRevealed(fog, p.x * map.width, p.y * map.height));
+
+/** Le pion porte-t-il le nom de sa fiche ? Sinon le PNJ est incognito : rien ne le relie pour un joueur. */
+export const knownAs = (p: Pion, title: string) => p.name.trim() === title.trim();
 
 /** « Montrer à la table » : le MJ amène les joueurs connectés sur une carte, centrée sur un point. */
 export interface Spotlight {

@@ -8,6 +8,7 @@ import { useMaps } from "../../data/usePlaces";
 import { MapGlyph } from "../../ui/PinGlyph";
 import { AddMapForm } from "./MapForms";
 import "../place-map.css";
+import "./chrome.css";
 
 /** Les cartes d'un royaume, en vignettes, dans sa fiche de l'Atlas. Le MJ peut en ajouter. */
 export function RealmMaps({ realm }: { realm: Realm }) {

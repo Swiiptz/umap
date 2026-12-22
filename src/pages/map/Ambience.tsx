@@ -7,8 +7,15 @@ const scores = {
 };
 type Score = keyof typeof scores;
 
+function trackUrl(value:string) {
+  try {
+    const url=new URL(value);
+    return url.protocol==="https:" && !url.username && !url.password ? url : null;
+  } catch { return null; }
+}
+
 /** Une miniature sonore de 24 s, synthétisée localement après un geste explicite. */
-function play(ctx: AudioContext, score: Score, finish: () => void) {
+function play(ctx: AudioContext, output:GainNode, score: Score, finish: () => void) {
   const {filter,notes} = scores[score];
   const start = ctx.currentTime;
   const end = start + 24;
@@ -17,7 +24,7 @@ function play(ctx: AudioContext, score: Score, finish: () => void) {
   mix.gain.linearRampToValueAtTime(.32,start+1);
   mix.gain.setValueAtTime(.32,end-3);
   mix.gain.linearRampToValueAtTime(0,end);
-  mix.connect(ctx.destination);
+  mix.connect(output);
 
   const buffer = ctx.createBuffer(1,ctx.sampleRate*5,ctx.sampleRate);
   const samples = buffer.getChannelData(0);
@@ -56,14 +63,31 @@ export function Ambience({ value, editable, onSave }: {
   value: string; editable: boolean; onSave: (value: string) => Promise<void>;
 }) {
   const audio = useRef<AudioContext | null>(null);
+  const output=useRef<GainNode|null>(null);
+  const [volume,setVolume]=useState(.7);
   const [playing,setPlaying] = useState(false);
   const [saving,setSaving] = useState(false);
   const [error,setError] = useState("");
   const score = Object.hasOwn(scores,value) ? value as Score : null;
+  const track=trackUrl(value);
+  const media=useRef<HTMLAudioElement|null>(null);
   const stop = () => {
+    const player=media.current;
+    media.current=null;
+    if(player){
+      player.onerror=null;
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+    }
     const ctx = audio.current;
     audio.current = null;
-    if (ctx) void ctx.close();
+    const node=output.current;
+    output.current=null;
+    if(ctx && node){
+      node.gain.setTargetAtTime(0,ctx.currentTime,.045);
+      window.setTimeout(()=>void ctx.close(),250);
+    } else if(ctx) void ctx.close();
     setPlaying(false);
   };
   useEffect(() => {
@@ -73,39 +97,84 @@ export function Ambience({ value, editable, onSave }: {
       document.removeEventListener("visibilitychange",hide);
       stop();
     };
-  },[score]);
+  },[value]);
   const toggle = async () => {
-    if (audio.current || !score) return stop();
+    if (audio.current || media.current) return stop();
     setError("");
+    if(track){
+      const player=new Audio();
+      media.current=player;
+      player.volume=volume;
+      player.loop=true;
+      const fail=()=>{
+        if(media.current!==player) return;
+        stop();
+        setError("Piste indisponible. Vérifie le lien ou le format audio.");
+      };
+      player.onerror=fail;
+      player.src=track.href;
+      setPlaying(true);
+      await player.play().catch(fail);
+      return;
+    }
+    if(!score) return;
     try {
       const ctx = new AudioContext();
       audio.current = ctx;
+      const gain=ctx.createGain();
+      gain.gain.value=volume;
+      gain.connect(ctx.destination);
+      output.current=gain;
       setPlaying(true);
       await ctx.resume();
-      if (audio.current === ctx) play(ctx,score,() => { if (audio.current === ctx) stop(); });
+      if (audio.current === ctx) play(ctx,gain,score,() => { if (audio.current === ctx) stop(); });
     } catch {
       stop();
       setError("Le navigateur ne permet pas la lecture audio.");
     }
   };
-  if (!editable && !score) return null;
+  if (!editable && !score && !track) return null;
+  const save=async (next:string)=>{
+    stop();
+    setError("");
+    setSaving(true);
+    try { await onSave(next); }
+    catch { setError("Ambiance non enregistrée."); }
+    finally { setSaving(false); }
+  };
   return <div className="pm-ambience">
     {editable && <label className="field">
-      <span className="field-label">Ambiance du lieu</span>
-      <select value={score ?? ""} disabled={saving} onChange={async e => {
-        stop();
-        setError("");
-        setSaving(true);
-        try { await onSave(e.target.value); }
-        catch { setError("Ambiance non enregistrée."); }
-        finally { setSaving(false); }
-      }}>
+      <span className="field-label">Son pour la table</span>
+      <select value={track?"custom":score ?? ""} disabled={saving} onChange={e => void save(e.target.value)}>
+        {track && <option value="custom" disabled>Piste personnalisée</option>}
         <option value="">Silence</option>
         {Object.entries(scores).map(([id,s]) => <option key={id} value={id}>{s.name}</option>)}
       </select>
     </label>}
-    {score && <button type="button" className="btn btn-small" onClick={toggle}>
-      {playing ? "Arrêter" : editable ? "Écouter" : "Écouter · "+scores[score].name}
+    {editable && <details>
+      <summary>Piste personnalisée</summary>
+      <form onSubmit={e=>{
+        e.preventDefault();
+        const url=trackUrl(String(new FormData(e.currentTarget).get("track")));
+        if(!url) return setError("Indique un lien HTTPS direct sans identifiants.");
+        void save(url.href);
+      }}>
+        <label className="field">Lien audio partagé avec la table
+          <input key={value} name="track" type="url" required defaultValue={track?.href} placeholder="https://…/pluie.mp3"/>
+        </label>
+        <button type="submit" className="btn btn-small" disabled={saving}>Associer au lieu</button>
+      </form>
+    </details>}
+    {(score || track) && <label>Mon volume · {Math.round(volume*100)} %
+      <input type="range" min={0} max={1} step={.01} value={volume} onChange={e=>{
+        const v=+e.target.value;
+        setVolume(v);
+        if(media.current) media.current.volume=v;
+        if(output.current)output.current.gain.setTargetAtTime(v,output.current.context.currentTime,.025);
+      }}/>
+    </label>}
+    {(score || track) && <button type="button" className="btn btn-small" onClick={toggle}>
+      {playing ? "Arrêter" : track ? "Écouter depuis "+track.hostname : score ? "Écouter · "+scores[score].name : null}
     </button>}
     {error && <span role="alert">{error}</span>}
   </div>;

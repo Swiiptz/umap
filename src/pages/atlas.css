@@ -41,7 +41,6 @@
   gap: 4px;
   border-color: var(--line-strong);
   background: color-mix(in srgb, var(--ink-1) 96%, transparent);
-  box-shadow: inset 0 0 0 3px var(--ink-1), inset 0 0 0 4px var(--line);
 }
 .proto.atlas .strata-nav button {
   align-items: center;
@@ -87,7 +86,6 @@
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-m);
     background: var(--plate);
-    box-shadow: inset 0 0 0 3px var(--ink-1), inset 0 0 0 4px var(--line);
   }
   /* rangée défilante : pas de barre visible, bords fondus pour dire qu'elle continue, arrêt sur chaque nom */
   .proto.atlas .strata-nav ol {
@@ -232,7 +230,12 @@
 .atlas-directory label { grid-column: 1/-1; color: var(--gold); }
 .atlas-directory p { margin: 0; color: var(--danger); }
 .atlas-failed { width: min(24rem, 90%); margin: 28vh auto; text-align: center; }
-.atlas .realm-label { padding: 3px 8px; font-size: 1rem; background: #070b1acc; }
+.atlas .realm-label {
+  padding: 2px 6px; font-size: 1rem; background: none; box-shadow: none;
+  /* contour d'encre serré, comme les noms imprimés d'une carte */
+  text-shadow: 0 0 2px #070b1a, 0 0 2px #070b1a, 0 0 4px #070b1a, 0 0 4px #070b1a, 0 0 9px #070b1a;
+}
+@media (forced-colors: active) { .atlas .realm-label { background: Canvas; } }
 .atlas .realm-label.is-major { font-size: 1.13rem; }
 .atlas .realm-label.is-selected { color: var(--realm); }
 .proto.atlas .sheet {

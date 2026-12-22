@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ruleArticle, rulePath, searchRules, wikiSections } from "../rules/wikiIndex";
 import { RuleArticleContent, type RuleTarget } from "../sheet/RulePanel";
@@ -17,6 +18,8 @@ const groupLabels: Record<string, string> = {
   "Historique": "Historiques", "État": "État de santé", "Essence": "Essences", "Archétype": "Archétypes",
   "Affiliation": "Affiliations", "Tradition": "Traditions", "Convention": "Conventions",
 };
+/** Catégories dépliées, retrouvées au retour d’un article. */
+let openSections: string[] | undefined;
 const campaignBrief = "Campagne de Mage en bref";
 const featured = ["Système de Mage", "Sphères", "Arété", "Focus", "Combat", "Santé", "Expérience"];
 
@@ -51,15 +54,9 @@ export function RulesPage() {
   const top = useRef<HTMLDivElement>(null);
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
-  const category = params.get("theme") ?? "";
-  const updateIndex = (key: "q" | "theme", value: string) => {
-    setParams(previous => {
-      const next = new URLSearchParams(previous);
-      if (value) next.set(key, value);
-      else next.delete(key);
-      return next;
-    }, { replace: true });
-  };
+  const [open, setOpen] = useState(() => openSections ?? (matchMedia("(min-width: 900px)").matches ? wikiSections.map(s => s.title) : []));
+  const toggle = (title: string, on: boolean) => setOpen(list => openSections = on ? [...new Set([...list,title])] : list.filter(t => t !== title));
+  const setQuery = (value: string) => setParams(value ? { q: value } : {}, { replace: true });
 
   useLayoutEffect(() => {
     top.current?.closest("main")?.scrollTo(0, 0);
@@ -119,8 +116,8 @@ export function RulesPage() {
     );
   }
 
-  const sections = searchRules(query).filter(section => !category || section.title === category);
-  const filtering = Boolean(query.trim() || category);
+  const sections = searchRules(query);
+  const filtering = Boolean(query.trim());
   const count = sections.reduce((total, section) => total + section.articles.length, 0);
   return (
     <PageFrame className="wiki-page" sphere="esprit" title="Règles" intro="Le wiki de Mage : l’Ascension, édition 20e anniversaire. Livre de base en français, règles optionnelles de Masters of the Art et aides de jeu.">
@@ -129,14 +126,7 @@ export function RulesPage() {
           <div>
             <label htmlFor="wiki-q">Rechercher dans les règles</label>
             <input id="wiki-q" type="search" value={query} placeholder="Sphère, échec critique, Volonté…"
-              onChange={event => updateIndex("q", event.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="wiki-theme">Catégorie</label>
-            <select id="wiki-theme" value={category} onChange={event => updateIndex("theme", event.target.value)}>
-              <option value="">Toutes les catégories</option>
-              {wikiSections.map(({ title, label }) => <option key={title} value={title}>{label}</option>)}
-            </select>
+              onChange={event => setQuery(event.target.value)} />
           </div>
         </div>
         {filtering && <div className="wiki-results-tools">
@@ -144,7 +134,7 @@ export function RulesPage() {
           <button type="button" className="btn btn-small" onClick={() => {
             setParams({}, { replace: true });
             document.getElementById("wiki-q")?.focus();
-          }}>Effacer les filtres</button>
+          }}>Effacer la recherche</button>
         </div>}
       </div>
       {!filtering && recent.length > 0 && <nav className="wiki-recent" aria-label="Consultations récentes">
@@ -154,20 +144,22 @@ export function RulesPage() {
       </nav>}
       {!filtering && <div className="wiki-directory-nav">
         <Link className="wiki-start-link" to={rulePath(campaignBrief)!}><Rune name="apport" />{campaignBrief}<WikiArrow /></Link>
-        <nav aria-label="Aller à une catégorie"><ul>{wikiSections.map(section =>
+        <nav className="wiki-jumps" aria-label="Aller à une catégorie"><ul>{wikiSections.map(section =>
           <li key={section.title}><button type="button" onClick={() => {
+            flushSync(() => toggle(section.title, true));
             const heading = document.getElementById("category-" + section.rune);
             heading?.focus({ preventScroll: true });
             heading?.scrollIntoView({ block: "start" });
           }}><Rune name={section.rune} size={18} />{section.label}</button></li>
         )}</ul></nav>
       </div>}
-      {count === 0 && <p className="wiki-empty">Aucune règle trouvée. Essaie un autre terme ou sélectionne toutes les catégories.</p>}
+      {count === 0 && <p className="wiki-empty">Aucune règle trouvée. Essaie un autre terme.</p>}
       {sections.filter(section => section.articles.length > 0).map(({ title, label, rune, articles }) => (
         <section key={title} className="wiki-directory" aria-labelledby={"category-" + rune}>
-          <header><Rune name={rune} size={28} /><h2 id={"category-" + rune} tabIndex={-1}>{label}</h2>
-            <small>{articles.length} {articles.length === 1 ? "article" : "articles"}</small></header>
-          <div className="wiki-directory-groups">
+          <h2 id={"category-" + rune} tabIndex={-1}><button type="button" disabled={filtering} aria-expanded={filtering || open.includes(title)} onClick={() => toggle(title, !open.includes(title))}>
+            <Rune name={rune} size={28} />{label}<small>{articles.length} {articles.length === 1 ? "article" : "articles"}</small>
+          </button></h2>
+          {(filtering || open.includes(title)) && <div className="wiki-directory-groups">
           {Array.from(new Set(articles.map(a => a.entry.kind))).sort((a,b) =>
             a === "Sphère" ? -1 : b === "Sphère" ? 1 : a.localeCompare(b, "fr")
           ).map(kind => <div key={kind} className={kind === "Sphère" ? "wiki-directory-group is-spheres" : "wiki-directory-group"}>
@@ -180,7 +172,7 @@ export function RulesPage() {
               </Link>
             </li>)}</ul>
           </div>)}
-          </div>
+          </div>}
         </section>
       ))}
     </PageFrame>

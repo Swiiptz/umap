@@ -71,7 +71,8 @@ function contactTexture() {
   const ctx = canvas.getContext("2d")!;
   const gradient = ctx.createRadialGradient(48,48,0,48,48,48);
   gradient.addColorStop(0,"#fff");
-  gradient.addColorStop(.52,"#ffffffad");
+  gradient.addColorStop(.34,"#ffffffbb");
+  gradient.addColorStop(.7,"#ffffff32");
   gradient.addColorStop(1,"#ffffff00");
   ctx.fillStyle = gradient;
   ctx.fillRect(0,0,96,96);
@@ -86,7 +87,7 @@ function ProjectedShadow({object}:{object:THREE.Object3D}) {
     object.traverse(mesh=>{
       if (!(mesh instanceof THREE.Mesh) || mesh instanceof THREE.SkinnedMesh) return;
       const shadow=new ShadowMesh(mesh);
-      shadow.material.opacity=.27;
+      shadow.material.opacity=.19;
       shadow.renderOrder=-2;
       list.push(shadow);
     });
@@ -105,9 +106,9 @@ function ProjectedShadow({object}:{object:THREE.Object3D}) {
   return <>{shadows.map(shadow=><primitive object={shadow} key={shadow.uuid}/>)}</>;
 }
 
-function Model({ item, contact }: { item: PlacedModel; contact: THREE.Texture }) {
+function useModelObject(item: Pick<PlacedModel, "model" | "tint" | "preview">) {
   const { scene } = useGLTF(modelUrl(item.model));
-  const { object, footprint, offset, materials } = useMemo(() => {
+  const result = useMemo(() => {
     const clone = SkeletonUtils.clone(scene);
     const materials: THREE.Material[] = [];
     if (item.preview || item.tint) {
@@ -132,9 +133,41 @@ function Model({ item, contact }: { item: PlacedModel; contact: THREE.Texture })
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
     const footprint = Math.max(size.x, size.z) || 1;
-    return { object: clone, footprint, materials, offset: [-center.x, -box.min.y, -center.z] as [number, number, number] };
+    return { object: clone, footprint, materials, center, size, offset: [-center.x, -box.min.y, -center.z] as [number, number, number] };
   }, [scene, item.preview, item.tint]);
-  useEffect(() => () => materials.forEach(m => m.dispose()), [materials]);
+  useEffect(() => () => result.materials.forEach(m => m.dispose()), [result]);
+  return result;
+}
+
+type PortraitProps = { model: string; tint?: string; rotation?: number };
+
+function PortraitObject(props: PortraitProps) {
+  const { object, center, size } = useModelObject(props);
+  const viewport = useThree(state => state.viewport);
+  const angle = Math.PI / 5 - THREE.MathUtils.degToRad(props.rotation ?? 0);
+  const c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle));
+  const width = size.x * c + size.z * s;
+  const height = size.y * Math.cos(.48) + (size.x * s + size.z * c) * Math.sin(.48);
+  const scale = .9 * Math.min(viewport.width / (width || 1), viewport.height / (height || 1));
+  return <group rotation-x={.48} scale={scale}>
+    <group rotation-y={angle}>
+      <primitive object={object} position={[-center.x,-center.y,-center.z]} />
+    </group>
+  </group>;
+}
+
+export function ModelPortrait(props: PortraitProps) {
+  return <Canvas orthographic flat camera={{position:[0,0,10], zoom:50}}
+    frameloop="demand" dpr={[1.5,2]} gl={{alpha:true,antialias:true}}>
+    <hemisphereLight args={["#fff6ed","#837591",1.6]} />
+    <directionalLight position={[-3,4,4]} color="#fff1d6" intensity={2.6}/>
+    <directionalLight position={[3,2,-2]} color="#abdfff" intensity={1.6}/>
+    <Suspense fallback={null}><PortraitObject {...props}/></Suspense>
+  </Canvas>;
+}
+
+function Model({ item, contact }: { item: PlacedModel; contact: THREE.Texture }) {
+  const { object, footprint, offset } = useModelObject(item);
   const scale = modelFootprint(item.model, item.size) / footprint;
   const stage = useRef<THREE.Group>(null);
   const elapsed = useRef(item.preview || matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0);
@@ -184,26 +217,35 @@ function Model({ item, contact }: { item: PlacedModel; contact: THREE.Texture })
 }
 
 export default function ModelLayer({
+  children,
+  plane,
   models,
   view,
   width,
   height,
   mapHeight,
 }: {
+  children?: React.ReactNode;
+  plane?: string | null;
   models: PlacedModel[];
   view: View;
   width: number;
   height: number;
   mapHeight: number;
 }) {
+  // Conserver les mêmes lumières pour éviter de recompiler les matériaux.
+  const [sky, key, rim, power] =
+    plane === "Magique" ? ["#decaff", "#f0d7ff", "#89ffee", 2.35] as const :
+    ["#ececff", "#fff1d6", "#a6dcff", 2.6] as const;
   const contact = useMemo(contactTexture,[]);
   useEffect(() => () => contact.dispose(), [contact]);
   return (
-    <Canvas className="pm-models" flat frameloop="demand" dpr={[1, 1.65]} gl={{ alpha: true, antialias: true, stencil: true }} camera={{ manual: true }} style={{ pointerEvents: "none" }}>
+    <Canvas className="pm-models" flat frameloop="demand" dpr={[1, 2]} gl={{ alpha: true, antialias: true, stencil: true }} camera={{ manual: true }} style={{ pointerEvents: "none" }}>
       <ObliqueCamera view={view} width={width} height={height} mapHeight={mapHeight} />
-      <hemisphereLight args={["#ececff", "#4b395e", 1.35]} />
-      <directionalLight position={[-1.4, 2, 1.6]} intensity={2.6} color="#fff1d6" />
-      <directionalLight position={[1.2, 1, -0.6]} intensity={1.05} color="#a6dcff" />
+      {children}
+      <hemisphereLight color={sky} groundColor="#4b395e" intensity={1.35} />
+      <directionalLight position={[-1.4, 2, 1.6]} intensity={power} color={key} />
+      <directionalLight position={[1.2, 1, -0.6]} intensity={1.05} color={rim} />
       {models.map((m) => (
         <Suspense key={m.key} fallback={null}>
           <Model item={m} contact={contact} />

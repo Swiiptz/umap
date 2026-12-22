@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 type View = { x:number; y:number; s:number };
 
+/** Durée d'un trajet de la caméra vers un point précis : assez longue pour comprendre où l'on va. */
+export const FLIGHT = 420;
+
 /** Les coups de molette s'accumulent sur la destination. Le glisser et le pincement reprennent la main immédiatement. */
 export function useMapView() {
   const [view,render] = useState<View>({x:0,y:0,s:1});
@@ -13,7 +16,7 @@ export function useMapView() {
     target.current = current.current;
   },[]);
   useEffect(() => stop, [stop]);
-  const setView = useCallback((value: View | ((v:View) => View), ease = false) => {
+  const setView = useCallback((value: View | ((v:View) => View), ease: boolean | number = false) => {
     const start = current.current;
     const goal = typeof value === "function" ? value(ease ? target.current : start) : value;
     cancelAnimationFrame(frame.current);
@@ -24,8 +27,10 @@ export function useMapView() {
       return;
     }
     const at = performance.now();
+    const duration = ease === true ? 180 : ease;
     const update = (now:number) => {
-      const t = 1 - (1 - Math.min(1,Math.max(0,now-at)/180)) ** 3;
+      const p = Math.min(1,Math.max(0,now-at)/duration);
+      const t = duration < FLIGHT ? 1 - (1 - p) ** 3 : p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
       current.current = t === 1 ? goal : {
         x:start.x+(goal.x-start.x)*t,
         y:start.y+(goal.y-start.y)*t,
@@ -36,5 +41,5 @@ export function useMapView() {
     };
     frame.current = requestAnimationFrame(update);
   },[]);
-  return { view,setView,stop };
+  return { view, setView, stop, target };
 }

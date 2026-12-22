@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupOffset, moveMap, orderedMaps, childMaps, descendantCount, mapAncestors, mapAndDescendants, mapTree, rootMaps, type PlaceMap } from "./places";
+import { groupOffset, moveMap, orderedMaps, childMaps, descendantCount, mapAncestors, mapAndDescendants, mapTree, rootMaps, pionSeen, knownAs, type Pion, type PlaceMap } from "./places";
 
 const m = (key: string, parent?: string, realm = "earth"): PlaceMap => ({ key, realm, name: key, subtitle: "", image: "", width: 1, height: 1, parent });
 
@@ -51,4 +51,20 @@ it("conserve l’écart entre les points et limite le déplacement aux bords", (
   const group = [{x:.25,y:.5},{x:.75,y:.75}];
   expect(groupOffset(group,{x:1,y:0})).toEqual({x:.25,y:-.5});
   expect(groupOffset(group,{x:.5,y:.625})).toEqual({x:0,y:0});
+});
+
+describe("pion d'un PNJ", () => {
+  const map = { ...m("ville"), width: 100, height: 100 };
+  const pion: Pion = { map: "ville", x: .5, y: .5, name: "Gideon", color: "#fff", npc: true, fiche: "g" };
+  it("ne montre à un joueur ni un PNJ caché ni un PNJ dans le brouillard", () => {
+    expect(pionSeen(pion, map, null, false)).toBe(true);
+    expect(pionSeen(pion, map, undefined, false)).toBe(false);
+    expect(pionSeen({ ...pion, hidden: true }, map, null, false)).toBe(false);
+    expect(pionSeen(pion, map, { enabled: true }, false)).toBe(false);
+    expect(pionSeen({ ...pion, hidden: true }, map, { enabled: true }, true)).toBe(true);
+  });
+  it("reste incognito sous un autre nom", () => {
+    expect(knownAs(pion, "Gideon ")).toBe(true);
+    expect(knownAs({ ...pion, name: "Homme en gris" }, "Gideon")).toBe(false);
+  });
 });

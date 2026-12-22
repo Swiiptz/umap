@@ -218,11 +218,17 @@ Pas d'ombre portée pour hiérarchiser. La profondeur vient de trois tons de nui
 
 ### Shadow Vocabulary
 - **Double filet de bouton** (`box-shadow: inset 0 0 0 2px var(--ink-1), inset 0 0 0 3px var(--line)`) : sous une bordure `line-strong` de 1px.
-- **Double filet de plaque** (`box-shadow: inset 0 0 0 3px var(--ink-0|--ink-1), inset 0 0 0 4px var(--line)`) : panneaux, fiche du royaume, navigation des strates.
+- **Double filet de plaque** (`box-shadow: inset 0 0 0 3px var(--ink-0|--ink-1), inset 0 0 0 4px var(--line)`) : bloc principal de la page et dialogues seulement.
 - **Carte de connexion** (`inset 0 0 0 4px var(--ink-1), inset 0 0 0 5px var(--line), 0 24px 60px -20px rgba(0,0,0,0.7)`) : seule ombre portée du site, parce que la carte flotte seule au milieu du ciel.
 - **Ombre de lisibilité** (`text-shadow: 0 0 8px rgba(0,0,0,0.9)`) : texte posé directement sur la scène 3D (noms de strate).
 
 ### Named Rules
+**La règle de l'éclat net.** La lumière suit la souris sur les filets dorés seulement (`atmosphere.css`) : jamais de voile ni de halo sur le contenu, jamais de fond coloré derrière les pages. Les cartes s'inclinent de 3° au plus. Une rune se trace une fois à l'arrivée sur une page.
+
+**La règle de la cérémonie.** Les effets longs sont réservés aux moments de jeu : les d10 gravés de runes roulent jusqu'au résultat déjà tiré, un sceau de cire se brise à la première ouverture d'une fiche révélée. Une séance s'affiche sans cérémonie. Avec « réduire les animations », le résultat paraît aussitôt.
+
+**L'encre des joueurs.** Chaque joueur a une couleur unique, choisie loin de celles des autres ; les noms de ceux qui ont complété un texte sont sous ce texte.
+
 **La règle de la plaque sans flou.** Une plaque est de la nuit à 86 % d'opacité. Pas de `backdrop-filter`, pas de verre dépoli.
 
 ## Shapes
@@ -247,7 +253,7 @@ Des plaques gravées, sobres au repos.
 ### Cards / Containers
 - **Corner Style :** 4px.
 - **Background :** plaque translucide.
-- **Panneau :** bord `line` et double filet intérieur, 24px de marge.
+- **Panneau :** bord `line` simple, 24px de marge. **Un seul double filet par page**, réservé au bloc principal (fiche ouverte, scène du MJ, fiche de royaume) et aux dialogues.
 - **Liste :** bord `line-strong`, 3px de retrait, puis chaque ligne dans son propre filet `line` de 2px de rayon ; titre de ligne en IM Fell English 1,125rem, métadonnées en label ivoire éteint.
 - **Encart provisoire (`.coming`) :** filet simple `line`, rune du sceau en or, texte ivoire éteint. Il disparaît section par section.
 - **Carte de connexion :** 420px au plus, sceau centré, double filet à 4px, seule ombre portée.
@@ -264,8 +270,15 @@ Des plaques gravées, sobres au repos.
 
 ### Atlas : la carte gravée
 - **Plaques :** fiche du royaume et navigation des strates en plaque translucide, bord `line-strong` et double filet ; aucune barre de couleur sur un seul côté. Strate courante : texte ivoire dans un triple filet (or, nuit, `line-strong`), sans aplat.
-- **Noms de royaume :** IM Fell English italique ivoire sur un fond d'encre à 62 % (85 % et filet de la couleur du royaume au survol ou à la sélection). **Noms de strate :** petites capitales or à 0,8 rem, gravés au sol.
-- **Scène :** fond et brouillard #0d1026, champ d'étoiles sans saturation, sol du disque #0a0c1f à 0,93 d'opacité. Strates teintées du chaud au froid : proche #3d4a8a, moyenne #2c3670, lointaine #1f2656 (opacité 0,55, 0,75 pour la strate visée, 0,22 pour les autres). Géométrie sacrée, cercles de strate, lignes de ley et constellations tracés à l'encre d'or (#d8c79c) entre 0,35 et 0,45 d'opacité. Aucun post-traitement : ni bloom, ni vignette.
+- **Noms de royaume :** IM Fell English italique ivoire à contour d'encre serré, sans fond (couleur du royaume au survol ou à la sélection). **Noms de strate :** petites capitales or à 0,8 rem, gravés au sol.
+- **Scène :** fond et brouillard #0d1026, champ d'étoiles sans saturation, sol du disque #0a0c1f à 0,93 d'opacité. Strates teintées du chaud au froid : proche #3d4a8a, Horizon #2c3670, lointaine #1f2656 (opacité 0,55, 0,75 pour la strate visée, 0,22 pour les autres). Géométrie sacrée, cercles de strate, lignes de ley et constellations tracés à l'encre d'or (#d8c79c) entre 0,35 et 0,45 d'opacité. Aucun post-traitement : ni bloom, ni vignette.
+
+### Carte de lieu : les commandes
+- **Places fixes :** outils à gauche, groupés par intention, en icônes de 36px avec infobulle ; recherche, table, affichage et carnet en haut à droite ; cadrage en bas à droite. Sous 900px, les outils s'ouvrent, nommés, depuis un seul bouton en bas à gauche.
+- **Matière :** plaque de nuit **opaque**, filet d'or simple, coins de 4px et ombre courte. L'image de la carte est claire et chargée : la plaque translucide de l'Atlas n'y serait pas lisible.
+- **Outil actif :** aplat d'or, le seul de l'écran.
+- **Repères :** petit sceau de 26px au moins, rempli de la couleur du point assombrie, liseré et glyphe ivoire. La carte domine, les commandes restent fines.
+- **Noms :** au survol ou à la sélection par défaut, encre à contour ivoire comme les noms imprimés. Jamais de rectangle sombre sur la carte.
 
 ### Mouvement
 - `--ease-out` exponentielle ; 160ms pour les survols, 320ms pour le soulignement actif et l'entrée de la fiche (fondu et montée de 12 à 16px).
@@ -275,6 +288,7 @@ Des plaques gravées, sobres au repos.
 ## Do's and Don'ts
 
 ### Do:
+- **Do** habiller tout bouton, case à cocher ou en-tête repliable. Le gris par défaut du navigateur ne doit jamais apparaître.
 - **Do** tracer chaque bord en or : bordure de 1px plus filet intérieur, `line` ou `line-strong`.
 - **Do** poser tout contenu flottant sur la plaque translucide (86 %), sans flou.
 - **Do** donner à chaque section sa Sphère par `data-sphere` et sa rune dans l'onglet et le filet de titre.

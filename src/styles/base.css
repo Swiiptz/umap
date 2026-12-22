@@ -222,3 +222,31 @@ dialog[open] { animation: rise-in var(--dur-m) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; }
 }
+
+/* Cases à cocher gravées, jamais le gris du navigateur */
+.shell:not(.shell-map) input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--ink-0);
+  cursor: pointer;
+}
+.shell:not(.shell-map) input[type="checkbox"]:hover { border-color: var(--gold); }
+.shell:not(.shell-map) input[type="checkbox"]:checked { border-color: var(--gold); background: var(--gold); }
+.shell:not(.shell-map) input[type="checkbox"]:checked::before {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid var(--gold-ink);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  translate: 0 -1px;
+}
+.shell:not(.shell-map) input[type="checkbox"]:disabled { opacity: 0.5; cursor: default; }
+@media (forced-colors: active) { .shell:not(.shell-map) input[type="checkbox"] { appearance: auto; } }

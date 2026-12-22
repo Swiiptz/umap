@@ -9,17 +9,24 @@ service cloud.firestore {
     }
     function audience(d) { return d.hidden is bool && d.only is list; }
     function publicEntry(d) { return signed() && d.hidden == false && d.only == []; }
+    // PNJ posé par un joueur : toujours visible, à son nom, et seul lui ou le MJ y touche.
+    function ownNpc(d) { return signed() && d.get('npc',false) == true && d.get('by','') == request.auth.uid && d.hidden == false; }
     match /users/{uid}/{section}/{id} {
       allow read, write: if owner(uid) && section in ['notes','journal','chronique'];
     }
     match /shared/{key} {
-      allow read: if signed() && key in ['unlocked','maps','mapAccess','spotlight'];
+      allow read: if signed() && key in ['unlocked','maps','mapAccess','spotlight','inks'];
       allow write: if gm();
     }
     match /characters/{uid} {
       allow read, create, update: if gm() || owner(uid);
     }
     match /npcs/{id} { allow read, write: if gm(); }
+    match /rolls/{uid} {
+      allow read: if signed();
+      allow write: if owner(uid) && (request.resource == null ||
+        (request.resource.data.keys().hasOnly(['list']) && request.resource.data.list is list && request.resource.data.list.size() <= 12));
+    }
     match /journal/{id} {
       allow read: if gm() || visible(resource.data);
       allow create: if id != 'table' && audience(request.resource.data) &&
@@ -35,7 +42,7 @@ service cloud.firestore {
         (gm() || id == 'table' || visible(get(/databases/$(database)/documents/journal/$(id)).data));
     }
     match /realms/{map}/info/{key} {
-      allow read: if signed() && key in ['description','fog','recit'];
+      allow read: if signed() && key in ['description','fog','recit','camera','signal'];
       allow write: if gm();
     }
     match /realms/{map}/{kind}/{id} {
@@ -52,7 +59,9 @@ service cloud.firestore {
       allow read: if gm() || (signed() && resource.data.hidden == false);
       allow create, update: if gm() || (owner(uid) && request.resource.data.hidden == false &&
         request.resource.data.get('npc',false) == false);
-      allow delete: if gm() || owner(uid);
+      allow create: if ownNpc(request.resource.data) && !exists(/databases/$(database)/documents/characters/$(uid));
+      allow update: if ownNpc(resource.data) && ownNpc(request.resource.data);
+      allow delete: if gm() || owner(uid) || ownNpc(resource.data);
     }
   }
 }

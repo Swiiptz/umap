@@ -35,7 +35,7 @@ Ce n'est pas un VTT générique ni un wiki : c'est un instrument de **découvert
 ## Capabilities and Constraints
 
 **Existant à conserver (logique et données)**
-- Atlas 3D : cosmologie en anneaux (Terre/Penumbra au centre, Haut-Umbra au-dessus, Oblivion en dessous, neuf royaumes des Sphères en anneaux, Horizon au bord), 41 royaumes actuels, déblocage par codes, déblocages partagés par tout le groupe en temps réel.
+- Atlas 3D : cosmologie en anneaux (Terre/Penumbra au centre, Haut-Umbra au-dessus, monde des morts en dessous, Songe à part, planètes réparties entre l'Horizon et l'Umbra lointaine), 44 royaumes actuels, déblocage par codes, déblocages partagés par tout le groupe en temps réel.
 - Carte 2D : points d'intérêt (icône, couleur, tags, déplacement), surligneur à main levée, notes personnelles par carte, description du lieu. Carte actuelle : Édimbourg (`assets/edinburgh-central-city-map.png`).
 - Fiches : règles M20 (coûts XP, mode création, cadran Quintessence/Paradoxe sur 20 cases, santé, antécédents, Sphères, Arête, Volonté), fiches d'antagonistes, attribution d'XP par le MJ.
 - Carnet : résumés de séance, notes personnelles des joueurs, liens `[[Séance]]`, images.

@@ -18,39 +18,6 @@
   touch-action: none;
 }
 
-.proto-planetarium {
-  --hud-accent: #9fc4ff;
-  --hud-bg: rgba(6, 8, 24, 0.82);
-  --label-font: var(--font-ui);
-}
-.proto-rosace {
-  --hud-ink: #f3e7cf;
-  --hud-muted: #cdbb9c;
-  --hud-accent: #e8c25a;
-  --hud-bg: rgba(18, 12, 14, 0.84);
-  --hud-line: rgba(232, 194, 90, 0.35);
-  --hud-display: "IM Fell English SC", serif;
-  --label-font: "IM Fell English SC", serif;
-}
-.proto-carte {
-  --hud-ink: #f1ead2;
-  --hud-muted: #cfc6a6;
-  --hud-accent: #e3c77a;
-  --hud-bg: rgba(14, 34, 32, 0.82);
-  --hud-line: rgba(227, 199, 122, 0.35);
-  --hud-display: "Almendra", serif;
-  --label-font: "Almendra", serif;
-}
-.proto-diagramme {
-  --hud-ink: #f4f1ea;
-  --hud-muted: #b8b4aa;
-  --hud-accent: #f4f1ea;
-  --hud-bg: #000;
-  --hud-line: rgba(244, 241, 234, 0.6);
-  --hud-display: "IM Fell English SC", serif;
-  --label-font: "IM Fell English", serif;
-}
-
 .proto-gravure {
   --font-ui: "Alegreya Sans", "Segoe UI", sans-serif;
   --hud-font: var(--font-ui);
@@ -61,14 +28,6 @@
   --hud-line: rgba(216, 199, 156, 0.45);
   --hud-display: "IM Fell English SC", serif;
   --label-font: "IM Fell English", serif;
-}
-.proto-gravure .frieze > div {
-  color: #d8c79c;
-  opacity: 0.6;
-  border-color: rgba(216, 199, 156, 0.45);
-}
-.proto-gravure .legend {
-  color: #d8c79c;
 }
 .realm-label-gravure {
   font-style: italic;
@@ -119,138 +78,6 @@
   outline: 1px solid var(--hud-accent);
   outline-offset: 2px;
 }
-.realm-label-planetarium {
-  font-size: 0.8rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #dfe8ff;
-}
-.realm-label-rosace {
-  font-size: 1rem;
-  color: #f3e7cf;
-}
-.realm-label-carte {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #f6efd6;
-  text-shadow: 0 1px 0 #1c2a24, 0 0 8px rgba(10, 24, 20, 0.85);
-}
-.realm-label-diagramme {
-  font-style: italic;
-  font-size: 0.95rem;
-  color: #f4f1ea;
-  text-shadow: 0 0 4px #000, 0 0 8px #000;
-}
-
-/* En-tête */
-.proto-head {
-  position: absolute;
-  top: 24px;
-  left: 28px;
-  pointer-events: none;
-}
-.proto-brand {
-  margin: 0;
-  font-family: var(--hud-display);
-  font-weight: 400;
-  font-size: 2rem;
-  line-height: 1.1;
-}
-.proto-carte .proto-brand {
-  font-size: 2.4rem;
-}
-.proto-planetarium .proto-brand {
-  font-family: var(--font-ui);
-  font-weight: 500;
-  font-size: 1.25rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-}
-.proto-count {
-  margin: 4px 0 0;
-  color: var(--hud-muted);
-  font-size: 0.95rem;
-}
-
-/* Choix de la version */
-.proto-switch {
-  position: absolute;
-  top: 20px;
-  right: 24px;
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--hud-line);
-  border-radius: 4px;
-  background: var(--hud-bg);
-}
-.proto-switch a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 2px;
-  color: var(--hud-muted);
-  text-decoration: none;
-  font-family: var(--font-ui);
-  font-size: 0.95rem;
-}
-.proto-switch a:hover {
-  color: var(--hud-ink);
-}
-.proto-switch a[aria-current="page"] {
-  background: var(--hud-accent);
-  color: #0c0a12;
-  font-weight: 700;
-}
-.proto-switch-n {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.7;
-}
-
-/* Démo */
-.proto-demo {
-  position: absolute;
-  left: 24px;
-  bottom: 22px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  max-width: calc(100% - 48px);
-}
-.proto-btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid var(--hud-line);
-  border-radius: 3px;
-  background: var(--hud-bg);
-  color: var(--hud-ink);
-  font: 500 0.95rem var(--font-ui);
-  text-decoration: none;
-  cursor: pointer;
-}
-.proto-btn:hover {
-  border-color: var(--hud-accent);
-}
-.proto-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.proto-btn-primary {
-  background: var(--hud-accent);
-  border-color: var(--hud-accent);
-  color: #0c0a12;
-  font-weight: 700;
-}
-.proto-btn:focus-visible,
-.proto-switch a:focus-visible {
-  outline: 2px solid var(--hud-accent);
-  outline-offset: 2px;
-}
 
 /* Fiche du royaume : monte du bas, centrée */
 .sheet {
@@ -279,14 +106,6 @@
 .sheet-rune {
   color: var(--realm);
   padding-top: 4px;
-}
-.proto-diagramme .sheet-rune {
-  color: #f4f1ea;
-}
-.sheet-group {
-  margin: 0;
-  color: var(--hud-muted);
-  font-size: 0.9rem;
 }
 .sheet-title {
   margin: 2px 0 4px;
@@ -326,134 +145,9 @@
   border-color: var(--hud-accent);
 }
 
-/* Diagramme : frise de runes et légende numérotée */
-.frieze > div {
-  position: absolute;
-  display: flex;
-  justify-content: space-around;
-  color: #f4f1ea;
-  opacity: 0.85;
-  pointer-events: none;
-}
-.frieze-top,
-.frieze-bottom {
-  left: 0;
-  right: 0;
-  height: 22px;
-  align-items: center;
-  border-block: 1px solid rgba(244, 241, 234, 0.7);
-}
-.frieze-top {
-  top: 0;
-}
-.frieze-bottom {
-  bottom: 0;
-}
-.frieze-left,
-.frieze-right {
-  top: 22px;
-  bottom: 22px;
-  width: 22px;
-  flex-direction: column;
-  align-items: center;
-  border-inline: 1px solid rgba(244, 241, 234, 0.7);
-}
-.frieze-left {
-  left: 0;
-}
-.frieze-right {
-  right: 0;
-}
-.proto-diagramme .proto-head,
-.proto-gravure .proto-head {
-  top: 40px;
-  left: 44px;
-}
-.proto-diagramme .proto-switch,
-.proto-gravure .proto-switch {
-  top: 36px;
-  right: 40px;
-}
-.proto-diagramme .proto-demo,
-.proto-gravure .proto-demo {
-  left: 40px;
-  bottom: 38px;
-}
-.legend {
-  position: absolute;
-  right: 40px;
-  bottom: 38px;
-  font-family: "IM Fell English", serif;
-  font-size: 0.85rem;
-  color: #f4f1ea;
-  pointer-events: none;
-}
-.legend-title {
-  margin: 0 0 4px;
-  font-family: "IM Fell English SC", serif;
-  font-size: 1rem;
-  letter-spacing: 0.08em;
-}
-.legend ol {
-  margin: 0;
-  padding-left: 1.6em;
-  columns: 2;
-  column-gap: 20px;
-}
-
 @media (max-width: 900px) {
-  .proto .proto-switch {
-    top: auto;
-    bottom: 76px;
-    left: 12px;
-    right: 12px;
-    overflow-x: auto;
-  }
-  .proto-switch a {
-    flex: 1;
-    justify-content: center;
-    padding: 0 8px;
-    white-space: nowrap;
-  }
-  .proto .proto-demo {
-    left: 12px;
-    bottom: 16px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    max-width: calc(100% - 24px);
-  }
-  .proto-demo .proto-btn {
-    white-space: nowrap;
-  }
-  .legend {
-    display: none;
-  }
   .sheet {
     bottom: 132px;
-  }
-  .proto .proto-head {
-    left: 16px;
-    top: 16px;
-  }
-  .proto-diagramme .proto-head,
-  .proto-gravure .proto-head {
-    left: 32px;
-    top: 32px;
-  }
-  .proto-diagramme .proto-switch,
-  .proto-gravure .proto-switch {
-    left: 30px;
-    right: 30px;
-    bottom: 86px;
-  }
-  .proto-diagramme .proto-demo,
-  .proto-gravure .proto-demo {
-    left: 30px;
-    bottom: 30px;
-    max-width: calc(100% - 60px);
-  }
-  .proto-brand {
-    font-size: 1.5rem;
   }
 }
 
@@ -474,10 +168,6 @@
   white-space: nowrap;
   text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
   pointer-events: none;
-}
-.strate-horizon {
-  color: #f0d98a;
-  opacity: 0.95;
 }
 
 /* Divulgation progressive des noms : masqués tant que la caméra n'en a pas besoin */
@@ -618,26 +308,6 @@
 
 /* Petit écran : pas de cadre de runes, la carte récupère toute la place */
 @media (max-width: 700px) {
-  .proto .frieze {
-    display: none;
-  }
-  .proto-diagramme .proto-head,
-  .proto-gravure .proto-head {
-    left: 16px;
-    top: 16px;
-  }
-  .proto-diagramme .proto-switch,
-  .proto-gravure .proto-switch {
-    left: 12px;
-    right: 12px;
-    bottom: 70px;
-  }
-  .proto-diagramme .proto-demo,
-  .proto-gravure .proto-demo {
-    left: 12px;
-    bottom: 16px;
-    max-width: calc(100% - 24px);
-  }
   .strata-nav {
     left: 12px;
     right: 12px;

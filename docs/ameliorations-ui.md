@@ -1,8 +1,22 @@
 # Améliorations d'interface à faire
 
+Pour la carte, suivre le [plan de travail de l’Atlas et la passe animation, UX et UI](plan-carte.md).
+
 Suivi de la branche refonte-cosmos. Voir aussi la [revue de refonte](audit-refonte-cosmos.md) pour le périmètre des essais et les chantiers produit.
 On coche quand c'est livré, on ajoute dès qu'on remarque quelque chose.
 Priorité : **P1** gêne l'usage · **P2** se remarque · **P3** finition.
+
+## Passe du 22 décembre 2026 : tout le site sauf la carte de lieu
+
+- [x] Page MJ : scène en tête avec recherche, une ligne par joueur, derniers jets, royaumes repliés par strate.
+- [x] Jets : le nom d'un trait ouvre sa règle, « Lancer les dés » prépare le jet ; favoris nommés d'après les traits, choix « Pour moi / Montrer à la table ».
+- [x] Chronique : onglets sur une ligne, titre réduit, marque « Nouveau », lien du récit d'un PNJ vers sa fiche de jeu (MJ).
+- [x] Règles : catégories repliables, fermées sur téléphone.
+- [x] Lieux : recherche et favoris à partir de six cartes. PNJ : actions dans un menu.
+- [x] Atlas : noms sans fond noir. Déconnexion confirmée. Pages d'essai `/essai` retirées.
+- [ ] Publier `firestore.rules`, mais jamais seul : sauvegarder la base, compléter `hidden` et `only` sur les anciennes données, compiler avec `VITE_SCOPED_READS=true`, puis tout publier ensemble (voir `audit-refonte-cosmos.md`). Sinon les joueurs ne voient plus rien. Sans la règle `rolls`, les jets partagés sont refusés hors démo.
+
+Vérifié en démo à 1280, 768 et 375 px, MJ et joueuse. Non vérifié : téléphone physique, plusieurs appareils en réseau.
 
 ## Fiche et notes
 
@@ -84,6 +98,17 @@ Fait :
 - [x] **P2 — Alléger les modèles 3D.** Compression Meshopt et contrôle glTF au build. Les originaux restent dans public.
 - [x] **P2 — Précharger** Préchargement limité aux quatre premiers modèles après 400 ms, sauf économie de données ou réseau 2G.
 - [x] **P3 — Squelette de chargement** Cadre et message de chargement, avec état d’erreur si l’image échoue.
+
+- [x] **P1 — Atlas** Décor immobile de chaque île fusionné par matière et zones de clic jamais dessinées : 929 à 622 dessins indexés par image, même rendu.
+
+- [x] **P1 — Atlas** Royaumes rangés dans les couches données par le White Wolf Wiki ; codes et découvertes inchangés.
+- [x] **P1 — PNJ sur la carte** L'outil Pion pose un PNJ de la Chronique ; sa fiche mène au pion et le pion à sa fiche. Un pion caché, dans le brouillard ou renommé ne révèle rien aux joueurs.
+
+- [x] **P1 — Beaucoup de PNJ** Choix par recherche (nom, faction, lieu), pions serrés regroupés, calque PNJ, liste repliée dans le carnet.
+- [x] **P1 — Montrer à la table** Plus d'invitation : un repère sur la carte ou le nom du lieu pendant 7 s, sans déplacer les joueurs.
+
+- [x] **P1 — Nouveau PNJ depuis la carte** Le MJ comme les joueurs en posent un : son entrée de Chronique est créée, jamais de fiche de jeu. En ligne, les joueurs en ont besoin des nouvelles règles.
+- [x] **P2 — Révélation** Points, pions PNJ, zones et brouillard levé s'animent brièvement chez le joueur qui regarde la carte.
 
 ## Hors interface, à ne pas oublier
 

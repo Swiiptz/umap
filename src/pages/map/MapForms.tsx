@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { PLANES, COLOR_NAME, HIGHLIGHT_COLORS, PIN_COLORS, PIN_ICONS, PIN_ICON_LABEL, pinIcon, slugify, type Pin, type PinLink, type PlaceMap } from "../../data/places";
 import { PinGlyph } from "../../ui/PinGlyph";
+import { ChroniclePicker } from "../chronique/InChronicle";
 
 /** Fenêtre modale à double filet, refermée par Échap ou Annuler. */
-function Dialog({ title, onCancel, onSubmit, children, actions }: { title: string; onCancel(): void; onSubmit(): void; children: ReactNode; actions: ReactNode }) {
+export function Dialog({ title, onCancel, onSubmit, children, actions }: { title: string; onCancel(): void; onSubmit(): void; children: ReactNode; actions: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (ref.current && !ref.current.open) ref.current.showModal();
@@ -164,6 +165,7 @@ export function PinForm({
   const [pin, setPin] = useState<Pin>({ ...initial, icon: label ? undefined : pinIcon(initial.icon) });
   const [tags, setTags] = useState((initial.tags ?? []).join(", "));
   const [priv, setPriv] = useState(isPrivate);
+  const [hasMore] = useState(!!(initial.link || initial.tags?.length || initial.photos?.length || initial.ficheIds?.length || initial.glow || initial.planes?.some(p => p !== "Physique")));
   const link = pin.link?.map ? `map:${pin.link.map}` : pin.link?.realm ? `realm:${pin.link.realm}` : "";
   const setLink = (v: string) => {
     const [kind, id] = v.split(":");
@@ -221,6 +223,22 @@ export function PinForm({
         </fieldset>
       ) : (
         <>
+          <label className="field">
+            <span className="field-label">Notes</span>
+            <textarea rows={4} value={pin.notes ?? ""} onChange={(e) => setPin({ ...pin, notes: e.target.value })} />
+          </label>
+        </>
+      )}
+      <fieldset className="pm-choices pm-segmented">
+        <legend className="field-label">Qui le voit ?</legend>
+        <button type="button" className="pm-seg" aria-pressed={!priv && !pin.hidden} onClick={() => { setPriv(false); setPin({ ...pin, hidden: false }); }}>{isMj ? "La table" : "Toute la table"}</button>
+        {isMj && <button type="button" className="pm-seg" aria-pressed={!priv && !!pin.hidden} onClick={() => { setPriv(false); setPin({ ...pin, hidden: true }); }} title="Les joueurs ne le voient pas">Caché</button>}
+        <button type="button" className="pm-seg" aria-pressed={priv} onClick={() => setPriv(true)}>{isMj ? "Privé" : "Moi seul"}</button>
+      </fieldset>
+      {isMj && !priv && !pin.hidden && <Audience characters={characters} value={pin.only} onChange={(only) => setPin({ ...pin, only })} />}
+      {!label && <details className="pm-more" open={hasMore}>
+        <summary>Plus d’options<small>Étiquettes, passage, images, fiches liées</small></summary>
+        <div>
           <fieldset className="field">
             <legend className="field-label">Plans de la carte</legend>
             <div className="pm-chips">{PLANES.map(plane=>{
@@ -235,9 +253,11 @@ export function PinForm({
             <input value={tags} placeholder="taverne, allié, danger" onChange={(e) => setTags(e.target.value)} />
           </label>
           <label className="field">
-            <span className="field-label">Notes</span>
-            <textarea rows={4} value={pin.notes ?? ""} onChange={(e) => setPin({ ...pin, notes: e.target.value })} />
+            <span className="field-label">Galerie · une adresse HTTPS par ligne</span>
+            <textarea rows={2} defaultValue={pin.photos?.join("\n")} onChange={e=>setPin({...pin,photos:e.target.value.split("\n").map(v=>v.trim()).filter(v=>/^https:\/\//i.test(v))})}/>
           </label>
+          <ChroniclePicker ids={pin.ficheIds ?? []} change={ficheIds=>setPin({...pin,ficheIds})}/>
+          <label className="check"><input type="checkbox" checked={!!pin.glow} onChange={e=>setPin({...pin,glow:e.target.checked})}/> Lumière autour du point</label>
           {links.length > 0 && (
             <label className="field">
               <span className="field-label">Mène vers</span>
@@ -269,21 +289,8 @@ export function PinForm({
               const dest = links.find((l) => l.value === link);
               return dest?.image ? <ArrivalPicker image={dest.image} name={dest.label.trim()} value={arrival} onChange={setArrival} /> : null;
             })()}
-        </>
-      )}
-      <div className="pm-checks">
-        <label className="check">
-          <input type="checkbox" checked={priv} onChange={(e) => setPriv(e.target.checked)} />
-          Visible de moi seul
-        </label>
-        {isMj && !priv && (
-          <label className="check">
-            <input type="checkbox" checked={!!pin.hidden} onChange={(e) => setPin({ ...pin, hidden: e.target.checked })} />
-            Caché aux joueurs
-          </label>
-        )}
-      </div>
-      {isMj && !priv && !pin.hidden && <Audience characters={characters} value={pin.only} onChange={(only) => setPin({ ...pin, only })} />}
+        </div>
+      </details>}
     </Dialog>
   );
 }
@@ -361,6 +368,7 @@ export function AddMapForm({
 }) {
   const [name, setName] = useState(initialName);
   const [parent, setParent] = useState(initialParent);
+  const [floor,setFloor]=useState("");
   const [subtitle, setSubtitle] = useState("");
   const [image, setImage] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
@@ -374,6 +382,7 @@ export function AddMapForm({
       for (let i = 2; taken.includes(key); i++) key = `${slugify(name)}-${i}`;
       const m: PlaceMap = { key, realm, name: name.trim(), subtitle: subtitle.trim(), image: image.trim().replace(/^\//, ""), width: img.naturalWidth, height: img.naturalHeight };
       if (parent) m.parent = parent;
+      if (parent && floor.trim()) m.floor=floor.trim();
       onSave(m);
     };
     img.onerror = () => setState("error");
@@ -405,6 +414,8 @@ export function AddMapForm({
         <input value={subtitle} placeholder="Le palais et son parc" onChange={(e) => setSubtitle(e.target.value)} />
       </label>
       {parents.length > 0 && <ParentSelect parents={parents} value={parent} onChange={setParent} />}
+      {parent && <label className="field"><span className="field-label">Étage (facultatif)</span>
+        <input placeholder="Rez-de-chaussée, 1er, sous-sol…" value={floor} maxLength={36} onChange={e=>setFloor(e.target.value)}/></label>}
       <label className="field">
         <span className="field-label">Image</span>
         <input required value={image} placeholder="maps/holyrood.png ou https://…" onChange={(e) => (setImage(e.target.value), setState("idle"))} />

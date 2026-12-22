@@ -10,7 +10,8 @@ import { RefChip } from "./FicheView";
 import { DOC_RUNES, KIND_LOOK, ficheLink, type FicheDoc, type Index } from "./useChronique";
 
 const of = (index: Index, kind: Fiche["kind"]) => index.fiches.filter((f) => kindOf(f.data) === kind);
-const Lock = ({ f, index }: { f: FicheDoc; index: Index }) =>
+/** Marques de la fiche : nouvelle pour ce lecteur, cachée ou réservée pour le MJ. */
+const Lock = ({ f, index }: { f: FicheDoc; index: Index }) => index.news.has(f.id) ? <span className="chq-lock chq-new-mark">Nouveau</span> :
   index.isMj && (f.data.hidden || !!f.data.only?.length) ? <Rune name={f.data.hidden ? "verrouille" : "secret"} size={14} className="chq-lock" label={f.data.hidden ? "Cachée aux joueurs" : "Réservée"} /> : null;
 
 /** Petite rotation stable par fiche : les pièces semblent posées à la main. */

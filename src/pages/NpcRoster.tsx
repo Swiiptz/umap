@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useBackend } from "../data/BackendProvider";
 import { useCollection } from "../data/usePlaces";
 import { newId } from "../data/places";
 import { ficheTitle, fold, kindOf, sortFiches, type Fiche } from "../data/chronique";
 import { type Character } from "../rules/m20";
+import { MapGlyph } from "../ui/PinGlyph";
 import { Rune } from "../ui/runes";
 import { WikiArrow } from "../ui/WikiArrow";
-import { characterPath } from "../sheet/useCharacter";
+import { characterPath, newNpc } from "../sheet/useCharacter";
 import { NPC_TIERS, npcBudget, powerLabel, type NpcPower } from "../rules/npcPower";
 import { NpcPowerFields } from "../sheet/NpcPower";
 import { DeleteNpc } from "../sheet/DeleteNpc";
@@ -64,7 +65,7 @@ export function NpcRoster() {
           return archive === undefined ? { npcGroup, journalId: link, npcPower: power } : { archived: archive };
         });
       } else {
-        await backend.setDoc<Character>(path, { identity: { name: name.trim() }, npcGroup, npcPower: power, journalId: link, arete: 1, willpower: 5 });
+        await backend.setDoc<Character>(path, newNpc({ name: name.trim(), npcGroup, npcPower: power, journalId: link }));
         navigate(`/personnages/pnj/${id}?vue=identite`);
       }
       setForm(null);
@@ -118,20 +119,50 @@ export function NpcRoster() {
               <small>{c.identity?.concept || c.identity?.faction}</small>
               <PowerLine c={c} />
             </span><WikiArrow/></Link>
-            <button type="button" className="btn btn-small" aria-label={`Classer ${displayName(c)}`} onClick={e => {
-              open(id,c);
-              e.currentTarget.closest("section")?.scrollIntoView({block:"start"});
-            }}>Classer</button>
-            <DeleteNpc uid={id} name={displayName(c)} compact onDeleted={() => {
-              if (form === id) setForm(null);
-              if (archives && list.length === 1) setArchives(false);
-            }} />
+            <RowMenu label={`Actions · ${displayName(c)}`}>
+              <button type="button" className="btn btn-small btn-quiet" onClick={e => {
+                open(id,c);
+                e.currentTarget.closest("section")?.scrollIntoView({block:"start"});
+              }}>Classer</button>
+              {c.journalId && journal?.some(f => f.id === c.journalId) && <Link className="btn btn-small btn-quiet" to={`/chronique/pnj/${c.journalId}`}>Lire son récit</Link>}
+              <DeleteNpc uid={id} name={displayName(c)} onDeleted={() => {
+                if (form === id) setForm(null);
+                if (archives && list.length === 1) setArchives(false);
+              }} />
+            </RowMenu>
           </li>)}
         </ul>
       </details>;
     })}
     <Link to="/chronique/pnj">PNJ et factions de la Chronique <WikiArrow/></Link>
   </section>;
+}
+
+/** Actions rares ou définitives, à l'écart du lien principal. Reste ouvert tant qu'une confirmation est affichée. */
+function RowMenu({ label, children }: { label: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: Event) => { if (!document.querySelector("dialog[open]") && !box.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+      setOpen(false);
+      box.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  return <div className="row-menu" ref={box}>
+    <button type="button" className="shell-action" aria-label={label} title="Actions" aria-expanded={open} onClick={() => setOpen(!open)}><MapGlyph name="options" size={20}/></button>
+    {open && <div className="row-menu-list" onClick={e => { if (!(e.target as Element).closest(".npc-delete, dialog")) setOpen(false); }}>{children}</div>}
+  </div>;
 }
 
 function PowerLine({ c }: { c: Character }) {

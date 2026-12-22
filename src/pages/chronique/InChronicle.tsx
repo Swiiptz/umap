@@ -5,9 +5,10 @@ import { KIND_LOOK, ficheLink, useChronique } from "./useChronique";
 import "./chronique.css";
 
 /** Sur une carte : les fiches de la chronique qui citent ce lieu (séances d'abord, les plus récentes en tête). */
-export function InChronicle({ mapKey }: { mapKey: string }) {
+export function InChronicle(props: { mapKey: string } | { ficheIds: string[] }) {
   const index = useChronique();
-  const list = sortFiches(index.citedBy({ type: "lieu", id: mapKey }));
+  const list = sortFiches("mapKey" in props ? index.citedBy({ type: "lieu", id: props.mapKey })
+    : index.fiches.filter(f => props.ficheIds.includes(f.id)));
   const order = ["seance", "evenement", "pnj", "faction", "document", "codex"];
   list.sort((a, b) => order.indexOf(kindOf(a.data)) - order.indexOf(kindOf(b.data)));
   if (!list.length) return null;
@@ -34,4 +35,18 @@ export function InChronicle({ mapKey }: { mapKey: string }) {
       </ul>
     </section>
   );
+}
+
+export function ChroniclePicker({ids, change}: {ids: string[]; change(ids: string[]): void}) {
+  const {fiches} = useChronique();
+  const choices = fiches.filter(f => ["pnj","evenement","seance"].includes(kindOf(f.data)));
+  if (!choices.length) return null;
+  return <details className="pm-chronicle-picker">
+    <summary>Personnages, événements et séances</summary>
+    <div>{sortFiches(choices).map(f => <label key={f.id} className="check">
+      <input type="checkbox" checked={ids.includes(f.id)}
+        onChange={e => change(e.target.checked ? [...ids,f.id] : ids.filter(id => id !== f.id))}/>
+      {KIND_LOOK[kindOf(f.data)].hint} · {ficheTitle(f.data)}
+    </label>)}</div>
+  </details>;
 }

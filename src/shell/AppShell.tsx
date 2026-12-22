@@ -39,6 +39,7 @@ export function AppShell() {
   const { pathname } = useLocation();
   const items = NAV.filter((item) => item.roles.includes(role));
   const [table, setTable] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const main = useRef<HTMLElement>(null);
   const section = items.find(item => item.sphere === currentSphere(pathname));
   const toggleTable = () => {
@@ -67,10 +68,27 @@ export function AppShell() {
     return () => { document.title = "Atlas de l’Umbra"; };
   }, [pathname, section]);
   const onAtlas = pathname === "/";
+  const [idle,setIdle]=useState(false);
+  useEffect(()=>{
+    if(!table)return;
+    let timer:number;
+    const wake=()=>{
+      setIdle(false);
+      clearTimeout(timer);
+      timer=window.setTimeout(()=>setIdle(true),4500);
+    };
+    wake();
+    const events=["pointermove","pointerdown","focusin","keydown","wheel"];
+    events.forEach(event=>window.addEventListener(event,wake));
+    return ()=>{
+      clearTimeout(timer);
+      events.forEach(event=>window.removeEventListener(event,wake));
+    };
+  },[table]);
   const onMap = /^\/lieux\/[^/]+/.test(pathname);
 
   return (
-    <div className={`shell${table ? " is-table" : ""}${onAtlas ? " shell-atlas" : ""}${onMap ? " shell-map" : ""}`} data-sphere={currentSphere(pathname)}>
+    <div className={`shell${table ? " is-table" : ""}${table && idle ? " is-idle" : ""}${onAtlas ? " shell-atlas" : ""}${onMap ? " shell-map" : ""}`} data-sphere={currentSphere(pathname)}>
       <header className="shell-head">
         <NavLink to="/" className="shell-brand" aria-label="Atlas de l'Umbra, accueil">
           <AtlasSeal size={34} />
@@ -83,7 +101,7 @@ export function AppShell() {
                 <NavLink to={item.to} end={item.to === "/"} className="shell-link" data-sphere={item.sphere}>
                   <Rune name={item.sphere} size={18} className="shell-rune" />
                   <span className="shell-label">{item.to === "/personnages" && role === "joueur" ? "Ma fiche" : item.label}</span>
-                  <span className="shell-short">{item.to === "/personnages" ? (role === "joueur" ? "Fiche" : "Fiches") : item.to === "/chronique" ? "Journal" : item.label}</span>
+                  <span className="shell-short">{item.to === "/personnages" ? (role === "joueur" ? "Fiche" : "Fiches") : item.label}</span>
                 </NavLink>
               </li>
             ))}
@@ -95,19 +113,33 @@ export function AppShell() {
             {role === "mj" ? "MJ" : user.email.split("@")[0]}
           </span>
           <button type="button" className="shell-action" title="Mode table · Plein écran" aria-label="Mode table · Plein écran" onClick={toggleTable}>
-            <MapGlyph name="recentrer" size={20} />
+            <MapGlyph name="projeter" size={20} />
           </button>
-          <button type="button" className="shell-action" aria-label="Se déconnecter" title="Se déconnecter" onClick={() => void signOut()}>
+          <button type="button" className="shell-action" aria-label="Se déconnecter" title="Se déconnecter" onClick={() => setLeaving(true)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg>
           </button>
         </div>
       </header>
       <div className="shell-frieze" aria-hidden="true" />
-      {table && <button className="shell-exit-table" type="button" onClick={toggleTable} aria-label="Quitter le mode table" title="Quitter le mode table"><MapGlyph name="recentrer" /></button>}
+      {table && <button className="shell-exit-table" type="button" onClick={toggleTable} aria-label="Quitter le mode table" title="Quitter le mode table"><MapGlyph name="fermer" /></button>}
       {role === "joueur" && <TableSpotlight key={user.uid} />}
+      {leaving && <SignOutDialog onClose={() => setLeaving(false)} onConfirm={() => void signOut()} />}
       <main ref={main} className="shell-main">
         <Outlet />
       </main>
     </div>
   );
+}
+
+function SignOutDialog({ onClose, onConfirm }: { onClose(): void; onConfirm(): void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { dialog.current?.showModal(); }, []);
+  return <dialog ref={dialog} className="shell-leave" aria-labelledby="leave-title" onClose={onClose}>
+    <h2 id="leave-title">Se déconnecter ?</h2>
+    <p>Il faudra ton mot de passe pour revenir.</p>
+    <div>
+      <button type="button" className="btn" autoFocus onClick={() => dialog.current?.close()}>Rester</button>
+      <button type="button" className="btn btn-primary" onClick={onConfirm}>Se déconnecter</button>
+    </div>
+  </dialog>;
 }

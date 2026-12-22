@@ -5,12 +5,14 @@ import { RUNES, SPHERES, type RuneName } from "./runes";
 export function Sigil({ rune }: { rune: RuneName }) {
   return (
     <svg viewBox="-50 -50 100 100" className="sigil" fill="none" stroke="currentColor" aria-hidden="true">
-      <circle r="39" strokeOpacity=".55" />
-      <circle r="36" strokeWidth="2" strokeDasharray=".75 3.02" />
-      <path d="M0 -43 43 0 0 43 -43 0Z M-30 -30H30V30H-30Z" strokeOpacity=".5" strokeWidth=".8" />
+      <g className="sigil-ring">
+        <circle r="39" strokeOpacity=".55" />
+        <circle r="36" strokeWidth="2" strokeDasharray=".75 3.02" />
+        <path d="M0 -43 43 0 0 43 -43 0Z M-30 -30H30V30H-30Z" strokeOpacity=".5" strokeWidth=".8" />
+      </g>
       <circle r="29" fill="var(--ink-1)" />
       {[0, 90, 180, 270].map(a => <path key={a} transform={`rotate(${a})`} fill="currentColor" d="M0 -48 3 -39 0 -33 -3 -39Z" />)}
-      <path d={RUNES[rune]} transform="scale(1.95) translate(-12 -12)" strokeWidth="1.25" />
+      <path className="sigil-rune" pathLength={1} d={RUNES[rune]} transform="scale(1.95) translate(-12 -12)" strokeWidth="1.25" />
     </svg>
   );
 }

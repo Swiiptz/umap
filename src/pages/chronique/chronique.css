@@ -141,7 +141,6 @@
   scrollbar-color: var(--line-strong) transparent;
   padding: var(--space-3);
   border: 1px solid var(--line-strong);
-  box-shadow: inset 0 0 0 3px var(--ink-0), inset 0 0 0 4px var(--line);
   border-radius: var(--radius-m);
   background: var(--plate);
 }
@@ -192,7 +191,6 @@
 .chq-row[aria-current="page"] {
   color: var(--text);
   border-color: var(--line-strong);
-  box-shadow: inset 0 0 0 2px var(--ink-1), inset 0 0 0 3px var(--line);
   background: color-mix(in srgb, var(--gold) 6%, var(--ink-1));
 }
 .chq-row:focus-visible {
@@ -785,7 +783,12 @@
   margin: 0;
 }
 
-/* L'encre de chacun : le texte d'un joueur prend la couleur de son pion */
+/* L'encre de chacun : le texte d'un joueur prend sa couleur, unique à la table */
+.live-writers { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin: 0; padding: 0; list-style: none; font-size: var(--text-s); }
+.live-writers li { display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow-wrap: anywhere; }
+.live-writers li:first-child { color: var(--text-faint); font-family: var(--font-label); font-style: italic; }
+.live-writers li:not(:first-child) { color: color-mix(in srgb, var(--who) 78%, var(--text)); }
+.live-writers li:not(:first-child)::before { content: ""; flex: none; width: 6px; height: 6px; rotate: 45deg; background: var(--who); }
 .live-page .by:not(.is-mj) {
   color: color-mix(in srgb, var(--who) 78%, var(--text));
 }
@@ -1022,10 +1025,6 @@ a.mention:focus-visible {
   display: grid;
   gap: var(--space-5);
 }
-.chq-board-head {
-  display: flex;
-  justify-content: flex-end;
-}
 .chq-groups {
   display: grid;
   gap: var(--space-7);
@@ -1163,7 +1162,6 @@ a.mention:focus-visible {
   box-sizing: border-box;
   padding: var(--space-6) var(--space-5) var(--space-7);
   border: 1px solid var(--line-strong);
-  box-shadow: inset 0 0 0 4px var(--ink-0), inset 0 0 0 5px var(--line);
   background: var(--plate);
   color: var(--text);
   text-align: center;
@@ -1501,7 +1499,6 @@ a.mention:focus-visible {
   display: inline-block;
   padding: var(--space-2) var(--space-5);
   border: 1px solid var(--line-strong);
-  box-shadow: inset 0 0 0 3px var(--ink-0), inset 0 0 0 4px var(--line);
   border-radius: var(--radius-s);
   background: var(--ink-1);
   font-family: var(--font-display);
@@ -1692,11 +1689,6 @@ a.frise-title:focus-visible {
     align-items: stretch;
     gap: var(--space-2);
   }
-  .chq-search,
-  .chq-search:focus {
-    width: 100%;
-    order: -1;
-  }
   .chq-tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1877,10 +1869,53 @@ a.frise-title:focus-visible {
 .chq-fiche .live-paper .live-page[contenteditable=true] { min-height: 180px; }
 .chq-board, .chq-settings, .chq-entry, .chq-fiche, .chq-visibility, .chq-head-text { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 720px) {
-  .chq-tabs { flex-wrap: wrap; gap: 2px 10px; }
-  .chq-tabs .chq-tab { font-size: .99rem; min-height: 38px; gap: 5px; }
-  .chq-tabs .chq-tab-rune { width: 16px; }
   .chq-board { grid-template-columns: minmax(0,1fr); }
 }
 
 .chq-latest { color: var(--gold); }
+
+/* Titre et recherche sur une ligne, onglets sur la suivante : le texte commence plus haut. */
+.chronique .page-head { padding-top: var(--space-4); }
+.chronique .page-head .sigil { width: 44px; }
+.chronique .page-title { font-size: 2rem; }
+.chronique .page-body { padding-top: var(--space-3); }
+.chq-tabs { position: relative; flex-wrap: nowrap; gap: 0 clamp(8px, 1.4vw, 18px); overflow-x: auto; scrollbar-width: none; }
+.chq-tab { flex: none; gap: 6px; font-size: 1rem; letter-spacing: .01em; white-space: nowrap; }
+.chq-tab::after { bottom: 0; }
+.chq-search { margin-bottom: 0; min-height: 40px; }
+.chq-tab-new { padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); color: var(--gold-bright); font: .85rem/1.35 var(--font-ui); letter-spacing: 0; }
+.chq-lock.chq-new-mark { padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--ink-1); color: var(--gold-bright); font: .85rem/1.4 var(--font-ui); letter-spacing: 0; }
+.chq-read-all { flex: none; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--gold-bright); font: inherit; font-size: var(--text-s); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .2em; cursor: pointer; }
+.chq-row[aria-current="page"] { border-color: var(--line-strong); }
+@media (max-width: 1120px) { .chq-tab-long { display: none; } }
+@media (max-width: 899px) {
+  .chq-bar { gap: 0; }
+  .chq-read-all { align-self: flex-end; }
+  /* le fondu dit que la rangée continue */
+  .chq-tabs { padding-right: 40px; mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 44px), transparent); }
+}
+@media (max-width: 620px) {
+  .chronique .page-head .sigil { display: none; }
+  .chronique .page-title { grid-column: 1; font-size: 1.75rem; }
+  .chronique .page-actions { gap: 8px; }
+  .chronique .chq-search, .chronique .chq-search:focus { width: 9.5rem; }
+}
+@media (pointer: coarse) { .chq-search, .chq-read-all { min-height: 44px; } }
+
+.chq-fiche { position: relative; }
+.chq-banner-emblem.is-rune { box-sizing: content-box; }
+.page-actions .chq-new { min-height: 40px; white-space: nowrap; }
+/* Note encore vide : une seule ligne, le bouton à droite du titre. */
+.chq-private { position: relative; }
+.chq-private h3 { min-height: 40px; padding-right: 130px; margin: 0; }
+.chq-private .note-actions { position: absolute; top: 16px; right: 16px; flex-direction: row-reverse; }
+/* Une séance s'affiche d'un coup, à l'arrivée comme en passant de l'une à l'autre. */
+.chq-fiche.is-seance { animation: none; }
+.chq-bar:has(.chq-read-all) .chq-tab-long { display: none; }
+@media (max-width: 680px) {
+  .chronique .page-head:has(.page-actions) { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .chronique .page-head .page-title { grid-area: 1 / 1; }
+  .chronique .page-actions { grid-area: 2 / 1; }
+  .page-actions .chq-search { flex: 1; min-width: 0; width: auto; min-height: 44px; }
+  .page-actions .chq-new { min-height: 44px; padding-inline: 12px; }
+}

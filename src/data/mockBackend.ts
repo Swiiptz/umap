@@ -37,18 +37,18 @@ const clone = <T>(value: T): T => structuredClone(value);
  * données de démo synthétiques, rien n'est jamais envoyé à la vraie base.
  * Les données survivent au rechargement via localStorage quand il est disponible.
  */
-export function createMockBackend(): Backend & { resetDemo(): void } {
-  const stored = readStorage(DB_KEY, () => localStorage);
+export function createMockBackend(isolated=false): Backend & { resetDemo(): void } {
+  const stored = isolated ? null : readStorage(DB_KEY, () => localStorage);
   let docs: Docs = stored ? (JSON.parse(stored) as Docs) : createDemoDatabase();
 
   const docListeners = new Map<string, Set<(data: unknown) => void>>();
   const collectionListeners = new Map<string, Set<(docs: DocSnapshot<unknown>[]) => void>>();
   const authListeners = new Set<(user: SessionUser | null) => void>();
 
-  const storedSession = readStorage(SESSION_KEY, () => sessionStorage);
+  const storedSession = isolated ? null : readStorage(SESSION_KEY, () => sessionStorage);
   let currentUser: SessionUser | null = storedSession ? JSON.parse(storedSession) : null;
 
-  const persist = () => writeStorage(DB_KEY, JSON.stringify(docs), () => localStorage);
+  const persist = () => { if (!isolated) writeStorage(DB_KEY, JSON.stringify(docs), () => localStorage); };
 
   const collectionDocs = (path: string): DocSnapshot<unknown>[] => {
     const prefix = path.replace(/\/$/, "") + "/";
@@ -64,7 +64,7 @@ export function createMockBackend(): Backend & { resetDemo(): void } {
   };
 
   // un autre onglet de la démo a écrit : on reprend ses données et on prévient les abonnés concernés
-  if (typeof window !== "undefined")
+  if (!isolated && typeof window !== "undefined")
     window.addEventListener("storage", (e) => {
       if (e.key !== DB_KEY || !e.newValue) return;
       const next = JSON.parse(e.newValue) as Docs;
@@ -75,7 +75,7 @@ export function createMockBackend(): Backend & { resetDemo(): void } {
 
   const setUser = (user: SessionUser | null) => {
     currentUser = user;
-    writeStorage(SESSION_KEY, user ? JSON.stringify(user) : null, () => sessionStorage);
+    if (!isolated) writeStorage(SESSION_KEY, user ? JSON.stringify(user) : null, () => sessionStorage);
     authListeners.forEach((cb) => cb(user));
   };
 

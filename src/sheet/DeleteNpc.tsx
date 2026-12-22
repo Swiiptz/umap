@@ -5,8 +5,8 @@ import type { Character } from "../rules/m20";
 import { characterPath } from "./useCharacter";
 
 /** Une fiche de jeu privée et son récit dans la Chronique ont des vies indépendantes. */
-export function DeleteNpc({ uid, name, onDeleted, compact = false }: {
-  uid: string; name: string; onDeleted(): void; compact?: boolean;
+export function DeleteNpc({ uid, name, onDeleted }: {
+  uid: string; name: string; onDeleted(): void;
 }) {
   const { role } = useSession();
   const backend = useBackend();
@@ -40,12 +40,12 @@ export function DeleteNpc({ uid, name, onDeleted, compact = false }: {
   }
   return <>
     <button type="button" className="btn btn-small btn-quiet npc-delete"
-      aria-label={compact ? `Supprimer ${name}` : "Supprimer ce PNJ"} title={`Supprimer ${name}`}
+      title={`Supprimer ${name}`}
       onClick={() => { setConfirmation(""); setError(""); setOpened(true); }}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
         <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
       </svg>
-      {!compact && <span>Supprimer<span className="npc-delete-long"> ce PNJ</span></span>}
+      <span>Supprimer<span className="npc-delete-long"> ce PNJ</span></span>
     </button>
     {opened && <dialog ref={dialog} className="buy npc-delete-dialog" aria-label="Supprimer le PNJ"
       onClose={() => setOpened(false)} onCancel={e => { if (pending) e.preventDefault(); }}>

@@ -91,7 +91,7 @@ export function FicheFields({ index, data, onChange, creating = false }: {
         return <button type="button" className="chq-chip" key={p.id} aria-pressed={here} onClick={() => onChange({present:here ? ids.filter(x => x !== p.id) : [...ids,p.id]})}>{p.name}</button>;
       })}</div>
     </fieldset>}
-    {index.isMj && <Visibility data={data} pcs={index.pcs} onChange={onChange}/>}
+    {index.isMj && <Visibility data={data} pcs={index.pcs} onChange={v => onChange(!creating && data.hidden && v.hidden === false ? {...v, revealedAt:Date.now()} : v)}/>}
   </div>;
 }
 

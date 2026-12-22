@@ -2,7 +2,7 @@ import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { backendKind } from "../config";
 import type { Backend, Unsubscribe } from "./backend";
 
-const BackendContext = createContext<Backend | null>(null);
+export const BackendContext = createContext<Backend | null>(null);
 
 async function loadBackend(): Promise<Backend> {
   if (backendKind === "firebase") {

@@ -4,7 +4,7 @@ import { Html, Line, OrbitControls, Sparkles, Stars } from "@react-three/drei";
 import { Firmament, LightDial, RealmAura } from "./CelestialLight";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { REALMS, STRATES, isVisible, realmById, type Realm, type Strate } from "../data/cosmology";
+import { REALMS, SONGE, STRATES, isVisible, realmById, type Realm, type Strate } from "../data/cosmology";
 export { isVisible };
 import { Halo, RealmModel, isLineSkin, seeded, type Skin } from "./realmModels";
 import { HorizonAurora } from "./livingModels";
@@ -40,7 +40,7 @@ interface LabelEntry {
 const LABELS = new Map<string, LabelEntry>();
 
 /** Strates posées sur le disque (leurs royaumes s'ancrent au sol). */
-const DISC_STRATES = new Set(["proche", "moyenne", "horizon", "lointaine"]);
+const DISC_STRATES = new Set(["proche", "horizon", "lointaine"]);
 
 function LabelLayout() {
   const size = useThree((s) => s.size);
@@ -61,7 +61,8 @@ function LabelLayout() {
       // marge plus large pour apparaître que pour rester : hystérésis
       const pad = e.el.dataset.show === "1" ? 2 : 10;
       const w = e.el.offsetWidth / 2 + pad;
-      const h = e.el.offsetHeight / 2 + pad / 2;
+      // deux noms empilés sans air se lisent comme un seul
+      const h = e.el.offsetHeight / 2 + pad / 2 + 5;
       const box: [number, number, number, number] = [x - w, y - h, x + w, y + h];
       if (placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
       placed.push(box);
@@ -111,6 +112,7 @@ export default function Cosmos(props: CosmosProps) {
       )}
       {skin === "gravure" && <HorizonAurora radius={15.5} dim={props.focus !== null && props.focus !== "horizon" && props.focus !== "lointaine"} />}
       <Strata skin={skin} overlay={props.overlay} focus={props.focus} />
+      {REALMS.some(r => r.strate === "songe" && isVisible(r, props.unlocked)) && <Dreaming overlay={props.overlay} focus={props.focus} />}
       {skin === "gravure" && <>
         <LightDial dim={!!props.selected || props.focus === "sombre"} />
         <SeeThroughFloor />
@@ -686,7 +688,8 @@ function RealmNode({
       >
         {realm.shape === "chalice" ? <capsuleGeometry args={[1.18, 3.25, 6, 14]}/> :
           <sphereGeometry args={[realm.shape === "earth" ? 1.29 : 1.07, 24, 16]} />}
-        <meshBasicMaterial colorWrite={false} depthWrite={false} />
+        {/* touchée par la souris, jamais dessinée */}
+        <meshBasicMaterial visible={false} />
       </mesh>
       <group ref={ref} scale={revealAt !== null ? 0.001 : realm.size}>
         <Suspense fallback={<Halo color={realm.accent} size={2.6} opacity={.8} />}>
@@ -728,15 +731,15 @@ const ELEVATION = 0.58;
 const VIEWS: Record<Strate, { target: [number, number, number]; dist: number; elev: number }> = {
   centre: { target: [0, 0, 0], dist: 12, elev: 0.6 },
   proche: { target: [0, 0, 0], dist: 24, elev: 0.85 },
-  moyenne: { target: [0, 0, 0], dist: 34, elev: 0.8 },
-  horizon: { target: [0, 0, 0], dist: 44, elev: 0.7 },
+  horizon: { target: [0, 0, 0], dist: 36, elev: 0.8 },
   lointaine: { target: [0, 0, 0], dist: 52, elev: 0.62 },
   haut: { target: [0, 8.6, 0], dist: 15, elev: 0.3 },
+  songe: { target: SONGE, dist: 13, elev: 0.32 },
   sombre: { target: [0, -8.6, 0], dist: 17, elev: -0.12 },
 };
 
 /** Rayon de chaque strate (bord extérieur), pour la cadrer à l'écran. */
-const STRATE_RADIUS: Record<Strate, number> = { centre: 3.5, proche: 9.5, moyenne: 15.4, horizon: 16.5, lointaine: 22, haut: 5, sombre: 6.5 };
+const STRATE_RADIUS: Record<Strate, number> = { centre: 3.5, proche: 9.5, horizon: 15.4, lointaine: 22, haut: 5, songe: 4.2, sombre: 6.5 };
 
 function CameraRig({ memory, earthOnly, selected, focus, recenter, zoom, still }: Pick<CosmosProps, "memory" | "earthOnly" | "selected" | "focus" | "recenter" | "zoom" | "still">) {
   const controls = useRef<OrbitControlsImpl>(null);
@@ -903,7 +906,7 @@ function CameraRig({ memory, earthOnly, selected, focus, recenter, zoom, still }
   );
 }
 
-/** Les strates : des bandes au sol (proche, moyenne, lointaine), l'Horizon en anneau d'or, l'axe du monde. */
+/** Les strates : des bandes au sol (proche, Horizon, lointaine), l'Horizon en anneau d'or, l'axe du monde. */
 /**
  * Masque radial en niveaux de gris (alphaMap) pour un anneau [r0, r1] dont les bords se fondent sur `feather`.
  * Le maillage va de r0 - feather à r1 + feather ; ses UV couvrent le carré du rayon extérieur.
@@ -980,11 +983,11 @@ function Strata({ skin, overlay, focus }: { skin: Skin; overlay: RefObject<HTMLD
   // bandes : [strate, rayon intérieur, rayon extérieur]
   const bands: [Strate, number, number][] = [
     ["proche", 3, 9.5],
-    ["moyenne", 9.5, 15.2],
+    ["horizon", 9.5, 15.2],
     ["lointaine", 15.8, 22],
   ];
   // gravure : chaque strate a sa teinte, plus chaude près de la Terre, plus froide vers le lointain
-  const tint: Partial<Record<Strate, string>> = { proche: "#3d4a8a", moyenne: "#2c3670", lointaine: "#1f2656" };
+  const tint: Partial<Record<Strate, string>> = { proche: "#3d4a8a", horizon: "#2c3670", lointaine: "#1f2656" };
   const lit = (s: Strate) => focus === null || focus === s;
   const floor = skin === "diagramme" ? "#000000" : "#0a0c1f";
   const band = skin === "gravure" ? "#7f95ff" : ink;
@@ -1041,7 +1044,7 @@ function Strata({ skin, overlay, focus }: { skin: Skin; overlay: RefObject<HTMLD
           </Html>
         </group>
       ))}
-      {/* Horizon : la frontière, anneau d'or double */}
+      {/* bord extérieur de l'Horizon, anneau d'or double */}
       <Line points={ring(15.5, -0.2)} color="#f0d98a" lineWidth={soft ? 1.4 : 2.2} transparent opacity={lit("horizon") ? (soft ? 0.55 : 0.9) : soft ? 0.2 : 0.35} />
       <Line points={ring(15.85, -0.2)} color="#f0d98a" lineWidth={0.8} transparent opacity={lit("horizon") ? (soft ? 0.3 : 0.5) : 0.2} />
       {/* lotus de la Penumbra autour de la Terre */}
@@ -1050,6 +1053,32 @@ function Strata({ skin, overlay, focus }: { skin: Skin; overlay: RefObject<HTMLD
       <Line points={[[0, -10.5, 0], [0, 10.5, 0]]} color={ink} lineWidth={1} dashed dashSize={0.3} gapSize={0.3} transparent opacity={0.35} />
       <Line points={ring(3.6, 8.5, 120)} color={ink} lineWidth={0.8} transparent opacity={lit("haut") ? 0.5 : 0.15} />
       <Line points={ring(5, -8.5, 120)} color="#a6a2b8" lineWidth={0.8} transparent opacity={lit("sombre") ? 0.5 : 0.15} />
+    </group>
+  );
+}
+
+/** Le Songe : un cercle à part, nommé seulement quand la table en a découvert un royaume. */
+function Dreaming({ overlay, focus }: { overlay: RefObject<HTMLDivElement | null>; focus: Strate | null }) {
+  const points = useMemo(() => Array.from({ length: 97 }, (_, i) => {
+    const a = (i / 96) * Math.PI * 2;
+    return [Math.sin(a) * 2.4, -0.9, Math.cos(a) * 2.4] as [number, number, number];
+  }), []);
+  const lit = focus === null || focus === "songe";
+  return (
+    <group position={SONGE}>
+      <Line points={points} color="#d985d8" lineWidth={0.8} transparent opacity={lit ? 0.5 : 0.15} />
+      <Html portal={overlay as RefObject<HTMLElement>} position={[0, -2, 0]} center zIndexRange={[5, 0]}>
+        <span
+          ref={(el) => {
+            if (el) LABELS.set("strate-songe", { el, world: new THREE.Vector3(SONGE[0], SONGE[1] - 2, SONGE[2]), priority: focus === "songe" ? 75 : lit ? 58 : 10 });
+            else LABELS.delete("strate-songe");
+          }}
+          className={`strate-label${focus === "songe" ? " is-focus" : ""}`}
+          data-dim={lit ? "0" : "1"}
+        >
+          Le Songe
+        </span>
+      </Html>
     </group>
   );
 }

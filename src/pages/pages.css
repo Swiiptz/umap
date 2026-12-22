@@ -57,7 +57,6 @@
   justify-items: start;
   padding: var(--space-5);
   border: 1px solid var(--line);
-  box-shadow: inset 0 0 0 3px var(--ink-0), inset 0 0 0 4px var(--line);
   border-radius: var(--radius-m);
   background: var(--plate);
 }
@@ -299,3 +298,17 @@
 }
 .gm-targets { display:flex; flex-wrap:wrap; gap:6px; flex-basis:100%; }
 .gm-targets .btn[aria-pressed=true] { border-color:var(--gold); color:var(--gold-bright); background:var(--ink-3); opacity:1; }
+
+.row-menu { position: relative; flex: none; }
+.npc-group .row-menu .shell-action { width: 44px; }
+.npc-group .row-menu svg { color: currentColor; }
+.npc-group .row-menu svg path { stroke-width: 3; }
+.npc-group .row-menu .npc-delete path { stroke-width: 1.6; }
+.npc-group .row-menu-list { position: absolute; z-index: 5; top: 100%; right: 0; display: grid; min-width: 200px; padding: 4px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--ink-1); }
+.npc-group .row-menu-list .btn { width: 100%; justify-content: flex-start; padding: 0 12px; border-color: transparent; font: inherit; min-height: 44px; }
+.npc-group .row-menu-list .btn:hover { background: var(--ink-2); }
+.npc-group li:has(.row-menu) { padding-right: 4px; }
+
+.page-actions { grid-column: 3; grid-row: 1 / span 2; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); }
+.page-head:has(.page-actions) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.gm-scene { box-shadow: inset 0 0 0 3px var(--ink-0), inset 0 0 0 4px var(--line); }

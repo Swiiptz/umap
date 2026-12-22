@@ -18,6 +18,9 @@ import { HEALTH_LEVELS, readHealth, xpTotals, type Character } from "../rules/m2
 import type { DocSnapshot } from "../data/backend";
 
 
+/** En dessous, tout tient à l’écran : chercher ou trier ne sert à rien. */
+const MANY_MAPS = 6;
+
 export function LieuxPage() {
   const { user } = useSession();
   const favorites = useDoc<Favorites>(paths.favorites(user.uid));
@@ -29,14 +32,14 @@ export function LieuxPage() {
     .sort((a,b) => Number(favored(b))-Number(favored(a)) || a.name.localeCompare(b.name, "fr"));
   return (
     <PageFrame sphere="matiere" title="Lieux" className="collection-page">
-      <div className="directory-tools">
+      {maps.length >= MANY_MAPS && <div className="directory-tools">
         <button type="button" className="btn btn-small" aria-pressed={!bookmarks} onClick={() => setBookmarks(false)}>Toutes les cartes · {maps.length}</button>
         <button type="button" className="btn btn-small" aria-pressed={bookmarks} onClick={() => setBookmarks(true)}><MapGlyph name="favori"/>Favoris</button>
         <label className="field"><input type="search" aria-label="Rechercher une carte" placeholder="Lieu ou royaume…" value={search} onChange={e => setSearch(e.target.value)}/></label>
-      </div>
+      </div>}
       {!loaded || favorites === undefined ? <p role="status">Ouverture des cartes…</p> :
         list.length ? <ul className="place-cards">
-          {list.map(m => <PlaceCard key={m.key} map={m} favorites={favorites} />)}
+          {list.map(m => <PlaceCard key={m.key} map={m} favorites={favorites} many={maps.length >= MANY_MAPS} />)}
         </ul> :
         <section className="panel"><p>{search ? "Aucune carte ne correspond à la recherche." : bookmarks ? "Utilise l’étoile d’une carte ou d’un point pour le retrouver ici." : "Aucune carte ouverte pour le moment."}</p>
           <Link to="/" className="btn">Ouvrir l’Atlas<WikiArrow /></Link>
@@ -45,11 +48,13 @@ export function LieuxPage() {
   );
 }
 
-function PlaceCard({ map, favorites }: { map: PlaceMap; favorites: Favorites | null }) {
+function PlaceCard({ map, favorites, many }: { map: PlaceMap; favorites: Favorites | null; many: boolean }) {
   const { role, user } = useSession();
   const backend = useBackend();
   const [error,setError] = useState(false);
-  const [peek,setPeek]=useState(false);
+  // Peu de cartes : le nombre de points s’affiche sans attendre le survol, impossible au doigt.
+  const [hover,setPeek]=useState(false);
+  const peek = hover || !many;
   const favorite = favorites?.maps?.includes(map.key) ?? false;
   const ids = (favorites?.pins ?? []).filter(p => p.startsWith(map.key + "/")).map(p => p.slice(map.key.length + 1));
   const pins = useCollection<Pin>(ids.length || peek ? paths.pins(map.key) : null);
@@ -73,10 +78,10 @@ function PlaceCard({ map, favorites }: { map: PlaceMap; favorites: Favorites | n
           {visibleCount!==null && <small className="place-count">{visibleCount} {visibleCount===1?"point visible":"points visibles"}</small>}
         </div>
       </Link>
-      <button type="button" className="btn place-star" aria-label={`Favori · ${map.name}`} aria-pressed={favorite} onClick={() => {
+      {many && <button type="button" className="btn place-star" aria-label={`Favori · ${map.name}`} aria-pressed={favorite} onClick={() => {
         setError(false);
         void backend.modifyDoc<Favorites>(paths.favorites(user.uid), prev => ({ maps: toggleFavorite(prev?.maps, map.key) })).catch(() => setError(true));
-      }}><MapGlyph name="favori" filled={favorite} size={20} /></button>
+      }}><MapGlyph name="favori" filled={favorite} size={20} /></button>}
       {error && <p role="alert">Impossible d’enregistrer ce favori.</p>}
       {points.length > 0 && <div className="places-pins">
         {points.map(({ key, data }) => <Link key={key} to={`/lieux/${map.key}`}

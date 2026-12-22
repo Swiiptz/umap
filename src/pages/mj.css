@@ -1,0 +1,52 @@
+/* Tableau de bord MJ : la scène d'abord, puis la table, puis la préparation. */
+.gm-live { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--space-4); }
+.gm-live .panel { align-content: start; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.gm-live h2 { display: flex; align-items: center; gap: 12px; }
+.gm-live ul { width: 100%; }
+
+.gm-players ul { list-style: none; margin: 0; padding: 0; }
+.gm-players li { border-top: 1px solid var(--line); }
+.gm-players li:first-child { border-top: 0; }
+.gm-players a { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; min-height: 60px; padding: 8px 6px; color: var(--text); text-decoration: none; }
+.gm-players a:hover { background: var(--ink-2); }
+.gm-player-name { flex: 1 1 9rem; font: 1.2rem/1.25 var(--font-label); overflow-wrap: anywhere; }
+.gm-players a:hover .gm-player-name { color: var(--gold-bright); }
+.gm-player-name small { display: block; font: var(--text-s) var(--font-ui); color: var(--s-vie); }
+.gm-player-name .is-wounded { color: var(--paradox); }
+.gm-players dl { display: grid; grid-template-columns: repeat(4, minmax(3.6rem, auto)); gap: 12px; margin: 0; text-align: center; }
+.gm-players dt { font-size: .875rem; line-height: 1.2; color: var(--text-faint); }
+.gm-players dd { margin: 0; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+.gm-players .is-quint dd { color: var(--quint); }
+.gm-players .is-paradox dd { color: var(--paradox); }
+
+.gm-scene-add { width: 100%; }
+.gm-scene-add ul { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--ink-1); }
+.gm-scene-add li + li { border-top: 1px solid var(--line); }
+.gm-scene-add li.list-meta { padding: 10px 12px; }
+.gm-scene-add button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 6px 12px; border: 0; background: none; color: var(--text); font: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
+.gm-scene-add button:hover { background: var(--ink-2); color: var(--gold-bright); }
+.gm-scene-add button span { min-width: 0; overflow-wrap: anywhere; }
+.gm-scene-add svg { flex: none; color: var(--gold); }
+.gm-scene-add small, .gm-scene-row a small { display: block; font-size: .9rem; color: var(--text-muted); }
+
+.gm-strate { width: 100%; border-top: 1px solid var(--line); }
+.gm-strate > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 4px; border: 0; background: none; color: var(--text); font: 1.15rem var(--font-label); text-align: left; cursor: pointer; }
+.gm-strate > button:disabled { cursor: default; }
+.gm-strate > button::before { content: ""; width: 7px; height: 7px; border: solid var(--gold); border-width: 1px 1px 0 0; rotate: 45deg; }
+.gm-strate > button[aria-expanded=true]::before { rotate: 135deg; }
+.gm-strate > button:not(:disabled):hover { color: var(--gold-bright); }
+.gm-strate > button span { margin-left: auto; font: var(--text-s) var(--font-ui); color: var(--text-muted); }
+.gm-strate .gm-realms { padding-bottom: 12px; }
+
+@media (max-width: 899px) { .gm-live { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) {
+  .gm-live .panel, .gm-scene { padding: 16px; }
+  .gm-players dl { flex-basis: 100%; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .gm-players a { padding-block: 12px; }
+}
+
+.gm-scene .gm-scene-row, .gm-scene > details { width: 100%; }
+.gm-scene-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.gm-scene-row > a { flex: 1 1 12rem; min-width: 0; text-decoration: none; font: 1.12rem/1.3 var(--font-label); }
+.gm-scene-row > a:hover { text-decoration: underline; }
+.gm-scene-row a small { font-family: var(--font-ui); }

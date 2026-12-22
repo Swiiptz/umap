@@ -1,0 +1,70 @@
+/* Repères, passages et destinations. */
+.pm-star {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  width: 16px;
+  height: 16px;
+  color: #ffe599;
+  background: #30243c;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* La teinte du plan reste sous le masque de visibilité et les points. */
+.pm-world-over > .pm-light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pm-light[data-plane="Magique"] { background: radial-gradient(ellipse, #c99cff15, #4e25655e); }
+.pm-light[data-plane="Politique"] { background: linear-gradient(120deg, #e6a8622b, #81483429); }
+.pm-light[data-plane="Enquête"] { background: radial-gradient(ellipse, #fff2aa12 20%, #311b405e); }
+.pm-light[data-plane="Spirituel"] {
+  background: linear-gradient(125deg,#b6ebe84f,#30596445);
+}
+.pm-light:is([data-plane="Spirituel"], [data-plane="Magique"])::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse 32% 14% at 32% 36%, #ecf8ff70, transparent),
+    radial-gradient(ellipse 42% 18% at 70% 66%, #f5ecff66, transparent),
+    radial-gradient(ellipse 32% 16% at 25% 80%, #d7ecff57, transparent);
+}
+.pm-keys div { display:flex; justify-content:space-between; padding:4px; border-bottom:1px solid var(--line); }
+.pm-keys kbd { color:var(--gold); }
+.pm-pin.is-selected::before,.pm-pion.is-selected::before {
+  content:""; position:absolute; inset:-7px; border:2px solid #fff4bf; border-radius:50%;
+  box-shadow:0 0 0 1px #60422c88,0 0 12px 4px #ffcd6399,inset 0 0 5px #723d39;
+  pointer-events:none;
+}
+.pm-pin-state { position:absolute; bottom:-3px; left:-6px; min-width:15px; height:15px; display:grid; place-items:center;
+  border-radius:50%; font:bold 11px/1 system-ui; color:#fff9e8; background:#473a58; border:1px solid #fff9e8 }
+.pm-pin-state.visited { background:#1a6354 }
+.pm-world-over > .pm-lamp { position:absolute; width:220px; aspect-ratio:1; transform:translate(-50%,-50%); pointer-events:none; background:radial-gradient(#ffed9f99,#ffda6230 37%,transparent 70%) }
+.pm-gallery { display:flex; gap:6px; overflow:auto; scroll-snap-type:x mandatory }
+.pm-gallery a { flex:0 0 88%; scroll-snap-align:start }
+.pm-gallery img { width:100%; aspect-ratio:1.6; object-fit:cover; border-radius:6px }
+
+.pm-find { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px }
+.pm-find-list { grid-column:1/-1; overflow:auto; max-height:32dvh; }
+.pm-find-list button { width:100%; padding:10px 6px; border:none; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:center; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer }
+.pm-find-list button:is(:hover,:focus-visible) { background:#243553; color:var(--gold); outline-offset:-2px }
+.pm-find-row { display:flex; gap:6px; justify-content:space-between; align-items:center; margin-top:6px }
+.pm-find-row .field,.pm-find .field { min-width:0; margin:0 }
+.pm-find-row input,.pm-find input { min-width:0; width:100% }
+.pm-viewport.is-mesure .pm-world-over > * { pointer-events:none }
+.pm-viewport.is-mesure { cursor:crosshair }
+.pm-world-over > .pm-route { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+@media(min-width:901px){
+  .place-map:not(.map-only){grid-template-columns:minmax(0,1fr) var(--panel-size,21rem)}
+}
+.pm-world-over>.pm-live-pointer { pointer-events:none; position:absolute; z-index:10; width:20px; height:20px; border:3px solid white; box-shadow:0 0 0 2px #c34e26,0 0 16px #fc5538; border-radius:50%; background:#ff563688; transition:left .32s linear,top .32s linear }
+.pm-selection .pm-flyout-row { flex-wrap:wrap }
+.pm-world-over > .pm-beacon { pointer-events:none }
+

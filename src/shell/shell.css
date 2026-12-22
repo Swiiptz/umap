@@ -246,29 +246,32 @@
   }
 }
 /* La carte d'un lieu prend toute la planche sur grand écran ; sur petit écran la page défile */
+.shell-map { grid-template-columns: minmax(0, 1fr); }
 .shell-map .shell-main { overflow: hidden; }
+@media (min-width: 900px) and (max-width: 1030px) {
+  .shell-map .shell-brand-name { display: none; }
+}
 @media (max-width: 900px) { .shell-map .shell-main { overflow: auto; } }
 
 .shell-short { display: none; }
-.table-invite {
-  position: fixed;
-  z-index: 60;
-  right: 12px;
-  top: calc(var(--head-height) + 12px);
-  max-width: min(360px, 100vw - 24px);
-  display: flex;
-  align-items: center;
-  background: var(--ink-1);
-  border: 1px solid var(--gold);
-  box-shadow: inset 0 0 0 3px var(--ink-1), inset 0 0 0 4px var(--line);
-  padding: 5px;
-  animation: rise-in var(--dur-m) var(--ease-out);
-}
-.table-invite a { display: flex; align-items: center; gap: 12px; padding: 6px 12px; color: var(--gold); text-decoration: none; }
-.table-invite strong { display: block; color: var(--text); font: 1.15rem var(--font-display); overflow-wrap: anywhere; }
-.table-invite a:is(:hover,:focus-visible) strong { text-decoration: underline; }
+.table-notice { position: fixed; z-index: 60; right: 12px; top: calc(var(--head-height) + 12px); max-width: min(320px, 100vw - 24px); pointer-events: none; }
+.table-notice p { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--ink-1); color: var(--gold); font-size: var(--text-s); animation: rise-in var(--dur-m) var(--ease-out); }
+.table-notice strong { display: block; color: var(--text); font: 1.05rem var(--font-display); overflow-wrap: anywhere; }
 @media (max-width: 430px) {
   .shell-label { display: none; }
   .shell-short { display: block; }
   .shell-links > li { min-width: 0; }
 }
+
+.shell-leave {
+  width: min(400px, calc(100% - 32px));
+  padding: var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--ink-1);
+  color: var(--text);
+}
+.shell-leave::backdrop { background: rgba(4, 5, 14, 0.72); }
+.shell-leave h2 { font-size: var(--text-l); color: var(--gold-bright); }
+.shell-leave p { margin: var(--space-2) 0 var(--space-5); color: var(--text-muted); }
+.shell-leave > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); }

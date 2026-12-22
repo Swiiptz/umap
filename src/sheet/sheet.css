@@ -86,7 +86,6 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-m);
   background: linear-gradient(125deg, #121c35ed, var(--plate) 60%);
-  box-shadow: inset 0 0 0 3px var(--ink-1), inset 0 0 0 4px var(--line);
 }
 .cs-section h2 {
   display: flex;
@@ -1434,3 +1433,31 @@ button.dot:focus-visible {
 .dice-favorites { display:flex; flex-wrap:wrap; gap:8px; }
 .dice-favorites:empty { display:none; }
 .dice-favorites button[aria-pressed=true] { border-color:var(--gold); color:var(--gold-bright); }
+
+/* Jet préparé depuis un trait, partagé ou non */
+.dice { max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; }
+.dice-heading { gap: 12px; }
+.dice-heading h2 { overflow-wrap: anywhere; min-width: 0; }
+.dice .btn[aria-pressed=true] { border-color: var(--gold); color: var(--gold-bright); }
+.dice-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.dice-links .rule-name { min-height: 36px; color: var(--gold-bright); text-decoration-color: var(--line-strong); }
+.dice-share { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-strong); border-radius: var(--radius-m); }
+.dice-share button { min-height: 44px; border: 0; background: none; color: var(--text-muted); font: inherit; cursor: pointer; }
+.dice-share button + button { border-left: 1px solid var(--line-strong); }
+.dice-share button[aria-pressed=true] { background: var(--ink-3); color: var(--gold-bright); }
+.dice-table summary { cursor: pointer; color: var(--gold-bright); min-height: 36px; }
+.dice-outcome { scroll-margin-block: 20px; }
+
+/* Le jet : la scène 3D prend la place des réglages, le verdict paraît quand les dés se posent. */
+.dice-stage { position: relative; height: clamp(230px, 42dvh, 350px); margin: 0 calc(var(--space-5) * -1 + 5px); overflow: hidden; border-block: 1px solid var(--line); background: radial-gradient(ellipse at 50% 55%, #1a2550 0, #0b1029 58%, var(--ink-1) 100%); }
+.dice-stage canvas { display: block; }
+.dice-stage.is-flat { height: auto; margin: 0; border: 0; background: none; }
+.dice-verdict { min-height: 6.4rem; text-align: center; }
+.dice-verdict > div { animation: verdict-in 420ms var(--ease-out); }
+.dice-verdict strong { display: block; font: 400 2.1rem/1.15 var(--font-display); color: var(--text); }
+.dice-verdict .is-hit { color: var(--quint); text-shadow: 0 0 22px color-mix(in srgb, var(--quint) 45%, transparent); }
+.dice-verdict .is-botch { color: var(--paradox); text-shadow: 0 0 22px color-mix(in srgb, var(--paradox) 45%, transparent); }
+.dice-verdict small { display: block; margin-top: 4px; font-size: var(--text-s); }
+.dice-again { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dice-again .btn { padding-inline: 10px; }
+@keyframes verdict-in { from { opacity: 0; transform: translateY(8px); } }

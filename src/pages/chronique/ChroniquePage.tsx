@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, useNavigate, useParams } from "react-router-dom";
 import { useBackend } from "../../data/BackendProvider";
 import { KINDS, chroniquePaths, kindOf, sortFiches, type Fiche, type FicheKind } from "../../data/chronique";
+import { readMarksPath, type ReadMarks } from "../../data/news";
 import { newId } from "../../data/places";
 import { Rune } from "../../ui/runes";
 import { PageFrame } from "../PageFrame";
@@ -11,7 +12,7 @@ import { FicheView } from "./FicheView";
 import { Investigation } from "./Investigation";
 import { LiveEditor } from "./LiveEditor";
 import { Codex, DocumentWall, FactionGallery, Frieze, PeopleGallery, SearchResults, SeanceIndex } from "./Views";
-import { KIND_LOOK, useChronique, type Index } from "./useChronique";
+import { KIND_LOOK, useChronique, useKeepInks, type Index } from "./useChronique";
 import "./chronique.css";
 
 type Tab = FicheKind | "table" | "enquete";
@@ -28,19 +29,32 @@ const NEW_LABEL: Record<FicheKind, string> = {
 export function ChroniquePage() {
   const { kind, id } = useParams();
   const index = useChronique();
+  useKeepInks();
   const [query, setQuery] = useState("");
   useEffect(() => setQuery(""), [id,kind]);
   const tab = (kind ?? "") as Tab;
+  const tabs = useRef<HTMLElement>(null);
+  const markAllRead = useReadMarks(index, tab, id);
+  useEffect(() => {
+    // rangée défilante sur téléphone : l'onglet ouvert revient au centre
+    const nav = tabs.current, active = nav?.querySelector<HTMLElement>(".active");
+    if (nav && active && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2 });
+  }, [tab, index.news.size]);
+  const fresh = (k: FicheKind) => index.fiches.filter((f) => kindOf(f.data) === k && index.news.has(f.id)).length;
   if (tab !== "table" && tab !== "enquete" && !KINDS.some((k) => k.id === tab)) return <Navigate to="/chronique/seance" replace />;
 
   return (
-    <PageFrame sphere="temps" title="Chronique" className="chronique">
+    <PageFrame sphere="temps" title="Chronique" className="chronique" actions={tab !== "enquete" && <>
+      <input className="chq-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Chercher" aria-label="Chercher dans la chronique" />
+      {!id && tab !== "table" && tab !== "seance" && index.loaded && <NewButton key={tab} index={index} kind={tab} />}
+    </>}>
       <div className="chq-bar">
-        <nav className="chq-tabs" aria-label="Parties de la chronique">
+        <nav ref={tabs} className="chq-tabs" aria-label="Parties de la chronique">
           {KINDS.map((k) => (
             <NavLink key={k.id} to={`/chronique/${k.id}`} className="chq-tab" style={{ ["--tone" as string]: KIND_LOOK[k.id].tone }} onClick={() => setQuery("")}>
               <Rune name={KIND_LOOK[k.id].rune} size={18} className="chq-tab-rune" />
               {k.plural}
+              {fresh(k.id) > 0 && <span className="chq-tab-new num" aria-label={`${fresh(k.id)} à découvrir`}>{fresh(k.id)}</span>}
             </NavLink>
           ))}
           <NavLink to="/chronique/enquete" className="chq-tab" style={{ ["--tone" as string]: "var(--s-correspondance)" }} onClick={() => setQuery("")}>
@@ -49,10 +63,10 @@ export function ChroniquePage() {
           </NavLink>
           <NavLink to="/chronique/table" className="chq-tab" style={{ ["--tone" as string]: KIND_LOOK.table.tone }} onClick={() => setQuery("")}>
             <Rune name={KIND_LOOK.table.rune} size={18} className="chq-tab-rune" />
-            Notes de la table
+            <span>Notes<span className="chq-tab-long"> de la table</span></span>
           </NavLink>
         </nav>
-        {tab !== "enquete" && <input className="chq-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Chercher" aria-label="Chercher dans la chronique" />}
+        {index.news.size > 0 && <button type="button" className="chq-read-all" onClick={markAllRead}>Tout marquer comme lu</button>}
       </div>
 
       {query.trim() ? (
@@ -72,6 +86,25 @@ export function ChroniquePage() {
       )}
     </PageFrame>
   );
+}
+
+/** Pose la référence à la première visite, puis retient chaque fiche ouverte. Un échec laisse seulement la marque affichée. */
+function useReadMarks(index: Index, tab: Tab, id?: string) {
+  const backend = useBackend();
+  const { uid, marks, loaded, news } = index;
+  const path = readMarksPath(uid);
+  const reset = () => void backend.setDoc<ReadMarks>(path, { since: Date.now(), seen: [] }).catch(() => {});
+  useEffect(() => {
+    if (loaded && marks === null) void backend.setDoc<ReadMarks>(path, { since: Date.now(), seen: [] }).catch(() => {});
+  }, [backend, path, loaded, marks]);
+  // sur grand écran, l'onglet Séances ouvre d'office la dernière
+  const wide = matchMedia("(min-width: 900px)").matches;
+  const open = id ?? (tab === "seance" && wide ? sortFiches(index.fiches.filter((f) => kindOf(f.data) === "seance")).at(-1)?.id : undefined);
+  const unread = open && news.has(open) ? open : null;
+  useEffect(() => {
+    if (unread) void backend.modifyDoc<ReadMarks>(path, (m) => ({ seen: [...new Set([...(m?.seen ?? []), unread])] })).catch(() => {});
+  }, [backend, path, unread]);
+  return reset;
 }
 
 function NewButton({ index, kind }: { index: Index; kind: FicheKind }) {
@@ -154,9 +187,6 @@ function KindIndex({ index, kind }: { index: Index; kind: FicheKind }) {
   const meta = KINDS.find((k) => k.id === kind)!;
   return (
     <section className={`chq-board is-${kind}`} aria-label={meta.plural}>
-      <div className="chq-board-head">
-        <NewButton index={index} kind={kind} />
-      </div>
       {kind === "evenement" && <Frieze index={index} />}
       {kind === "pnj" && <PeopleGallery index={index} />}
       {kind === "faction" && <FactionGallery index={index} />}
@@ -196,7 +226,7 @@ function TablePage({ index }: { index: Index }) {
         <EditToggle editing={editing} onChange={setEditing} />
       </header>
       {editing && <div className="chq-writing"><h3>Carnet commun</h3><small>Visible par la table · @ pour lier une fiche · Glisse les blocs pour les réordonner</small></div>}
-      <LiveEditor editing={editing} docKey={chroniquePaths.tableDoc} me={index.me} candidates={index.candidates} resolve={index.resolve} colorOf={index.colorOf} placeholder="Pistes, théories, questions…" />
+      <LiveEditor editing={editing} docKey={chroniquePaths.tableDoc} me={index.me} candidates={index.candidates} resolve={index.resolve} colorOf={index.colorOf} nameOf={index.nameOf} placeholder="Pistes, théories, questions…" />
     </article>
   );
 }

@@ -454,7 +454,7 @@ function Section({ title, rule, className, children, anchor }: { title: string; 
   );
 }
 
-function TraitRow({ t, rule, secondary, ...k }: { t: Trait; rule?: RuleTarget; secondary?: boolean } & Omit<Parameters<typeof Dots>[0], "label" | "value" | "max" | "base">) {
+function TraitRow({ t, rule, secondary, ...k }: { t: Trait; rule?: RuleTarget; secondary?: boolean; } & Omit<Parameters<typeof Dots>[0], "label" | "value" | "max" | "base">) {
   return (
     <li className={`cs-trait${t.current === 0 ? " is-zero" : ""}`}>
       <span className="cs-trait-label"><RuleName target={rule ?? { name: t.name, value: t.current, max: t.max }} />{secondary && <span className="cs-secondary" title="Capacité secondaire" aria-label="Capacité secondaire">S</span>}</span>

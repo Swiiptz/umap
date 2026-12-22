@@ -1,3 +1,4 @@
+import type { FavoriteRoll } from "./rolls";
 import type { InventoryItem } from "./inventory";
 import type { MeritOrFlaw } from "./merits";
 import type { NpcPower } from "./npcPower";
@@ -186,7 +187,7 @@ export interface Character {
   grimoire?: string;
   activeEffects?: string;
   nextGoal?: string;
-  favoriteRolls?: {pool:number;diff:number;specialty:boolean}[];
+  favoriteRolls?: FavoriteRoll[];
   /** Classement privé des fiches de la collection npcs. */
   npcGroup?: string;
   /** Sans classe, les PNJ conservent leurs ajustements libres. */

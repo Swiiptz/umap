@@ -1,3 +1,4 @@
+import { BrokenSeal } from "../../ui/BrokenSeal";
 import { FicheFields, FIELDS } from "./FicheFields";
 import { timelineOrder } from "../../data/timeline";
 import { useEffect, useRef, useState } from "react";
@@ -5,9 +6,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useBackend, useDoc } from "../../data/BackendProvider";
 import { collabPaths } from "../../data/collab";
 import { additionalBacklinks, DOC_TYPES, assetUrl, chroniquePaths, ficheBody, ficheTitle, formatDate, kindOf, refsIn, sortFiches, type Fiche, type Ref } from "../../data/chronique";
+import { useCollection } from "../../data/usePlaces";
+import { knownAs, newId, paths, type Pion } from "../../data/places";
+import type { Character } from "../../rules/m20";
+import { characterPath, newNpc } from "../../sheet/useCharacter";
 import { AutoText, EditToggle } from "../../ui/autosave";
 import { Rune } from "../../ui/runes";
 import { LiveEditor } from "./LiveEditor";
+import { OnMap } from "./OnMap";
 import { DOC_RUNES, KIND_LOOK, ficheLink, type FicheDoc, type Index } from "./useChronique";
 
 const PLACEHOLDER: Record<string, string> = {
@@ -49,6 +55,25 @@ export function FicheChip({ f }: { f: FicheDoc }) {
   );
 }
 
+/** MJ : du récit d'un PNJ à sa fiche de jeu, ou de quoi la créer. */
+function GameSheetLink({ id, name }: { id: string; name: string }) {
+  const backend = useBackend();
+  const navigate = useNavigate();
+  const npcs = useCollection<Character>("npcs");
+  const [state, setState] = useState<"" | "busy" | "failed">("");
+  if (!npcs) return null;
+  const sheet = npcs.find((n) => n.data.journalId === id);
+  if (sheet) return <Link className="inquiry-entry" to={`/personnages/pnj/${sheet.id}`}><Rune name="psyche" size={16}/> Fiche de jeu</Link>;
+  return <button type="button" className="rule-name is-link inquiry-entry" disabled={state === "busy"} onClick={async () => {
+    const uid = newId();
+    setState("busy");
+    try {
+      await backend.setDoc<Character>(characterPath(uid, true), newNpc({ name, journalId: id }));
+      navigate(`/personnages/pnj/${uid}?vue=identite`);
+    } catch { setState("failed"); }
+  }}><Rune name="psyche" size={16}/> {state === "failed" ? "Création impossible. Réessayer" : "Créer sa fiche de jeu"}</button>;
+}
+
 export function FicheView({ fiche, index, back }: { fiche: FicheDoc; index: Index; back: { to: string; label: string } }) {
   const { id, data } = fiche;
   const kind = kindOf(data);
@@ -64,6 +89,8 @@ export function FicheView({ fiche, index, back }: { fiche: FicheDoc; index: Inde
       void navigate(".", { replace: true, state: null });
     }
   }, [fresh, navigate]);
+  // lu avant que l'ouverture ne marque la fiche comme vue ; une séance s'ouvre toute seule, sans cérémonie
+  const [sealed] = useState(() => kind !== "seance" && index.news.has(id));
   const patch = usePatch(id);
   const [confirm, setConfirm] = useState(false);
   const body = ficheBody(data);
@@ -80,6 +107,16 @@ export function FicheView({ fiche, index, back }: { fiche: FicheDoc; index: Inde
   const next = kind === "seance" && pos >= 0 ? seances[pos + 1] : undefined;
   const canDelete = isMj || data.createdBy === index.uid;
 
+  /** Le pion d'un PNJ suit le nom de sa fiche, sauf s'il en porte volontairement un autre (incognito). */
+  const rename = async (title: string) => {
+    const before = ficheTitle(data);
+    await patch({ title });
+    if (kind !== "pnj") return;
+    const pions = await backend.listCollection<Pion>(paths.pions);
+    await Promise.all(pions.filter((p) => p.data.fiche === id && (isMj || p.data.by === index.uid) && knownAs(p.data, before))
+      .map((p) => backend.setDoc(paths.pion(p.id), { name: title }, { merge: true })));
+  };
+
   const remove = async () => {
     const updates = await backend.listCollection(collabPaths.updates(id));
     await Promise.all(updates.map((u) => backend.deleteDoc(collabPaths.update(id, u.id))));
@@ -88,7 +125,8 @@ export function FicheView({ fiche, index, back }: { fiche: FicheDoc; index: Inde
   };
 
   return (
-    <article className={`chq-fiche is-${kind}`} style={{ ["--tone" as string]: look.tone }} aria-labelledby="chq-fiche-title">
+    <article className={`chq-fiche is-${kind}${sealed ? " is-unsealing" : ""}`} style={{ ["--tone" as string]: look.tone }} aria-labelledby="chq-fiche-title">
+      {sealed && <BrokenSeal rune={look.rune} />}
       <Link to={back.to} className="chq-back">
         <Rune name="annuler" size={16} className="chq-back-rune" />
         {back.label}
@@ -104,7 +142,7 @@ export function FicheView({ fiche, index, back }: { fiche: FicheDoc; index: Inde
             </span>
           ))}
         <div className="chq-head-text">
-          {editing ? <TitleField value={ficheTitle(data)} autoFocus={false} onSave={(title) => patch({ title })} />
+          {editing ? <TitleField value={ficheTitle(data)} autoFocus={false} onSave={rename} />
             : <h2 className="chq-table-title" id="chq-fiche-title">{ficheTitle(data)}</h2>}
           <p className="chq-meta">
             <span className="chq-kind">
@@ -122,6 +160,8 @@ export function FicheView({ fiche, index, back }: { fiche: FicheDoc; index: Inde
             {!editing && <Link className="inquiry-entry" to={`/chronique/enquete?centre=${encodeURIComponent("f:"+id)}`}>
               <Rune name="correspondance" size={16}/> Explorer les liens
             </Link>}
+            {kind === "pnj" && isMj && !editing && <GameSheetLink id={id} name={ficheTitle(data)} />}
+            {kind === "pnj" && !editing && <OnMap fiche={fiche} index={index} cited={refs.filter(r => r.type === "lieu").map(r => r.id)} />}
             {kind === "codex" && data.category && <span>{data.category}</span>}
             {kind === "pnj" && data.faction && index.byId.get(data.faction) && <FicheChip f={index.byId.get(data.faction)!} />}
             {(kind === "evenement" || kind === "document") && data.seance && index.byId.get(data.seance) && <FicheChip f={index.byId.get(data.seance)!} />}
@@ -198,6 +238,7 @@ export function FicheView({ fiche, index, back }: { fiche: FicheDoc; index: Inde
         candidates={index.candidates}
         resolve={index.resolve}
         colorOf={index.colorOf}
+        nameOf={index.nameOf}
         placeholder={PLACEHOLDER[kind]}
         onText={(text) => text !== ficheBody(data) && patch({ body: text })}
       />

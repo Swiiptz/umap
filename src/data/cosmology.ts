@@ -2,13 +2,15 @@ import type { Backend } from "./backend";
 import type { RuneName, SphereId } from "../ui/runes";
 
 /**
- * Cosmologie de l'Atlas : les 41 royaumes de l'ancien site, rangés en strates comme lui.
+ * Cosmologie de l'Atlas, d'après le White Wolf Wiki (Near Realms, True Horizon, Deep Umbra,
+ * Astral Reaches, Dreaming, Dark Kingdoms). Les identifiants viennent de l'ancien site et ne changent pas :
+ * les découvertes, les codes, les cartes et les récits enregistrés en dépendent.
  *
  * Carte 3D : le disque de l'Umbra est horizontal (plan x/z), la Terre au centre.
- * Anneaux, de l'intérieur vers l'extérieur : Umbra proche (royaumes mineurs),
- * Umbra moyenne (royaumes des Sphères), Horizon (Concordia), Umbra lointaine (Deep Umbra).
- * Axe vertical : le Haut-Umbra et ses trois paliers au-dessus, l'Underworld et ses
- * huit Royaumes Sombres en dessous.
+ * Anneaux, de l'intérieur vers l'extérieur : Umbra proche (les Near Realms), Horizon
+ * (Concordia, Autochthonia, la Lune et les planètes intérieures), Umbra lointaine (planètes
+ * extérieures, Malfeas). Axe vertical : le Haut-Umbra au-dessus, le monde des morts en dessous.
+ * Le Songe flotte à l'écart du disque : c'est un monde à part.
  */
 export type Shape =
   | "earth"
@@ -27,12 +29,11 @@ export type Shape =
   | "serpent"
   | "horizon";
 
-export type Strate = "centre" | "proche" | "moyenne" | "horizon" | "lointaine" | "haut" | "sombre";
+export type Strate = "centre" | "proche" | "horizon" | "lointaine" | "haut" | "songe" | "sombre";
 
 export const STRATES: { id: Strate; label: string; radius?: number }[] = [
   { id: "proche", label: "Umbra proche", radius: 7 },
-  { id: "moyenne", label: "Umbra moyenne", radius: 12 },
-  { id: "horizon", label: "Horizon", radius: 15.5 },
+  { id: "horizon", label: "Horizon", radius: 12 },
   { id: "lointaine", label: "Umbra lointaine", radius: 19.5 },
 ];
 const R = Object.fromEntries(STRATES.map((s) => [s.id, s.radius ?? 0])) as Record<Strate, number>;
@@ -52,7 +53,10 @@ export interface Realm {
   /** Position dans l'espace : x/z le disque de l'Umbra, y la hauteur. */
   pos: [number, number, number];
   size: number;
-  /** Royaume parent : un sous-royaume n'est visible que si son parent l'est aussi. */
+  /**
+   * Royaume à révéler d'abord : sans lui, celui-ci reste caché. Le Songe et le Paradoxe ont changé
+   * de couche mais gardent leur ancien parent, pour ne rien dévoiler ni cacher dans une campagne en cours.
+   */
   parent?: string;
 }
 
@@ -79,39 +83,39 @@ function onRing(radius: number, deg: number, y = 0): [number, number, number] {
   return [Math.sin(a) * radius, y, Math.cos(a) * radius];
 }
 
-// Umbra moyenne : les neuf royaumes des Sphères, dans l'ordre de l'ancien site
-const SPHERE_REALMS: [string, string, SphereId][] = [
-  ["mercury", "Mercure", "correspondance"],
-  ["saturn", "Saturne", "temps"],
-  ["neptune", "Neptune", "psyche"],
-  ["uranus", "Uranus", "esprit"],
-  ["pluto", "Pluton", "entropie"],
-  ["moon", "Lune", "prime"],
-  ["venus", "Vénus", "vie"],
-  ["jupiter", "Jupiter", "matiere"],
-  ["mars", "Mars", "forces"],
+// Les neuf royaumes des Sphères : planètes intérieures et Lune dans l'Horizon, les autres au-delà
+const SPHERE_REALMS: [string, string, SphereId, "horizon" | "lointaine", number][] = [
+  ["mercury", "Mercure", "correspondance", "horizon", 35],
+  ["venus", "Vénus", "vie", "horizon", 95],
+  ["moon", "Lune", "prime", "horizon", 325],
+  ["mars", "Mars", "forces", "horizon", 265],
+  ["jupiter", "Jupiter", "matiere", "lointaine", 290],
+  ["saturn", "Saturne", "temps", "lointaine", 263],
+  ["uranus", "Uranus", "esprit", "lointaine", 122],
+  ["neptune", "Neptune", "psyche", "lointaine", 232],
+  ["pluto", "Pluton", "entropie", "lointaine", 208],
 ];
 /** Tailles inspirées des astres : géantes gazeuses grosses, petites planètes rocheuses. */
 const SPHERE_SIZE: Record<string, number> = {
   jupiter: 1.5, saturn: 1.3, neptune: 1.12, uranus: 1.05, venus: 0.92, mars: 0.82, moon: 0.72, mercury: 0.66, pluto: 0.6,
 };
-const sphereRealms: Realm[] = SPHERE_REALMS.map(([id, name, sphere], i) => ({
+const sphereRealms: Realm[] = SPHERE_REALMS.map(([id, name, sphere, strate, deg], i) => ({
   id,
   name,
-  subtitle: `Royaume de la Sphère ${sphereLabel(sphere)}`,
-  group: "Umbra moyenne — Royaumes des Sphères",
-  strate: "moyenne",
+  subtitle: id === "moon" ? "Astre de Prime, une Sphère que la Terre lui dispute" : `Royaume de la Sphère ${sphereLabel(sphere)}`,
+  group: `${strate === "horizon" ? "Horizon" : "Umbra lointaine"} — Royaume de Sphère`,
+  strate,
   rune: sphere,
   sphere,
   color: SPHERE_HEX[sphere],
   accent: SPHERE_HEX[sphere],
   shape: "orb",
-  pos: onRing(R.moyenne, 20 + i * 40, 2.2 + Math.sin(i * 1.3) * 0.6),
+  pos: onRing(R[strate], deg, 2.2 + Math.sin(i * 1.3) * 0.6),
   size: SPHERE_SIZE[id] ?? 1,
 }));
 
-// Umbra proche : les royaumes mineurs et les zones technocratiques
-const MINOR: [string, string, string, Shape, string, string, RuneName, number?][] = [
+// Umbra proche : les Near Realms, qui flottent dans l'Umbra moyenne
+const MINOR: [string, string, string, Shape, string, string, RuneName][] = [
   ["erebus", "Erebus", "Roc assombri par les ombres", "rock", "#2c2a33", "#8a86a0", "oblivion"],
   ["legendaire", "Royaume Légendaire", "Ruines mythiques envahies de lianes", "ruins", "#5a5446", "#8fe07a", "matiere"],
   ["ete", "Pays d'Été", "Prairie dorée éternelle", "lush", "#7a6a48", "#f0d888", "vie"],
@@ -124,28 +128,27 @@ const MINOR: [string, string, string, Shape, string, string, RuneName, number?][
   ["aetherial", "Royaume Éthéré", "Flèches cristallines éthérées", "crystal", "#2c5a7a", "#8fd6ff", "forces"],
   ["scar", "La Cicatrice", "Île fracturée par une plaie d'énergie", "rock", "#3a2c2c", "#ff8a4a", "entropie"],
   ["cyberrealm", "CyberRealm", "Zone technocratique — tours de données", "towers", "#1c2a3a", "#4fd6ff", "correspondance"],
-  ["autochthonia", "Autochthonia", "Zone technocratique — forteresse-monde industrielle", "fortress", "#3a3a3a", "#e08a3a", "matiere", 0.9],
 ];
-const minorRealms: Realm[] = MINOR.map(([id, name, subtitle, shape, color, accent, rune, size], i) => ({
+const minorRealms: Realm[] = MINOR.map(([id, name, subtitle, shape, color, accent, rune], i) => ({
   id,
   name,
   subtitle,
-  group: id === "cyberrealm" || id === "autochthonia" ? "Umbra proche — Zone technocratique" : "Umbra proche — Royaume mineur",
+  group: id === "cyberrealm" ? "Umbra proche — Zone technocratique" : "Umbra proche — Royaume mineur",
   strate: "proche",
   rune,
   color,
   accent,
   shape,
   pos: onRing(R.proche + (i % 2 ? 0.8 : -0.4), 8 + (i * 360) / MINOR.length, 1.5 + Math.sin(i * 1.1) * 0.4),
-  size: size ?? 0.62,
+  size: 0.62,
 }));
 
 // Haut-Umbra : le calice et ses trois paliers
 const HAUT_Y = 8.5;
 const hautTiers: Realm[] = [
-  ["nearDreaming", "Near Dreaming", "Premier palier — fragment d'île onirique", "rock", "#6fbdb8", "#dff4ef"],
-  ["farDreaming", "Far Dreaming", "Second palier — vaste plateforme astrale", "lush", "#2f7a76", "#d9c27a"],
-  ["deepDreaming", "Deep Dreaming", "Palier le plus profond — calice astral ornemental", "crystal", "#1f6b63", "#f0d98a"],
+  ["vulgate", "La Vulgate", "Premier palier — les idées communes, rangées par cultures", "ruins", "#6fbdb8", "#dff4ef"],
+  ["spires", "Les Spires", "Deuxième palier — les idées s'affinent et s'élèvent", "towers", "#2f7a76", "#d9c27a"],
+  ["epiphamies", "Les Epiphamies", "Dernier palier — nuées des abstractions pures", "crystal", "#1f6b63", "#f0d98a"],
 ].map(([id, name, subtitle, shape, color, accent], i) => ({
   id,
   name,
@@ -161,7 +164,31 @@ const hautTiers: Realm[] = [
   parent: "highUmbra",
 }));
 
-// Underworld : les huit Royaumes Sombres autour de la Sombre Contrée
+// Le Songe : le monde des fées, à l'écart du disque
+export const SONGE: [number, number, number] = [-17, 9.5, -4];
+const dreamRealms: Realm[] = [
+  ["nearDreaming", "Near Dreaming", "Le Songe le plus proche du monde éveillé", "lush", "#6fbdb8", "#dff4ef"],
+  ["farDreaming", "Far Dreaming", "Des royaumes de rêve sans reflet dans le monde éveillé", "lush", "#2f7a76", "#d9c27a"],
+  ["deepDreaming", "Deep Dreaming", "Le fond du Songe, vers Arcadia", "crystal", "#1f6b63", "#f0d98a"],
+].map(([id, name, subtitle, shape, color, accent], i) => {
+  const [x, y, z] = onRing(2.4, 60 + i * 120, i * 0.7 - 0.7);
+  return {
+    id,
+    name,
+    subtitle,
+    group: "Le Songe",
+    strate: "songe" as Strate,
+    rune: "psyche" as RuneName,
+    color,
+    accent,
+    shape: shape as Shape,
+    pos: [SONGE[0] + x, SONGE[1] + y, SONGE[2] + z] as [number, number, number],
+    size: 0.7,
+    parent: "highUmbra",
+  };
+});
+
+// Monde des morts : la Tempête, le Labyrinthe et les cinq Royaumes Sombres
 const SOMBRE_Y = -8.5;
 const DARK: [string, string, string, Shape, string, string][] = [
   ["tempest", "Tempest", "Tempête perpétuelle", "storm", "#2a2a35", "#9fc9ff"],
@@ -171,24 +198,23 @@ const DARK: [string, string, string, Shape, string, string][] = [
   ["obsidienne", "Royaume d'Obsidienne", "Verre volcanique noir", "crystal", "#0d0d10", "#8a6fc0"],
   ["ivoire", "Royaume d'Ivoire", "Architecture d'ivoire", "ruins", "#d8cdb0", "#f5efe0"],
   ["argile", "Royaume d'Argile", "Ruines d'argile craquelée", "rock", "#8a6a4a", "#c9a878"],
-  ["paradoxe", "Royaume du Paradoxe", "Géométries impossibles et logique brisée", "crystal", "#2c1a4a", "#b87fe0"],
 ];
 const darkRealms: Realm[] = DARK.map(([id, name, subtitle, shape, color, accent], i) => ({
   id,
   name,
   subtitle,
-  group: "Oblivion — Royaume Sombre",
+  group: id === "tempest" || id === "labyrinthe" ? "Monde des morts" : "Monde des morts — Royaume Sombre",
   strate: "sombre",
   rune: "oblivion",
   color,
   accent,
   shape,
-  pos: onRing(5, i * 45 + 10, SOMBRE_Y + Math.sin(i * 1.4) * 0.7),
+  pos: onRing(5, i * (360 / DARK.length) + 10, SOMBRE_Y + Math.sin(i * 1.4) * 0.7),
   size: shape === "storm" ? 0.9 : 0.55,
   parent: "underworld",
 }));
 
-// Umbra lointaine : les entités du Deep Umbra, au-delà de l'Horizon
+// Umbra lointaine : le Wyrm et ses trois têtes, au-delà de l'Horizon
 const DEEP: [string, string, string, Shape, string, string, number][] = [
   ["malfeas", "Malfeas", "Forteresse-créature colossale, royaume du Wyrm", "fortress", "#2a0a0a", "#d6304a", 95],
   ["beastofwar", "Beast-of-War", "Bête de guerre blindée", "rock", "#3a1a1a", "#c95a3a", 150],
@@ -199,7 +225,7 @@ const deepRealms: Realm[] = DEEP.map(([id, name, subtitle, shape, color, accent,
   id,
   name,
   subtitle,
-  group: "Umbra lointaine — Entité du Deep Umbra",
+  group: `Umbra lointaine — ${id === "malfeas" ? "Royaume du Wyrm" : "Entité, tête du Wyrm"}`,
   strate: "lointaine",
   rune: "oblivion",
   color,
@@ -212,14 +238,17 @@ const deepRealms: Realm[] = DEEP.map(([id, name, subtitle, shape, color, accent,
 
 export const REALMS: Realm[] = [
   { id: "earth", name: "Terre — Penumbra", subtitle: "Le monde matériel et son reflet immédiat", group: "Centre", strate: "centre", rune: "terre", color: "#3f8fa0", accent: "#9fe3c0", shape: "earth", pos: [0, 1.6, 0], size: 1.5 },
-  { id: "highUmbra", name: "Haut-Umbra", subtitle: "Les Contrées Astrales : Near, Far et Deep Dreaming", group: "Haut-Umbra", strate: "haut", rune: "haut", color: "#3aa79a", accent: "#bff3e8", shape: "chalice", pos: [0, HAUT_Y - 2, 0], size: 0.8 },
+  { id: "highUmbra", name: "Haut-Umbra", subtitle: "Les Contrées Astrales : Vulgate, Spires et Epiphamies", group: "Haut-Umbra", strate: "haut", rune: "haut", color: "#3aa79a", accent: "#bff3e8", shape: "chalice", pos: [0, HAUT_Y - 2, 0], size: 0.8 },
   ...hautTiers,
+  ...dreamRealms,
   ...minorRealms,
   ...sphereRealms,
-  { id: "horizon", name: "Horizon — Concordia", subtitle: "Bastion des Traditions Mystiques, à la frontière de l'Umbra lointaine", group: "Horizon", strate: "horizon", rune: "horizon", color: "#7a6a2c", accent: "#e8d488", shape: "towers", pos: onRing(R.horizon, 180, 1.8), size: 1.1 },
-  { id: "underworld", name: "Oblivion — Sombre Contrée", subtitle: "Le Royaume des Morts, qui englobe tous les Royaumes Sombres", group: "Oblivion", strate: "sombre", rune: "oblivion", color: "#3a3a40", accent: "#a6a2b8", shape: "bowl", pos: [0, SOMBRE_Y, 0], size: 1.5 },
+  { id: "horizon", name: "Concordia — Horizon", subtitle: "Bastion des Traditions Mystiques, entre l'Umbra proche et l'Umbra lointaine", group: "Horizon", strate: "horizon", rune: "horizon", color: "#7a6a2c", accent: "#e8d488", shape: "towers", pos: onRing(R.horizon, 150, 1.8), size: 1.1 },
+  { id: "autochthonia", name: "Autochthonia", subtitle: "Forteresse-monde de la Technocratie, cachée derrière le Soleil", group: "Horizon — Zone technocratique", strate: "horizon", rune: "matiere", color: "#3a3a3a", accent: "#e08a3a", shape: "fortress", pos: onRing(R.horizon, 212, 1.8), size: 0.9 },
+  { id: "underworld", name: "Monde des morts — Sombre Contrée", subtitle: "Reflet mort de notre monde, au-dessus de la Tempête et de l'Oubli", group: "Monde des morts", strate: "sombre", rune: "oblivion", color: "#3a3a40", accent: "#a6a2b8", shape: "bowl", pos: [0, SOMBRE_Y, 0], size: 1.5 },
   ...darkRealms,
   ...deepRealms,
+  { id: "paradoxe", name: "Royaumes du Paradoxe", subtitle: "Prisons personnelles nées du contrecoup, chacune à l'image de la faute", group: "Umbra lointaine — Royaumes personnels", strate: "lointaine", rune: "entropie", color: "#2c1a4a", accent: "#b87fe0", shape: "crystal", pos: onRing(R.lointaine, 345, 2.2), size: 0.75, parent: "underworld" },
 ];
 
 export const realmById = new Map(REALMS.map((r) => [r.id, r]));

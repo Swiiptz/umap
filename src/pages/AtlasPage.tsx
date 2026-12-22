@@ -5,7 +5,7 @@ import { useBackend, useDoc } from "../data/BackendProvider";
 import { useMaps } from "../data/usePlaces";
 import { RealmMaps } from "./map/RealmMaps";
 import { changeDiscovery, isVisible, REALMS, realmById, UNLOCK_CODES, type Discoveries, type Realm, type Strate } from "../data/cosmology";
-import { RealmSheet, StrataNav } from "../proto/ProtoPage";
+import { RealmSheet, StrataNav } from "../proto/AtlasPanels";
 import { MapGlyph } from "../ui/PinGlyph";
 import { Rune } from "../ui/runes";
 import { AutoText } from "../ui/autosave";
@@ -156,7 +156,7 @@ export function AtlasPage() {
             </li>)}
             {!results.length && <li>Aucun royaume trouvé.</li>}
           </ul>
-          <form onSubmit={e => {
+          {!isMj && <form onSubmit={e => {
             e.preventDefault();
             const key = code.trim().toUpperCase();
             void discover(realmById.get(UNLOCK_CODES[key]));
@@ -164,7 +164,7 @@ export function AtlasPage() {
             <label htmlFor="discovery-code">Code de découverte</label>
             <input id="discovery-code" placeholder="Code du MJ" required value={code} onChange={e => setCode(e.target.value)} />
             <button type="submit" className="btn btn-small" disabled={pending || !code.trim()}>Révéler</button>
-          </form>
+          </form>}
           {message && <p role="alert">{message}</p>}
         </section>}
       </div>

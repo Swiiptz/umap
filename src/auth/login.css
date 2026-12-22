@@ -72,3 +72,4 @@
   .login-card { padding: 24px 22px; gap: 12px; }
   .login-card h2 { font-size: 1.4rem; margin: 0; }
 }
+@media (prefers-reduced-motion: no-preference) { .frontispiece { transform: perspective(900px) rotateX(calc(var(--rx) * 3)) rotateY(calc(var(--ry) * 3)); transition: transform .6s var(--ease-out); } }

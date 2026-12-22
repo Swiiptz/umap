@@ -14,8 +14,13 @@ export function nightSky() {
   let w = 0, h = 0, last = 0, frame = 0, x = 0, y = 0, tx = 0, ty = 0;
   function paint(now: number) {
     if (!reduce.matches) frame = requestAnimationFrame(paint);
-    if (now && (now - last < 40 || !canvas.clientWidth)) return;
+    if (now && now - last < 40) return;
     last = now;
+    if (now && !canvas.clientWidth) {
+      // caché derrière l'Atlas 3D : ne vérifier que deux fois par seconde
+      last = now + 500;
+      return;
+    }
     x += (tx - x) * .06;
     y += (ty - y) * .06;
     const time = reduce.matches ? 0 : now * .001;

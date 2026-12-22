@@ -36,6 +36,7 @@ const UI = {
   favori: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z",
   retour: "M14 6l-6 6 6 6",
   fermer: "M6 6l12 12M18 6L6 18",
+  chercher: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM15 15l6 6",
   masque: "M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10 10 0 0 1 12 5c3 0 7 2 10 7a17 17 0 0 1-3.3 4M6.6 6.6A17 17 0 0 0 2 12c3 5 7 7 10 7a10 10 0 0 0 4-.8",
   texte: "M5 7V5h14v2M12 5v14M9 19h6",
   gomme: "M15 4l5 5-9.5 9.5H6L3.5 16a1.4 1.4 0 0 1 0-2zM9 10l5 5M11 18.5h9",
@@ -48,6 +49,15 @@ const UI = {
   prive: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   tourner: "M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4",
   carte: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14",
+  carnet: "M3 4h6q3 0 3 3 0-3 3-3h6v15h-6q-3 0-3 2 0-2-3-2H3zM12 7v14",
+  editer: "M4 16 16 4l4 4L8 20l-5 1zM13 7l4 4",
+  deplacer: "M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3",
+  mesure: "M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2",
+  groupe: "M4 8V4h4M12 4h3M20 9V4h-1M4 12v3M4 19v1h4M12 13l8 3-3.5 1.5L15 21z",
+  calques: "M12 4l9 4.5-9 4.5-9-4.5zM3 13l9 4.5 9-4.5",
+  options: "M12 5.5v.01M12 12v.01M12 18.5v.01",
+  projeter: "M3 5h18v11H3zM12 16v4M8 20h8",
+  corbeille: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7",
   // arche ouverte sur un tourbillon
   // regard porté vers la table : un œil et ses rayons
   montrer: "M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 2v2M4.5 4.5l1.4 1.4M19.5 4.5l-1.4 1.4",

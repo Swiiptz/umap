@@ -1,8 +1,9 @@
 import { IslandDetails } from "./IslandDetails";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Sparkles, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { mergeByMaterial } from "./mergeProps";
 import type { Realm } from "../data/cosmology";
 import { Halo, getHalo, islandGeometry, seeded, terrainGeometry } from "./realmModels";
 
@@ -81,6 +82,10 @@ const RECIPES: Record<string, Recipe> = {
   cyberrealm: { ground: "#2a3a4a", rock: "#1c2a3a", props: [], towers: "#4fd6ff" },
   autochthonia: { ground: "#4a4440", rock: "#3a3a3a", props: [["Anvil", 2, 0.12], ["Cauldron", 1, 0.16], ["Chain_Coil", 2, 0.08], ["Crate_Metal", 3, 0.12]], fortress: "#e08a3a", towers: "#e08a3a" },
   // Haut-Umbra
+  vulgate: { ground: "#9cc8c2", rock: "#5f9f9a", props: [["Wall_Arch", 2, 0.4], ["Stairs_Exterior_Straight", 1, 0.2], ["CandleStick_Triple", 2, 0.14]], fireflies: "#dff4ef" },
+  spires: { ground: "#5a9a94", rock: "#2f7a76", props: [["Stairs_Exterior_Straight", 2, 0.18]], towers: "#ffe9a0", fireflies: "#ffe9a0" },
+  epiphamies: { ground: "#3a8a86", rock: "#1f6b63", props: [], crystals: "#fff2c8", shards: "#f0d98a", fireflies: "#ffffff" },
+  // Le Songe
   nearDreaming: { ground: "#8fd0c8", rock: "#6fbdb8", props: [["Flower_3_Group", 4, 0.25], ["Bush_Common_Flowers", 2, 0.3]], fireflies: "#dff4ef" },
   farDreaming: { ground: "#5aa08a", rock: "#2f7a76", props: [["CommonTree_1", 3, 0.5], ["Fern_1", 3, 0.3]], fireflies: "#ffe9a0", waterfall: "#dff4ef" },
   deepDreaming: { ground: "#3a8a7a", rock: "#1f6b63", props: [], crystals: "#f0d98a", fireflies: "#f0d98a" },
@@ -135,7 +140,7 @@ export function LivingIsland({ realm }: { realm: Realm }) {
         const d = r * (0.2 + rand() * 0.8);
         return [Math.cos(a) * d, Math.sin(a) * d, rand() * Math.PI * 2] as const;
       });
-    const placed: { obj: THREE.Object3D; p: [number, number, number]; s: number; ry: number }[] = [];
+    const placed: THREE.Object3D[] = [];
     for (const [name, n, size] of recipe.props) {
       const src = props.get(name);
       if (!src) continue;
@@ -147,7 +152,12 @@ export function LivingIsland({ realm }: { realm: Realm }) {
         const c = b.getCenter(new THREE.Vector3());
         obj.position.set(-c.x, -b.min.y, -c.z); // posé au sol, centré
         const px = realm.id === "legendaire" && Math.abs(x) < .33 ? (x < 0 ? -.38 : .38) : x;
-        placed.push({ obj, p: [px, 0.055, z], s: (size / Math.max(b.max.y - b.min.y, 0.001)) * (0.8 + rand() * 0.4), ry });
+        const spot = new THREE.Group();
+        spot.position.set(px, 0.055, z);
+        spot.scale.setScalar((size / Math.max(b.max.y - b.min.y, 0.001)) * (0.8 + rand() * 0.4));
+        spot.rotation.y = ry;
+        spot.add(obj);
+        placed.push(spot);
       }
     }
     const crystals = recipe.crystals
@@ -155,8 +165,10 @@ export function LivingIsland({ realm }: { realm: Realm }) {
       : [];
     const columns = recipe.ruins ? spots(6, 0.7).map(([x, z]) => ({ p: [x, 0, z] as [number, number, number], h: 0.15 + rand() * 0.45 })) : [];
     const towers = recipe.towers ? spots(recipe.fortress ? 4 : 6, 0.62).map(([x, z]) => ({ p: [x, 0, z] as [number, number, number], h: 0.35 + rand() * 1 })) : [];
-    return { base, top, rim, placed, crystals, columns, towers };
+    return { base, top, rim, scenery: mergeByMaterial(placed), crystals, columns, towers };
   }, [realm.id, props, recipe]);
+
+  useEffect(() => () => built.scenery.forEach((m) => m.geometry.dispose()), [built]);
 
   const rockM = useMemo(() => stdMat(recipe.rock), [recipe.rock]);
   const groundM = useMemo(() => stdMat("#ffffff", { flatShading: false, vertexColors: true }), []);
@@ -168,11 +180,7 @@ export function LivingIsland({ realm }: { realm: Realm }) {
       <group position-y={-.89}><Halo color={realm.accent} size={2.2} opacity={.46} /></group>
       <mesh geometry={built.top} material={groundM} />
       <IslandDetails id={realm.id} rim={built.rim} rock={recipe.rock} ground={recipe.ground}/>
-      {built.placed.map((p, i) => (
-        <group key={i} position={p.p} scale={p.s} rotation={[0, p.ry, 0]}>
-          <primitive object={p.obj} />
-        </group>
-      ))}
+      {built.scenery.map((m, i) => <mesh key={i} geometry={m.geometry} material={m.material} />)}
       {built.crystals.map((c, i) => (
         <group key={i} position={c.p} rotation={[c.tilt, c.ry, c.tilt * 0.5]}>
           <group position-y={c.h}><Halo color={recipe.crystals!} size={.74} opacity={.95}/></group>
@@ -509,7 +517,7 @@ export function Maelstrom({ realm }: { realm: Realm }) {
 
 /* ------------------------------------------------------------------ Horizon */
 
-/** Horizon : un rideau d'aurore autour du disque, la membrane entre Umbra moyenne et lointaine. */
+/** Horizon : un rideau d'aurore autour du disque, la membrane entre l'Horizon et l'Umbra lointaine. */
 export function HorizonAurora({ radius, dim }: { radius: number; dim: boolean }) {
   const mat = useMemo(
     () =>
@@ -585,12 +593,13 @@ function Keep({ props, windows }: { props: Map<string, THREE.Object3D>; windows:
     roofHolder.position.y = floors * size.y;
     group.add(roofHolder);
     group.scale.setScalar(scale);
-    return { group, top: floors * size.y * scale };
+    return { parts: mergeByMaterial([group]), top: floors * size.y * scale };
   }, [props]);
+  useEffect(() => () => built?.parts.forEach((m) => m.geometry.dispose()), [built]);
   if (!built) return null;
   return (
     <group position={[0, 0.04, 0]}>
-      <primitive object={built.group} />
+      {built.parts.map((m, i) => <mesh key={i} geometry={m.geometry} material={m.material} />)}
       <pointLight position={[0, built.top * 0.6, 0]} color={windows} intensity={1.2} distance={1.6} decay={2} />
       <group position={[0, built.top * 0.55, 0]}>
         <Halo color={windows} size={0.6} opacity={0.35} />

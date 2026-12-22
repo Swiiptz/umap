@@ -1,9 +1,11 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useSession } from "../../auth/SessionProvider";
 import { GM_UID } from "../../config";
 import type { DocSnapshot } from "../../data/backend";
-import { useDoc } from "../../data/BackendProvider";
+import { useBackend, useDoc } from "../../data/BackendProvider";
 import { chroniquePaths, ficheBody, ficheTitle, ficheVisible, kindOf, refsIn, type DocType, type Fiche, type FicheKind, type Ref, type RefType } from "../../data/chronique";
+import { assignInks, INKS, sameInks, type Inks } from "../../data/inks";
+import { isNews, readMarksPath, type ReadMarks } from "../../data/news";
 import { paths, pionColor, type Pion } from "../../data/places";
 import { useCollection, useMaps } from "../../data/usePlaces";
 import type { RuneName } from "../../ui/runes";
@@ -64,6 +66,8 @@ export function useChronique() {
   const characters = useCollection<{ identity?: { name?: string } }>(isMj ? "characters" : null);
   const mine = useDoc<{ identity?: { name?: string } }>(isMj ? null : `characters/${user.uid}`);
   const pions = useCollection<Pion>(paths.pions);
+  const inks = useDoc<Inks>(INKS);
+  const marks = useDoc<ReadMarks>(readMarksPath(user.uid));
 
   return useMemo(() => {
     const fiches = (all ?? []).filter((f) => ficheVisible(f.data, isMj, user.uid));
@@ -78,8 +82,9 @@ export function useChronique() {
     if (mine?.identity?.name) names.set(user.uid, mine.identity.name);
     const pcs = [...names].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, "fr"));
 
-    /** Encre de chacun : rien pour le MJ (ivoire de la page), la couleur du pion pour un joueur. */
-    const colorOf = (uid: string): string | null => (uid === GM_UID ? null : (pionOf.get(uid)?.color ?? pionColor(uid)));
+    /** Encre de chacun : rien pour le MJ (ivoire de la page), l'encre attribuée à un joueur (celle de son pion en attendant). */
+    const colorOf = (uid: string): string | null => (uid === GM_UID ? null : (inks?.list?.[uid]?.color ?? pionOf.get(uid)?.color ?? pionColor(uid)));
+    const nameOf = (uid: string) => names.get(uid) ?? inks?.list?.[uid]?.name ?? "Un joueur";
     const me = {
       uid: user.uid,
       name: isMj ? "MJ" : (names.get(user.uid) ?? user.email.split("@")[0]),
@@ -113,8 +118,29 @@ export function useChronique() {
       return fiches.filter((f) => !(ref.type === "f" && f.id === ref.id) && refsOf.get(f.id)!.includes(key));
     };
 
-    return { loaded: all !== undefined, fiches, byId, sealed, pcs, me, colorOf, resolve, candidates, citedBy, isMj, uid: user.uid };
-  }, [all, maps, characters, mine, pions, isMj, user.uid, user.email]);
+    /** Fiches apparues pour ce lecteur depuis sa dernière lecture. */
+    const news = new Set(fiches.filter((f) => isNews(marks, user.uid, f)).map((f) => f.id));
+
+    return { news, marks, loaded: all !== undefined, fiches, byId, sealed, pcs, me, colorOf, nameOf, resolve, candidates, citedBy, isMj, uid: user.uid };
+  }, [all, maps, characters, mine, pions, inks, marks, isMj, user.uid, user.email]);
+}
+
+/** MJ : tient à jour l'encre de chaque joueur dès que la table change. Un échec laisse les couleurs d'avant. */
+export function useKeepInks() {
+  const backend = useBackend();
+  const isMj = useSession().role === "mj";
+  const characters = useCollection<{ identity?: { name?: string } }>(isMj ? "characters" : null);
+  const pions = useCollection<Pion>(isMj ? paths.pions : null);
+  const inks = useDoc<Inks>(isMj ? INKS : null);
+  useEffect(() => {
+    if (!characters || !pions || inks === undefined) return;
+    const before = inks?.list ?? {};
+    const list = assignInks(characters.filter((c) => c.id !== GM_UID).map((c) => {
+      const pion = pions.find((p) => p.id === c.id)?.data;
+      return { id: c.id, name: c.data.identity?.name?.trim() || pion?.name || "Sans nom", pion: pion?.color };
+    }), before);
+    if (!sameInks(before, list)) void backend.setDoc<Inks>(INKS, { list }).catch(() => {});
+  }, [backend, characters, pions, inks]);
 }
 
 export type Index = ReturnType<typeof useChronique>;
